@@ -1,0 +1,866 @@
+import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../core/di/app_scope.dart';
+import '../../../inventory/presentation/screens/scanner_screen.dart';
+import '../../data/rfid_reader_service.dart';
+import '../../data/rfid_repository.dart';
+
+class RfidHubScreen extends StatefulWidget {
+  const RfidHubScreen({super.key});
+
+  @override
+  State<RfidHubScreen> createState() => _RfidHubScreenState();
+}
+
+class _RfidHubScreenState extends State<RfidHubScreen> {
+  RfidReaderService? _readerInstance;
+  bool _useMockReader = true;
+  bool _isScanning = false;
+  bool _isConnected = false;
+  int _powerDbm = 26;
+  String? _locationCode;
+  String? _selectedLocationId;
+  String? _statusMsg;
+  int _pendingOffline = 0;
+
+  List<Map<String, dynamic>> _locations = [];
+  List<Map<String, dynamic>> _transfers = [];
+  Map<String, dynamic>? _activeTransfer;
+  Map<String, Map<String, dynamic>> _resolvedTags = {};
+
+  final Map<String, _DetectedTag> _detected = {};
+  StreamSubscription<RfidTagRead>? _sub;
+
+  RfidReaderService get _reader => _readerInstance!;
+  RfidRepository get _repo => RfidRepository(AppScope.of(context));
+
+  @override
+  void initState() {
+    super.initState();
+    _attachReader(useMock: true, updateUi: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitialData());
+  }
+
+  Future<void> _attachReader({required bool useMock, bool updateUi = true}) async {
+    await _sub?.cancel();
+    await _readerInstance?.disconnect();
+
+    final next = useMock ? MockRfidReaderService() : AndroidRfidReaderService();
+    _readerInstance = next;
+    _sub = next.tagStream.listen((read) {
+      if (!mounted) return;
+      setState(() {
+        final prev = _detected[read.epc];
+        _detected[read.epc] = _DetectedTag(
+          epc: read.epc,
+          rssi: read.rssi,
+          count: (prev?.count ?? 0) + 1,
+          lastSeen: read.timestamp,
+        );
+      });
+    });
+
+    _useMockReader = useMock;
+    _isConnected = next.isConnected;
+    _isScanning = next.isScanning;
+    if (updateUi && mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _loadInitialData() async {
+    await _refreshOfflineCount();
+    try {
+      final results = await Future.wait([
+        _repo.listLocations(),
+        _repo.listTransfers(status: 'APPROVED,DISPATCHED,IN_TRANSIT'),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _locations = results[0];
+        _transfers = results[1];
+        if (_locations.isNotEmpty && _selectedLocationId == null) {
+          _selectedLocationId = _locations.first['id'] as String?;
+          _locationCode = _locations.first['code'] as String?;
+        }
+        if (_activeTransfer != null) {
+          final updated = _transfers
+              .where((t) => t['id'] == _activeTransfer!['id'])
+              .firstOrNull;
+          _activeTransfer = updated;
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _statusMsg = 'Offline mode — using local reader & queue');
+      }
+    }
+  }
+
+  Future<void> _refreshOfflineCount() async {
+    if (!mounted) return;
+    final jobs = await _repo.offlineQueue.loadAll();
+    if (mounted) setState(() => _pendingOffline = jobs.length);
+  }
+
+  Future<void> _toggleConnect() async {
+    if (_isConnected) {
+      await _reader.disconnect();
+      if (mounted) {
+        setState(() {
+          _isConnected = false;
+          _isScanning = false;
+          _statusMsg = 'Reader disconnected';
+        });
+      }
+      return;
+    }
+
+    final devices = await _reader.listPairedReaders();
+    if (!mounted) return;
+    if (devices.isEmpty) {
+      setState(() => _statusMsg = 'No paired Bluetooth RFID readers found');
+      return;
+    }
+
+    await _reader.connect(devices.first.address);
+    if (mounted) {
+      setState(() {
+        _isConnected = _reader.isConnected;
+        _statusMsg = 'Connected: ${devices.first.name}';
+      });
+    }
+  }
+
+  Future<void> _toggleScan() async {
+    if (_isScanning) {
+      await _reader.stopInventory();
+      if (mounted) setState(() => _isScanning = false);
+      await _resolveDetectedEpcs();
+      return;
+    }
+
+    if (!_reader.isConnected) {
+      await _toggleConnect();
+    }
+    if (!_reader.isConnected) return;
+
+    await _reader.startInventory();
+    if (mounted) setState(() => _isScanning = true);
+  }
+
+  Future<void> _resolveDetectedEpcs() async {
+    if (_detected.isEmpty) return;
+    try {
+      final tags = await _repo.lookupTags(epcs: _detected.keys.toList());
+      if (!mounted) return;
+      setState(() {
+        _resolvedTags = {for (final t in tags) (t['epc'] as String): t};
+        _statusMsg = 'Resolved ${tags.length}/${_detected.length} EPCs';
+      });
+    } catch (_) {
+      // Keep raw EPCs visible if offline
+    }
+  }
+
+  Future<void> _scanLocationQr() async {
+    final code = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScannerScreen(returnResult: true)),
+    );
+    if (code != null && mounted) {
+      final match = _locations
+          .where((l) => (l['code'] as String?)?.toUpperCase() == code.toUpperCase())
+          .firstOrNull;
+      setState(() {
+        _locationCode = code;
+        if (match != null) _selectedLocationId = match['id'] as String?;
+        _statusMsg = 'Active Location QR: $code';
+      });
+    }
+  }
+
+  Future<void> _openAssignDialog(String epc) async {
+    List<Map<String, dynamic>> variants = [];
+    try {
+      variants = await _repo.listVariants();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _statusMsg = 'Connect to network to load SKUs for tagging');
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (variants.isEmpty) {
+      setState(() => _statusMsg = 'No active product variants found to bind');
+      return;
+    }
+
+    String selectedVariantId = variants.first['id'] as String;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Assign RFID EPC to SKU'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('EPC: $epc', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: selectedVariantId,
+                isExpanded: true,
+                items: variants.map((v) {
+                  final prod = (v['product'] as Map?)?['name'] ?? '';
+                  return DropdownMenuItem(
+                    value: v['id'] as String,
+                    child: Text(
+                      '${v['sku']} · $prod (${v['colorName']})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) =>
+                    setDialogState(() => selectedVariantId = val ?? selectedVariantId),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Assign')),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await _repo.assignTag(epc: epc, variantId: selectedVariantId);
+        await _resolveDetectedEpcs();
+        if (mounted) setState(() => _statusMsg = 'Assigned $epc');
+      } catch (e) {
+        if (mounted) setState(() => _statusMsg = 'Assign failed: $e');
+      }
+    }
+  }
+
+  Future<void> _openManageTagDialog(Map<String, dynamic> tag) async {
+    final tagId = tag['id'] as String;
+    final epc = tag['epc'] as String;
+    String action = 'retire';
+    String retireStatus = 'RETIRED';
+    final reasonCtrl = TextEditingController(text: 'Tag damaged / replaced');
+    final newEpcCtrl = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Manage RFID Tag'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('EPC: $epc', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: action,
+                  decoration: const InputDecoration(labelText: 'Action'),
+                  items: const [
+                    DropdownMenuItem(value: 'retire', child: Text('Retire / Lost / Damaged')),
+                    DropdownMenuItem(value: 'replace', child: Text('Replace with New EPC')),
+                  ],
+                  onChanged: (v) => setDialogState(() => action = v ?? 'retire'),
+                ),
+                const SizedBox(height: 8),
+                if (action == 'retire')
+                  DropdownButtonFormField<String>(
+                    initialValue: retireStatus,
+                    decoration: const InputDecoration(labelText: 'Tag Status'),
+                    items: const [
+                      DropdownMenuItem(value: 'RETIRED', child: Text('RETIRED')),
+                      DropdownMenuItem(value: 'LOST', child: Text('LOST')),
+                      DropdownMenuItem(value: 'DAMAGED', child: Text('DAMAGED')),
+                    ],
+                    onChanged: (v) => setDialogState(() => retireStatus = v ?? 'RETIRED'),
+                  )
+                else
+                  TextField(
+                    controller: newEpcCtrl,
+                    decoration: const InputDecoration(labelText: 'New Replacement EPC'),
+                  ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: reasonCtrl,
+                  decoration: const InputDecoration(labelText: 'Reason'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true) return;
+    try {
+      if (action == 'retire') {
+        await _repo.retireTag(
+          tagId: tagId,
+          status: retireStatus,
+          reason: reasonCtrl.text.trim(),
+        );
+      } else {
+        await _repo.replaceTag(
+          tagId: tagId,
+          newEpc: newEpcCtrl.text.trim(),
+          reason: reasonCtrl.text.trim(),
+        );
+      }
+      await _resolveDetectedEpcs();
+      if (mounted) setState(() => _statusMsg = 'Updated tag $epc');
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Tag update failed: $e');
+    }
+  }
+
+  Future<void> _recordTransferScanSession({
+    required String purpose,
+    required String locationId,
+    required String transferId,
+  }) async {
+    if (_detected.isEmpty) return;
+    try {
+      final session = await _repo.startSession(
+        purpose: purpose,
+        locationId: locationId,
+        transferId: transferId,
+        readerDeviceId: _reader.connectedAddress,
+      );
+      final sessionId = session['id'] as String;
+      await _repo.ingestReads(
+        sessionId: sessionId,
+        reads: _detected.values
+            .map((t) => RfidTagRead(epc: t.epc, rssi: t.rssi, timestamp: t.lastSeen))
+            .toList(),
+      );
+      await _repo.closeSession(sessionId: sessionId, status: 'COMMITTED');
+    } catch (_) {
+      // Non-blocking if offline; transfer mutation itself handles offline queue
+    }
+  }
+
+  Future<void> _handleTransferAction() async {
+    final transfer = _activeTransfer;
+    if (transfer == null) return;
+    final status = (transfer['status'] as String? ?? '').toUpperCase();
+    final transferId = transfer['id'] as String;
+    final idemKey = 'mob-$transferId-${DateTime.now().millisecondsSinceEpoch}';
+
+    if (status == 'APPROVED') {
+      final fromLocId = transfer['fromLocationId'] as String?;
+      if (fromLocId != null) {
+        await _recordTransferScanSession(
+          purpose: 'DISPATCH',
+          locationId: fromLocId,
+          transferId: transferId,
+        );
+      }
+      try {
+        await _repo.dispatchTransfer(transferId: transferId, idempotencyKey: idemKey);
+        if (mounted) {
+          setState(() => _statusMsg = 'Transfer ${transfer['transferNo']} dispatched (IN_TRANSIT)');
+        }
+        await _loadInitialData();
+      } on DioException catch (e) {
+        await _refreshOfflineCount();
+        final msg = e.response?.data is Map
+            ? (e.response!.data['error']?.toString() ?? e.message)
+            : 'Queued offline dispatch for ${transfer['transferNo']}';
+        if (mounted) setState(() => _statusMsg = msg);
+      }
+      return;
+    }
+
+    final items = (transfer['items'] as List<dynamic>? ?? [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+    final detectedByVariant = <String, int>{};
+    for (final epc in _detected.keys) {
+      final tag = _resolvedTags[epc];
+      if (tag != null && tag['status'] == 'ACTIVE') {
+        final vId = tag['variantId'] as String?;
+        if (vId != null) detectedByVariant[vId] = (detectedByVariant[vId] ?? 0) + 1;
+      }
+    }
+
+    String? discrepancyNote;
+    bool hasShortage = false;
+    final receivedItems = items.map((item) {
+      final vId = item['variantId'] as String;
+      final expected = ((item['dispatchedQty'] ?? item['requestedQty']) as num).toInt();
+      final scanned = detectedByVariant[vId] ?? 0;
+      final received = scanned > expected ? expected : scanned;
+      if (received < expected) hasShortage = true;
+      return <String, dynamic>{
+        'itemId': item['id'],
+        'receivedQty': received,
+        if (received < expected) 'discrepancyNote': 'RFID arrival scan $received/$expected',
+      };
+    }).toList();
+
+    if (hasShortage && mounted) {
+      final ctrl = TextEditingController(text: 'Shortage detected during RFID receiving scan');
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Discrepancy Detected'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Scanned count is less than dispatched. Transfer will be marked DISPUTED for review.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                decoration: const InputDecoration(labelText: 'Discrepancy Reason'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirm Discrepancy'),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      discrepancyNote = ctrl.text.trim();
+    }
+
+    final toLocId = transfer['toLocationId'] as String?;
+    if (toLocId != null) {
+      await _recordTransferScanSession(
+        purpose: 'RECEIVE',
+        locationId: toLocId,
+        transferId: transferId,
+      );
+    }
+
+    try {
+      await _repo.receiveTransfer(
+        transferId: transferId,
+        receivedItems: receivedItems,
+        discrepancyNote: discrepancyNote,
+        idempotencyKey: idemKey,
+      );
+      if (mounted) {
+        setState(() {
+          _statusMsg = hasShortage
+              ? 'Transfer ${transfer['transferNo']} marked DISPUTED'
+              : 'Transfer ${transfer['transferNo']} RECEIVED';
+        });
+      }
+      await _loadInitialData();
+    } on DioException catch (e) {
+      await _refreshOfflineCount();
+      final msg = e.response?.data is Map
+          ? (e.response!.data['error']?.toString() ?? e.message)
+          : 'Queued offline receive for ${transfer['transferNo']}';
+      if (mounted) setState(() => _statusMsg = msg);
+    }
+  }
+
+  Future<void> _submitStockAudit() async {
+    if (_selectedLocationId == null) {
+      setState(() => _statusMsg = 'Select or scan a Location QR first');
+      return;
+    }
+    try {
+      final session = await _repo.startSession(
+        purpose: 'AUDIT',
+        locationId: _selectedLocationId!,
+        readerDeviceId: _reader.connectedAddress,
+      );
+      final sessionId = session['id'] as String;
+      if (_detected.isNotEmpty) {
+        await _repo.ingestReads(
+          sessionId: sessionId,
+          reads: _detected.values
+              .map((t) => RfidTagRead(epc: t.epc, rssi: t.rssi, timestamp: t.lastSeen))
+              .toList(),
+        );
+      }
+      await _repo.closeSession(sessionId: sessionId, status: 'COMMITTED');
+      final audit = await _repo.createAndSubmitStockAudit(
+        locationId: _selectedLocationId!,
+        sessionId: sessionId,
+        note: 'Mobile RFID sweep (${_detected.length} unique EPCs)',
+      );
+      if (mounted) {
+        setState(() {
+          _detected.clear();
+          _resolvedTags.clear();
+          _statusMsg = 'Submitted Audit ${audit['auditNo']} for manager approval';
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Audit failed: $e');
+    }
+  }
+
+  Future<void> _flushOffline() async {
+    final flushed = await _repo.flushOfflineQueue();
+    await _refreshOfflineCount();
+    if (mounted) {
+      setState(() => _statusMsg = 'Synced $flushed queued offline operation(s)');
+    }
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _readerInstance?.stopInventory();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tags = _detected.values.toList()..sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
+
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        body: Column(
+          children: [
+            Container(
+              color: const Color(0xFF1E3A5F),
+              child: const TabBar(
+                isScrollable: true,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white60,
+                indicatorColor: Color(0xFF38BDF8),
+                tabs: [
+                  Tab(text: 'Scan & Tag'),
+                  Tab(text: 'Transfer'),
+                  Tab(text: 'Audit'),
+                  Tab(text: 'Settings'),
+                ],
+              ),
+            ),
+            if (_statusMsg != null)
+              Container(
+                width: double.infinity,
+                color: Colors.blue.shade50,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(
+                  _statusMsg!,
+                  style: TextStyle(fontSize: 12, color: Colors.blue.shade900),
+                ),
+              ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _buildScanTab(tags),
+                  _buildTransferTab(),
+                  _buildAuditTab(),
+                  _buildSettingsTab(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScanTab(List<_DetectedTag> tags) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ActionChip(
+              avatar: const Icon(Icons.qr_code_scanner, size: 18),
+              label: Text(_locationCode ?? 'Scan Location QR'),
+              onPressed: _scanLocationQr,
+            ),
+            ElevatedButton.icon(
+              onPressed: _toggleScan,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _isScanning ? Colors.red.shade700 : const Color(0xFF0052FF),
+                foregroundColor: Colors.white,
+              ),
+              icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
+              label: Text(_isScanning ? 'Stop Scan' : 'Start RFID Scan'),
+            ),
+            if (tags.isNotEmpty)
+              TextButton(
+                onPressed: () => setState(() {
+                  _detected.clear();
+                  _resolvedTags.clear();
+                }),
+                child: const Text('Clear'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Unique EPCs (${tags.length})',
+          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        if (tags.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Text(
+                'Tap Start RFID Scan to capture tags. Tap any unassigned EPC to bind it to a SKU, or tap a registered tag to retire/replace it.',
+              ),
+            ),
+          )
+        else
+          ...tags.map((t) {
+            final resolved = _resolvedTags[t.epc];
+            final variant = resolved?['variant'] as Map?;
+            final prodName = (variant?['product'] as Map?)?['name'] as String?;
+            final sku = variant?['sku'] as String?;
+            final tagStatus = resolved?['status'] as String? ?? 'UNASSIGNED';
+            final isActive = tagStatus == 'ACTIVE';
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: Icon(
+                  Icons.nfc,
+                  color: resolved == null
+                      ? Colors.orange
+                      : (isActive ? Colors.green : Colors.grey),
+                ),
+                title: Text(
+                  prodName != null ? '$prodName ($sku) [$tagStatus]' : 'Unassigned EPC',
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                subtitle: Text('${t.epc}\nReads: ${t.count} · RSSI: ${t.rssi ?? "--"} dBm'),
+                isThreeLine: true,
+                trailing: resolved == null
+                    ? TextButton(
+                        onPressed: () => _openAssignDialog(t.epc),
+                        child: const Text('Assign'),
+                      )
+                    : IconButton(
+                        icon: const Icon(Icons.edit_note, color: Color(0xFF1E3A5F)),
+                        tooltip: 'Retire / Replace Tag',
+                        onPressed: () => _openManageTagDialog(resolved),
+                      ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+
+  Widget _buildTransferTab() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _activeTransfer?['id'] as String?,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Select Active Transfer',
+            border: OutlineInputBorder(),
+          ),
+          items: _transfers.map((t) {
+            final from = (t['fromLocation'] as Map?)?['code'] ?? '';
+            final to = (t['toLocation'] as Map?)?['code'] ?? '';
+            return DropdownMenuItem(
+              value: t['id'] as String,
+              child: Text(
+                '${t['transferNo']} · $from → $to [${t['status']}]',
+                overflow: TextOverflow.ellipsis,
+              ),
+            );
+          }).toList(),
+          onChanged: (id) {
+            setState(() {
+              _activeTransfer =
+                  id == null ? null : _transfers.where((t) => t['id'] == id).firstOrNull;
+            });
+          },
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _toggleScan,
+                icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
+                label: Text(_isScanning ? 'Stop Sweep' : 'Sweep Batch Tags'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _activeTransfer == null ? null : _handleTransferAction,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.check_circle_outline),
+                label: Text(
+                  (_activeTransfer?['status'] == 'APPROVED')
+                      ? 'Dispatch'
+                      : 'Reconcile & Receive',
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (_activeTransfer != null)
+          ...((_activeTransfer!['items'] as List<dynamic>? ?? []).map((item) {
+            final m = Map<String, dynamic>.from(item as Map);
+            final vId = m['variantId'] as String;
+            final sku = (m['variant'] as Map?)?['sku'] ?? vId;
+            final expected = ((m['dispatchedQty'] ?? m['requestedQty']) as num).toInt();
+            final scanned = _detected.keys
+                .where((epc) =>
+                    _resolvedTags[epc]?['variantId'] == vId &&
+                    _resolvedTags[epc]?['status'] == 'ACTIVE')
+                .length;
+            final ok = scanned >= expected;
+            return Card(
+              child: ListTile(
+                leading: Icon(
+                  ok ? Icons.check_circle : Icons.warning_amber,
+                  color: ok ? Colors.green : Colors.red,
+                ),
+                title: Text('SKU: $sku'),
+                subtitle: Text('Expected: $expected · Scanned: $scanned'),
+              ),
+            );
+          })),
+      ],
+    );
+  }
+
+  Widget _buildAuditTab() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _selectedLocationId,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Audit Location',
+            border: OutlineInputBorder(),
+          ),
+          items: _locations
+              .map((l) => DropdownMenuItem(
+                    value: l['id'] as String,
+                    child: Text('${l['code']} · ${l['name']}'),
+                  ))
+              .toList(),
+          onChanged: (v) => setState(() => _selectedLocationId = v),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _scanLocationQr,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: const Text('Scan Location QR'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _toggleScan,
+                icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
+                label: Text(_isScanning ? 'Stop Sweep' : 'Sweep Shelf'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton.icon(
+          onPressed: _submitStockAudit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF0052FF),
+            foregroundColor: Colors.white,
+          ),
+          icon: const Icon(Icons.fact_check),
+          label: Text('Submit Audit (${_detected.length} unique EPCs)'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettingsTab() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        SwitchListTile(
+          title: const Text('Pilot Simulator Mode'),
+          subtitle: const Text(
+            'Use mock 30-tag UHF stream when hardware reader is not paired',
+          ),
+          value: _useMockReader,
+          onChanged: (v) => _attachReader(useMock: v),
+        ),
+        ListTile(
+          title: Text('TX Power: $_powerDbm dBm'),
+          subtitle: Slider(
+            value: _powerDbm.toDouble(),
+            min: 5,
+            max: 30,
+            divisions: 25,
+            onChanged: (v) async {
+              final dbm = v.round();
+              setState(() => _powerDbm = dbm);
+              await _reader.setPower(dbm);
+            },
+          ),
+        ),
+        const Divider(),
+        ListTile(
+          leading: const Icon(Icons.cloud_off),
+          title: Text('Offline Sync Queue ($_pendingOffline pending)'),
+          trailing: ElevatedButton(
+            onPressed: _pendingOffline > 0 ? _flushOffline : null,
+            child: const Text('Flush Now'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DetectedTag {
+  final String epc;
+  final int? rssi;
+  final int count;
+  final DateTime lastSeen;
+
+  const _DetectedTag({
+    required this.epc,
+    required this.rssi,
+    required this.count,
+    required this.lastSeen,
+  });
+}

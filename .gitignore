@@ -1,0 +1,94 @@
+# =============================================================================
+# Madeena Monorepo .gitignore — Clean Source Code Only
+# =============================================================================
+
+# Secrets, Environment & Signing Keys (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/cred.txt
+**/*.pem
+**/*.key
+**/*.jks
+**/*.keystore
+**/key.properties
+**/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+
+# Workspace Archives, Local Backups & Agent Tooling
+/OLD/
+/backups/
+**/backups/
+/build-symbols/
+/ui-ux-pro-max-skill/
+/.agents/
+**/.agents/
+/.claude/
+**/.claude/
+/.git-backups/
+/skills-lock.json
+/*.docx
+/*.tar.gz
+/*.zip
+
+# Compiled Mobile Binaries & Symbols
+*.apk
+*.aab
+*.ipa
+*.symbols
+**/*.db
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3
+**/app.*.symbols
+**/app.*.map.json
+
+# Node.js / Next.js (`textilestock`)
+**/node_modules/
+**/.pnp
+**/.pnp.*
+**/.next/
+**/out/
+**/.vercel/
+**/coverage/
+**/*.tsbuildinfo
+**/next-env.d.ts
+**/src/generated/prisma/
+**/playwright-report/
+**/test-results/
+**/scratch/
+**/public/sw.js
+**/public/workbox-*.js
+**/public/uploads/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Flutter / Dart / Android / iOS (`textilestock_mobile`)
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/build/
+**/.gradle/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+*.swp
+*.iml
+*.ipr
+*.iws
+.idea/
+**/.idea/

@@ -1,0 +1,346 @@
+# QUICK REFERENCE CARD - Madeena Textile Operations
+**Print this! Keep it on your desk for daily reference**
+
+---
+
+## 📊 KEY NUMBERS (Year 1 Targets)
+
+```
+REVENUE TARGETS:
+├─ Retail:     ₹120-150L (45-50%)  [5 shops]
+├─ Wholesale:  ₹100-130L (40-45%)  [50-100 customers]
+├─ Online:     ₹30-50L   (10-15%)  [website + marketplaces]
+└─ Custom:     ₹10-15L   (5%)      [special orders]
+               ─────────────────
+    TOTAL:     ₹260-345L (₹2.6-3.45 crores)
+
+CURRENT MONTHLY (Actual): ₹36L (from sales data 07-05-2026)
+GAP TO CLOSE: +172% growth needed
+```
+
+---
+
+## 🏪 RETAIL TARGETS
+
+```
+Shop 1 (Flagship):   ₹25-30L/month   2,500 sq ft   5-6 staff
+Shop 2-5 (Standard): ₹8-12L/month    1,000 sq ft   2-3 staff each
+
+PROMOTION CALENDAR:
+Jan - New Year Sale (20% off)
+Mar - Holi Festival (25% off)
+May - Summer Sale (20% off)
+Sep - Diwali Preview
+Oct - Diwali Festival (30% off)
+Dec - Year-end Clearance
+
+LOYALTY PROGRAM:
+Every ₹100 spent = 5 points
+500 points = ₹500 discount
+Birthday = Double points
+```
+
+---
+
+## 💼 WHOLESALE TARGETS
+
+```
+Customer Segments:
+├─ Retailers:     50-100 customers  ₹10-30K orders  35-40% discount
+├─ Corporate:     20-50 accounts    ₹50-500K orders 30-35% discount
+└─ Institutions:  30-50 accounts    ₹25-200K orders 40-45% discount
+
+MINIMUM ORDER: ₹5,000
+
+VOLUME TIERS:
+₹5-10K    = 35% off (65% retail)
+₹10-25K   = 37% off (63% retail)
+₹25-50K   = 40% off (60% retail)
+₹50K+     = 42% off (58% retail)
+
+PAYMENT TERMS:
+Retailers:    COD or 7 days
+Corporate:    Net 15-30 days
+Institutions: Net 30-60 days
+```
+
+---
+
+## 🛍️ TOP-SELLING PRODUCTS (From Sales Data)
+
+```
+RANK 1: GOLD COLOUR FABRIC
+└─ Sales: ₹57K (27% of total)
+└─ Status: 0 STOCK - REORDER URGENT
+
+RANK 2: POPJUN SERIES
+└─ Sales: ₹59.8K (29% of total)
+└─ Status: 0 STOCK - REORDER URGENT
+
+RANK 3: BUTTERFLY VARIANTS
+└─ Sales: ₹42.4K (21% of total)
+└─ Status: 0 STOCK - REORDER URGENT
+
+RANK 4: GREEN HILL
+└─ Sales: ₹21.6K (10% of total)
+└─ Status: 0 STOCK - REORDER
+
+TOTAL TOP 4: ₹180.8K = 88% of sales
+```
+
+---
+
+## 🚨 CRITICAL ACTION ITEMS
+
+```
+THIS WEEK (Week 1):
+□ Physical inventory count (ALL LOCATIONS)
+□ Contact suppliers (emergency restock)
+□ Order: GOLD COLOUR (500 YDS)
+□ Order: POPJUN (500 YDS)
+□ Order: BUTTERFLY (300 YDS)
+□ Budget: ₹3-5 lakhs
+□ Timeline: 7-10 day lead time
+
+THIS MONTH (Month 1):
+□ Optimize Shop 1 retail
+□ Train 5-6 staff members
+□ Launch grand opening promotion
+□ Setup wholesale platform
+□ Reach first 10 wholesale customers
+□ Create social media accounts
+□ Reserve website domain
+```
+
+---
+
+## 💵 PRICING QUICK REFERENCE
+
+```
+FABRICS:
+├─ Budget (₹80-130/meter):     40-50% margin (Synthetics)
+├─ Mid-range (₹140-250/meter): 50-60% margin (Cotton)
+├─ Premium (₹300-500/meter):   60-70% margin (Silk)
+└─ Luxury (₹500+/meter):        70-75% margin (Designer)
+
+GARMENTS:
+├─ Casual (₹300-800):          50-60% margin
+├─ Ethnic/Sarees (₹500-2000):  60-70% margin
+├─ Formal (₹800-3000):         60-70% margin
+└─ Premium (₹2000+):           70-75% margin
+
+CHANNEL DISCOUNTS FROM RETAIL PRICE:
+├─ Retail:       0% (full price)
+├─ Wholesale:    35-40% off (60-65% of retail)
+├─ Online:       5-15% off (85-95% of retail)
+├─ Festival:     20-30% off (promotional)
+└─ Corporate:    40-45% off (bulk discounts)
+```
+
+---
+
+## 📱 ONLINE TARGETS
+
+```
+WEBSITE LAUNCH:
+Timeline: Month 2-3
+Platform: Shopify (recommended)
+Domain: madeena-textiles.com
+Budget: ₹150K setup + ₹15K/month
+
+EXPECTED MONTHLY (Year 1):
+Month 1-2:  ₹1-2L
+Month 3-4:  ₹2-4L
+Month 5-6:  ₹4-8L
+Month 12:   ₹15-20L
+
+MARKETPLACES:
+Amazon:   15-25% commission
+Flipkart: 15-20% commission
+Myntra:   20-30% commission
+
+MARKETING:
+Social ads: ₹5K/month (Instagram, Facebook)
+Google ads: ₹5K/month (search keywords)
+Email list: 1000-2000 subscribers target
+```
+
+---
+
+## 📈 MONTHLY REVENUE ROADMAP
+
+```
+Month 1 (May):     ₹30L   [Restock complete, Shop 1 active]
+Month 2 (Jun):     ₹35L   [Shops 2-5 opening, Wholesale starts]
+Month 3 (Jul):     ₹43L   [Website beta, 50+ wholesale customers]
+Month 4 (Aug):     ₹44L   [Website public, Amazon/Flipkart launch]
+Month 5 (Sep):     ₹47L   [Optimization, Diwali preview]
+Month 6 (Oct):     ₹65L   [Diwali peak season]
+Month 12 (Apr):    ₹70L   [Full scale, all channels optimized]
+
+ANNUAL: ₹260-345L (₹2.6-3.45 crores)
+```
+
+---
+
+## 👥 TEAM STRUCTURE
+
+```
+RETAIL VERTICAL (7 people):
+├─ Store Manager (Shop 1):     ₹20K/month
+├─ Sales Staff (Shops):        ₹40K/month (4 people)
+└─ Operations Manager:         ₹20K/month
+
+WHOLESALE VERTICAL (2 people):
+├─ Wholesale Sales Manager:    ₹25K/month
+└─ Inside Sales Support:       ₹15K/month
+
+SUPPORT FUNCTIONS (2.5 people):
+├─ Digital Marketing Manager:  ₹20K/month
+├─ Finance/Accountant (PT):    ₹10K/month
+└─ Admin Support:              ₹12K/month
+
+TOTAL: 9.5 FTE @ ₹147K/month
+```
+
+---
+
+## 📂 DOCUMENT LOCATIONS
+
+```
+d:\MADEENA\TEXTILE-DOCS\
+│
+├─ README.md (START HERE)
+│   └─ Navigation guide to all documents
+│
+├─ ANALYSIS\
+│   └─ SALES-DATA-ANALYSIS.md
+│       └─ Sales & inventory analysis with action items
+│
+├─ PRODUCT-DATA\
+│   └─ PRODUCT-CATEGORIES.md
+│       └─ 200 SKUs, pricing, allocation
+│
+├─ SALES-CHANNELS\
+│   └─ MULTI-CHANNEL-STRATEGY.md
+│       └─ 4 channels with operations & metrics
+│
+└─ IMPLEMENTATION\
+    └─ WEEKLY-EXECUTION-PLAN.md
+        └─ Week-by-week roadmap for 52 weeks
+```
+
+---
+
+## ✅ DAILY TRACKING CHECKLIST
+
+**EVERY DAY - Track:**
+- [ ] Daily sales by location (Shop 1, 2, 3, 4, 5)
+- [ ] Daily sales by channel (Retail, Wholesale, Online)
+- [ ] Top 5 products sold today
+- [ ] Inventory levels (alert if <reorder point)
+- [ ] Customer feedback/complaints
+
+**EVERY WEEK - Track:**
+- [ ] Cumulative sales vs target
+- [ ] Wholesale orders received
+- [ ] Website traffic & conversions
+- [ ] Marketing performance (ROI)
+- [ ] Staff attendance & performance
+
+**EVERY MONTH - Track:**
+- [ ] Total revenue (vs ₹30-75L target)
+- [ ] Profitability (vs 50-60% gross margin)
+- [ ] Customer acquisition (new customers added)
+- [ ] Inventory turnover (days on hand)
+- [ ] Staff performance & training needs
+
+---
+
+## 🎯 SUCCESS CRITERIA
+
+```
+RETAIL SUCCESS:
+├─ Shop 1: ₹25-30L/month (avg ₹1.2L/day)
+├─ Shops 2-5: ₹8-12L/month each
+├─ Conversion: 15% of daily traffic
+└─ Repeat customer: 40%+
+
+WHOLESALE SUCCESS:
+├─ First 10 customers: By Week 4
+├─ 50-100 customers: By Month 6
+├─ Avg order: ₹10-30K
+└─ Repeat rate: 80%+
+
+ONLINE SUCCESS:
+├─ Website launch: Month 2-3
+├─ Monthly visitors: 500+ (Month 3)
+├─ Conversion: 2-3% (Month 6)
+├─ Avg order: ₹800-1000
+└─ Customer acquisition cost: <₹300
+
+INVENTORY SUCCESS:
+├─ Stock rotation: <45 days
+├─ Dead stock: <5% of inventory
+├─ Reorder accuracy: 95%+
+└─ Stockout frequency: <2%
+```
+
+---
+
+## 🚀 THIS WEEK'S PRIORITIES
+
+```
+PRIORITY 1: INVENTORY RESTOCK
+Time: TODAY
+Action: Emergency order ₹3-5L
+Items: GOLD COLOUR, POPJUN, BUTTERFLY
+Lead: 7-10 days
+
+PRIORITY 2: RETAIL OPTIMIZATION
+Time: This week
+Action: Shop 1 setup & staff training
+Impact: Enable sales immediately upon stock arrival
+
+PRIORITY 3: WHOLESALE OUTREACH
+Time: This week
+Action: Contact 100+ prospects
+Target: 10 orders by week-end
+
+PRIORITY 4: DIGITAL PRESENCE
+Time: This week
+Action: Social media + website domain
+Impact: Build brand visibility online
+```
+
+---
+
+## 📞 QUICK CONTACTS
+
+```
+For Product Pricing Questions:
+→ See: PRODUCT-CATEGORIES.md (Section 5)
+
+For Inventory Problems:
+→ See: SALES-DATA-ANALYSIS.md (Part 6)
+
+For Retail Operations:
+→ See: WEEKLY-EXECUTION-PLAN.md (Phase 2)
+
+For Wholesale Setup:
+→ See: WEEKLY-EXECUTION-PLAN.md (Phase 3)
+
+For Website Launch:
+→ See: WEEKLY-EXECUTION-PLAN.md (Phase 4)
+
+For All Metrics:
+→ See: MULTI-CHANNEL-STRATEGY.md (KPI sections)
+```
+
+---
+
+**Print this card and keep it on your desk!**
+**Update weekly as targets are achieved.**
+
+Last Updated: 07-05-2026
+Next Review: 14-05-2026
