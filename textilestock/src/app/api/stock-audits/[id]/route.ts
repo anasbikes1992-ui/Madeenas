@@ -85,14 +85,15 @@ export async function PATCH(
           }
 
           for (const item of existing.items) {
-            const variance = num(item.varianceQty)
-            if (variance === 0) continue
-
-            const current = await tx.stock.findUnique({
-              where: { variantId_locationId: { variantId: item.variantId, locationId: existing.locationId } },
-            })
-            const prev = num(current?.quantity)
+            const lockedRows = await tx.$queryRaw<Array<{ quantity: unknown }>>`
+              SELECT "quantity" FROM "Stock"
+              WHERE "variantId" = ${item.variantId} AND "locationId" = ${existing.locationId}
+              FOR UPDATE
+            `
+            const prev = lockedRows.length > 0 ? num(lockedRows[0].quantity as number) : 0
             const detected = num(item.detectedQty)
+            const liveDelta = Number((detected - prev).toFixed(3))
+            if (Math.abs(liveDelta) < 0.0001) continue
 
             await tx.stock.upsert({
               where: { variantId_locationId: { variantId: item.variantId, locationId: existing.locationId } },
@@ -104,13 +105,18 @@ export async function PATCH(
               },
             })
 
+            await tx.stockAuditItem.update({
+              where: { id: item.id },
+              data: { expectedQty: prev, varianceQty: liveDelta },
+            })
+
             await tx.stockAdjustment.create({
               data: {
                 locationId: existing.locationId,
                 variantId: item.variantId,
                 previousQuantity: prev,
                 countedQuantity: detected,
-                delta: detected - prev,
+                delta: liveDelta,
                 reason: 'STOCKTAKE',
                 note: `Audit ${existing.auditNo}: ${note ?? 'Approved RFID/cycle count'}`,
                 adjustedBy: user.id,

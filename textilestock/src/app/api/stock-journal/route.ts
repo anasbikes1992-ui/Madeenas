@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { auth } from '@/lib/auth'
+import { getApiUser } from '@/lib/api-auth'
 import { num } from '@/lib/money'
 
 const ALLOWED_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_KEEPER', 'SHOP_STAFF', 'FINANCE']
@@ -21,10 +21,10 @@ type JournalEntry = {
 }
 
 export async function GET(request: NextRequest) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const role = session.user.role as string
+  const role = user.role
   if (!ALLOWED_ROLES.includes(role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
@@ -50,17 +50,17 @@ export async function GET(request: NextRequest) {
     }),
     prisma.stockTransfer.findMany({
       where: {
-        status: { in: ['DISPATCHED', 'RECEIVED'] },
+        status: { in: ['DISPATCHED', 'IN_TRANSIT', 'PARTIAL_RECEIVED', 'DISPUTED', 'RECEIVED'] },
         ...(variantId ? { items: { some: { variantId } } } : {}),
         ...(locationId ? { OR: [{ fromLocationId: locationId }, { toLocationId: locationId }] } : {}),
       },
       include: {
         items: {
           where: variantId ? { variantId } : undefined,
-          include: { variant: { include: { product: { select: { name: true } } } } }
+          include: { variant: { include: { product: { select: { name: true } } } } },
         },
-        fromLocation: { select: { name: true } },
-        toLocation: { select: { name: true } },
+        fromLocation: { select: { id: true, name: true } },
+        toLocation: { select: { id: true, name: true } },
         requestedByUser: { select: { name: true } },
       },
       orderBy: { updatedAt: 'desc' },
@@ -81,6 +81,49 @@ export async function GET(request: NextRequest) {
     }),
   ])
 
+  const transferEntries: JournalEntry[] = transfers.flatMap((transfer) =>
+    transfer.items.flatMap<JournalEntry>((item) => {
+      const isInboundOnly = Boolean(locationId && transfer.toLocationId === locationId)
+      const isReceivedState = ['PARTIAL_RECEIVED', 'DISPUTED', 'RECEIVED'].includes(transfer.status)
+      if (isInboundOnly) {
+        if (!isReceivedState) return []
+        const recv = num(item.receivedQty ?? item.dispatchedQty ?? item.requestedQty)
+        return [
+          {
+            id: `${item.id}:in`,
+            type: 'STOCK_IN' as const,
+            variantId: item.variantId,
+            productName: item.variant.product.name,
+            sku: item.variant.sku,
+            unit: item.variant.stockUnit,
+            fromLocation: transfer.fromLocation.name,
+            toLocation: transfer.toLocation.name,
+            quantity: recv,
+            date: (transfer.receivedAt || transfer.updatedAt).toISOString(),
+            actor: transfer.requestedByUser.name,
+            note: transfer.note ?? `Transfer ${transfer.transferNo}`,
+          },
+        ]
+      }
+      return [
+        {
+          id: item.id,
+          type: 'STOCK_OUT' as const,
+          variantId: item.variantId,
+          productName: item.variant.product.name,
+          sku: item.variant.sku,
+          unit: item.variant.stockUnit,
+          fromLocation: transfer.fromLocation.name,
+          toLocation: transfer.toLocation.name,
+          quantity: -num(item.dispatchedQty ?? item.requestedQty),
+          date: (transfer.dispatchedAt || transfer.receivedAt || transfer.updatedAt).toISOString(),
+          actor: transfer.requestedByUser.name,
+          note: transfer.note ?? `Transfer ${transfer.transferNo}`,
+        },
+      ]
+    })
+  )
+
   const entries: JournalEntry[] = [
     ...stockIns.map((entry) => ({
       id: entry.id,
@@ -96,20 +139,7 @@ export async function GET(request: NextRequest) {
       actor: entry.user.name,
       note: entry.note ?? null,
     })),
-    ...transfers.flatMap((transfer) => transfer.items.map((item) => ({
-      id: item.id,
-      type: 'STOCK_OUT' as const,
-      variantId: item.variantId,
-      productName: item.variant.product.name,
-      sku: item.variant.sku,
-      unit: item.variant.stockUnit,
-      fromLocation: transfer.fromLocation.name,
-      toLocation: transfer.toLocation.name,
-      quantity: -num(item.dispatchedQty ?? item.requestedQty),
-      date: (transfer.receivedAt || transfer.dispatchedAt || transfer.updatedAt).toISOString(),
-      actor: transfer.requestedByUser.name,
-      note: transfer.note ?? null,
-    }))),
+    ...transferEntries,
     ...adjustments.map((entry) => ({
       id: entry.id,
       type: 'STOCK_ADJUSTMENT' as const,

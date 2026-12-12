@@ -75,11 +75,11 @@ export default function StockJournalPage() {
         {loading ? (
           <div className="space-y-2">
             {[...Array(6)].map((_, index) => (
-              <div key={index} className="h-10 rounded bg-slate-100 animate-pulse" />
+              <div key={index} className="h-10 rounded bg-[var(--surface-muted)] animate-pulse" />
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-slate-500">No journal entries found.</p>
+          <p className="text-sm text-[var(--text-muted)]">No journal entries found.</p>
         ) : (
           <div className="table-container">
             <table className="table">
@@ -101,9 +101,9 @@ export default function StockJournalPage() {
                       <span className={TYPE_BADGES[row.type] || 'badge-gray'}>{row.type}</span>
                     </td>
                     <td>
-                      <div className="text-sm font-medium text-slate-900">{row.productName}</div>
+                      <div className="text-sm font-medium text-[var(--text-primary)]">{row.productName}</div>
                     </td>
-                    <td className="text-sm text-slate-700">
+                    <td className="text-sm text-[var(--text-secondary)]">
                       {row.fromLocation || '-'}
                       {' -> '}
                       {row.toLocation || '-'}
@@ -111,9 +111,9 @@ export default function StockJournalPage() {
                     <td className={row.quantity >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}>
                       {row.quantity > 0 ? '+' : ''}{row.quantity} {row.unit}
                     </td>
-                    <td className="text-sm text-slate-700">{row.actor}</td>
-                    <td className="text-sm text-slate-500">{new Date(row.date).toLocaleString()}</td>
-                    <td className="text-sm text-slate-600">{row.note || '-'}</td>
+                    <td className="text-sm text-[var(--text-secondary)]">{row.actor}</td>
+                    <td className="text-sm text-[var(--text-muted)]">{new Date(row.date).toLocaleString()}</td>
+                    <td className="text-sm text-[var(--text-secondary)]">{row.note || '-'}</td>
                   </tr>
                 ))}
               </tbody>

@@ -98,8 +98,8 @@ export default function UnitsSettings() {
     <div className="space-y-6 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Unit Matrix</h1>
-          <p className="text-sm text-slate-500 dark:text-navy-300">Manage standard units and their conversions</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] dark:text-white">Unit Matrix</h1>
+          <p className="text-sm text-[var(--text-muted)] dark:text-navy-300">Manage standard units and their conversions</p>
         </div>
       </div>
 
@@ -116,10 +116,10 @@ export default function UnitsSettings() {
           <div className="space-y-3">
             {units.length === 0 ? <p className="text-slate-400 text-sm">No units found.</p> : null}
             {units.map(u => (
-              <div key={u.id} className="flex items-center justify-between p-3 border border-slate-100 dark:border-navy-800 rounded-xl bg-slate-50/50 dark:bg-navy-900/50">
+              <div key={u.id} className="flex items-center justify-between p-3 border border-[var(--border)] dark:border-navy-800 rounded-xl bg-slate-50/50 dark:bg-navy-900/50">
                 <div>
-                  <div className="font-bold text-slate-800 dark:text-white">{u.name}</div>
-                  <div className="text-xs text-slate-500 font-mono">Abbr: {u.abbreviation}</div>
+                  <div className="font-bold text-[var(--text-primary)] dark:text-white">{u.name}</div>
+                  <div className="text-xs text-[var(--text-muted)] font-mono">Abbr: {u.abbreviation}</div>
                 </div>
                 <button onClick={() => handleDeleteUnit(u.id)} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 p-2 rounded-lg transition-colors">
                   <Trash2 className="w-4 h-4" />
@@ -141,7 +141,7 @@ export default function UnitsSettings() {
           <div className="space-y-3">
             {units.flatMap(u => u.conversionsFrom).length === 0 ? <p className="text-slate-400 text-sm">No conversions found.</p> : null}
             {units.flatMap(u => u.conversionsFrom).map((c: any) => (
-              <div key={c.id} className="flex items-center justify-between p-3 border border-slate-100 dark:border-navy-800 rounded-xl bg-slate-50/50 dark:bg-navy-900/50">
+              <div key={c.id} className="flex items-center justify-between p-3 border border-[var(--border)] dark:border-navy-800 rounded-xl bg-slate-50/50 dark:bg-navy-900/50">
                 <div className="flex items-center gap-3 text-sm font-medium dark:text-white">
                   <span>1 {units.find(u => u.id === c.fromUnitId)?.abbreviation}</span>
                   <ArrowRight className="w-4 h-4 text-slate-400" />
@@ -159,7 +159,7 @@ export default function UnitsSettings() {
       {/* Modals */}
       {showUnitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white dark:bg-navy-950 rounded-2xl w-full max-w-sm shadow-xl p-6">
+          <div className="bg-[var(--surface)] dark:bg-navy-950 rounded-2xl w-full max-w-sm shadow-xl p-6">
             <h3 className="font-bold text-lg mb-4 dark:text-white">Add Unit</h3>
             <form onSubmit={handleCreateUnit} className="space-y-4">
               <div>
@@ -181,7 +181,7 @@ export default function UnitsSettings() {
 
       {showConvModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white dark:bg-navy-950 rounded-2xl w-full max-w-sm shadow-xl p-6">
+          <div className="bg-[var(--surface)] dark:bg-navy-950 rounded-2xl w-full max-w-sm shadow-xl p-6">
             <h3 className="font-bold text-lg mb-4 dark:text-white">Add Conversion</h3>
             <form onSubmit={handleCreateConv} className="space-y-4">
               <div>
@@ -201,7 +201,7 @@ export default function UnitsSettings() {
               <div>
                 <label className="block text-sm mb-1 dark:text-navy-300">Multiplier Factor</label>
                 <input required type="number" step="0.0001" value={convForm.factor} onChange={e => setConvForm({...convForm, factor: e.target.value})} className="input w-full dark:bg-navy-900 dark:border-navy-700 dark:text-white" placeholder="e.g. 0.9144" />
-                <p className="text-xs text-slate-500 mt-1">1 [From] = [Factor] [To]</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">1 [From] = [Factor] [To]</p>
               </div>
               <div className="flex gap-3 justify-end mt-6">
                 <button type="button" onClick={() => setShowConvModal(false)} className="btn-secondary">Cancel</button>

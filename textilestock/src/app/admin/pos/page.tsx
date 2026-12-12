@@ -133,14 +133,14 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
       />
 
       {/* Panel */}
-      <div className="relative w-full max-w-lg rounded-3xl border border-slate-200 bg-white shadow-[0_32px_100px_rgba(15,23,42,0.2)] fade-in">
+      <div className="relative w-full max-w-lg rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_32px_100px_rgba(15,23,42,0.2)] fade-in">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-6 py-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-500">
               Choose variant
             </p>
-            <h2 className="mt-0.5 text-xl font-black text-slate-950">{product.name}</h2>
+            <h2 className="mt-0.5 text-xl font-black text-[var(--text-primary)]">{product.name}</h2>
             {product.category && (
               <span
                 className="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
@@ -167,7 +167,7 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
 
         {/* Variants grid */}
         <div className="max-h-[60vh] overflow-y-auto p-6">
-          <p className="mb-4 text-sm font-semibold text-slate-500">
+          <p className="mb-4 text-sm font-semibold text-[var(--text-muted)]">
             {product.variants.length} colour{product.variants.length !== 1 ? 's' : ''} available
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -185,10 +185,10 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
                   className={[
                     'relative flex flex-col rounded-2xl border p-4 text-left transition-all',
                     isOutOfStock
-                      ? 'cursor-not-allowed border-slate-100 bg-slate-50 opacity-50'
+                      ? 'cursor-not-allowed border-[var(--border)] bg-[var(--surface-muted)] opacity-50'
                       : isSelected
-                      ? 'border-indigo-400 bg-indigo-50 ring-2 ring-indigo-300'
-                      : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md',
+                      ? 'border-indigo-400 bg-[var(--primary-tint)] ring-2 ring-indigo-300'
+                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-indigo-300 hover:shadow-md',
                   ].join(' ')}
                 >
                   {/* Color swatch row */}
@@ -199,11 +199,11 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
                       title={variant.colorName}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-slate-900">{variant.colorName}</p>
-                      <p className="truncate text-[11px] text-slate-500">{variant.sku}</p>
+                      <p className="truncate text-sm font-bold text-[var(--text-primary)]">{variant.colorName}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{variant.sku}</p>
                     </div>
                     {isSelected && (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white">
                         <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fillRule="evenodd"
@@ -218,10 +218,10 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
                   {/* Details row */}
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-base font-black text-indigo-600">
+                      <p className="text-base font-black text-[var(--primary)]">
                         {formatCurrency(variant.salePrice ?? 0)}
                       </p>
-                      <p className="text-[10px] text-slate-500">per {variant.saleUnitLabel}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">per {variant.saleUnitLabel}</p>
                     </div>
                     <span
                       className={[
@@ -245,7 +245,7 @@ function VariantSelectorModal({ product, userLocationId, onSelect, onClose }: Va
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-6 py-4">
+        <div className="flex items-center justify-end gap-3 border-t border-[var(--border)] px-6 py-4">
           <button
             onClick={onClose}
             className="btn-secondary"
@@ -314,6 +314,14 @@ export default function POSPage() {
         setLoading(false)
       })
 
+    // Authoritative VAT rate from server settings
+    fetch('/api/gallery?flat=1&limit=1')
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d?.taxRate === 'number') setTaxRate(d.taxRate)
+      })
+      .catch(() => {})
+
     // Try to get user's location from session
     fetch('/api/auth/session')
       .then((r) => r.json())
@@ -349,7 +357,11 @@ export default function POSPage() {
   // ---------------------------------------------------------------------------
 
   const addVariantToCart = useCallback((variant: ProductVariant, productName: string) => {
-    const unitPrice = variant.salePrice ?? variant.costPrice ?? 0
+    const unitPrice = variant.salePrice
+    if (unitPrice == null || unitPrice <= 0) {
+      toast.error(`${productName} \u2013 ${variant.colorName} has no sale price set`)
+      return
+    }
     setCart((prev) => {
       const existing = prev.find((item) => item.variantId === variant.id)
       if (existing) {
@@ -486,6 +498,7 @@ export default function POSPage() {
           customerPhone: customerPhone.trim() || undefined,
           paymentMode,
           grandTotal: taxBreakdown.grandTotal,
+          expectedGrandTotal: taxBreakdown.grandTotal,
           isCreditEligible,
           items: cart.map((item) => ({
             variantId: item.variantId,
@@ -539,7 +552,6 @@ export default function POSPage() {
       setCustomerPhone('')
       setIsCreditEligible(false)
       setPaymentMode('CASH')
-      setTaxRate(DEFAULT_TAX_RATE)
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : String(err))
     } finally {
@@ -565,16 +577,16 @@ export default function POSPage() {
 
       <div className="space-y-6 fade-in">
         {/* Hero section */}
-        <section className="rounded-4xl border border-slate-200/70 bg-white p-6 shadow-[0_24px_90px_rgba(15,23,42,0.08)] sm:p-8">
+        <section className="rounded-4xl border border-slate-200/70 bg-[var(--surface)] p-6 shadow-[0_24px_90px_rgba(15,23,42,0.08)] sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl space-y-3">
               <p className="text-xs font-bold uppercase tracking-[0.24em] text-indigo-500">
                 Point of sale
               </p>
-              <h1 className="text-3xl font-black text-slate-950 sm:text-4xl">
+              <h1 className="text-3xl font-black text-[var(--text-primary)] sm:text-4xl">
                 Fast checkout with stock-aware product picking and clear payment flow.
               </h1>
-              <p className="text-sm leading-7 text-slate-600">
+              <p className="text-sm leading-7 text-[var(--text-secondary)]">
                 Search or scan products, pick a colour variant, build the cart, collect customer
                 info only when needed, and complete the sale with fewer clicks.
               </p>
@@ -586,11 +598,11 @@ export default function POSPage() {
                 ['Cart items', String(cartItemCount)],
                 ['Low stock', String(lowStockCount)],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                <div key={label} className="rounded-2xl bg-[var(--surface-muted)] p-4 ring-1 ring-slate-200/70">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
                     {label}
                   </p>
-                  <p className="mt-2 text-xl font-black text-slate-950">{value}</p>
+                  <p className="mt-2 text-xl font-black text-[var(--text-primary)]">{value}</p>
                 </div>
               ))}
             </div>
@@ -600,13 +612,13 @@ export default function POSPage() {
         {/* Two-column layout */}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
           {/* Left: Product grid */}
-          <div className="flex min-h-136 flex-col overflow-hidden rounded-4xl border border-slate-200 bg-white shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
+          <div className="flex min-h-136 flex-col overflow-hidden rounded-4xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
             {/* Toolbar */}
-            <div className="border-b border-slate-100 bg-slate-50 p-4 space-y-3">
+            <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] p-4 space-y-3">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <h2 className="text-lg font-black text-slate-950">Products</h2>
-                  <p className="text-sm text-slate-500">
+                  <h2 className="text-lg font-black text-[var(--text-primary)]">Products</h2>
+                  <p className="text-sm text-[var(--text-muted)]">
                     {filteredProducts.length} of {products.length} &mdash; click to add to sale
                   </p>
                 </div>
@@ -627,7 +639,7 @@ export default function POSPage() {
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
                       !selectedCategory
                         ? 'bg-slate-800 text-white border-slate-800'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                        : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-slate-300'
                     }`}
                   >
                     All ({products.length})
@@ -642,7 +654,7 @@ export default function POSPage() {
                         className={`shrink-0 flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold transition-all border ${
                           selectedCategory === cat.id
                             ? 'text-white border-transparent'
-                            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                            : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:border-slate-300'
                         }`}
                         style={
                           selectedCategory === cat.id
@@ -664,11 +676,11 @@ export default function POSPage() {
               {loading ? (
                 <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                   {[...Array(8)].map((_, i) => (
-                    <div key={i} className="h-44 animate-pulse rounded-3xl bg-slate-100" />
+                    <div key={i} className="h-44 animate-pulse rounded-3xl bg-[var(--surface-muted)]" />
                   ))}
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50 py-16 text-slate-400">
+                <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface-muted)] py-16 text-slate-400">
                   <span className="mb-3 text-4xl">&#128269;</span>
                   <p>No products match your search</p>
                 </div>
@@ -693,12 +705,12 @@ export default function POSPage() {
                         onClick={() => handleProductClick(product)}
                         disabled={isOutOfStock}
                         className={[
-                          'group flex flex-col items-start rounded-3xl border bg-white p-4 text-left transition hover:-translate-y-1 hover:shadow-[0_18px_60px_rgba(79,70,229,0.14)]',
+                          'group flex flex-col items-start rounded-3xl border bg-[var(--surface)] p-4 text-left transition hover:-translate-y-1 hover:shadow-[0_18px_60px_rgba(79,70,229,0.14)]',
                           isOutOfStock
-                            ? 'border-slate-100 opacity-50 cursor-not-allowed'
+                            ? 'border-[var(--border)] opacity-50 cursor-not-allowed'
                             : isLowStock
                             ? 'border-amber-200 hover:border-amber-300'
-                            : 'border-slate-200 hover:border-indigo-300',
+                            : 'border-[var(--border)] hover:border-indigo-300',
                         ].join(' ')}
                       >
                         {/* Category badge */}
@@ -716,7 +728,7 @@ export default function POSPage() {
                         )}
 
                         {/* Product name */}
-                        <span className="w-full truncate font-semibold text-slate-950">
+                        <span className="w-full truncate font-semibold text-[var(--text-primary)]">
                           {product.name}
                         </span>
 
@@ -741,12 +753,12 @@ export default function POSPage() {
 
                         {/* Price row */}
                         <div className="mt-3 flex w-full items-center justify-between gap-1">
-                          <span className="text-sm font-bold text-indigo-600">
+                          <span className="text-sm font-bold text-[var(--primary)]">
                             {product.variants[0]?.salePrice != null
                               ? formatCurrency(product.variants[0].salePrice)
                               : '—'}
                           </span>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">
+                          <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
                             /{product.variants[0]?.saleUnitLabel ?? ''}
                           </span>
                         </div>
@@ -782,10 +794,10 @@ export default function POSPage() {
           </div>
 
           {/* Right: Cart and checkout */}
-          <aside className="flex flex-col overflow-hidden rounded-4xl border border-slate-200 bg-white shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
-            <div className="border-b border-slate-100 bg-slate-50 p-4">
-              <h2 className="text-lg font-black text-slate-950">Current sale</h2>
-              <p className="text-sm text-slate-500">
+          <aside className="flex flex-col overflow-hidden rounded-4xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_24px_90px_rgba(15,23,42,0.08)]">
+            <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] p-4">
+              <h2 className="text-lg font-black text-[var(--text-primary)]">Current sale</h2>
+              <p className="text-sm text-[var(--text-muted)]">
                 Build the cart and finish checkout from this panel.
               </p>
             </div>
@@ -793,7 +805,7 @@ export default function POSPage() {
             {/* Cart items */}
             <div className="flex-1 overflow-auto p-4 space-y-3">
               {cart.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-slate-50 py-16 text-slate-400">
+                <div className="flex h-full flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface-muted)] py-16 text-slate-400">
                   <span className="mb-3 text-4xl">&#128722;</span>
                   <p>Cart is empty</p>
                   <p className="mt-1 text-xs">Click a product to start</p>
@@ -802,7 +814,7 @@ export default function POSPage() {
                 cart.map((item) => (
                   <div
                     key={item.variantId}
-                    className="rounded-3xl border border-slate-200 bg-slate-50 p-4"
+                    className="rounded-3xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
                   >
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5 min-w-0">
@@ -813,10 +825,10 @@ export default function POSPage() {
                           title={item.colorName}
                         />
                         <div className="min-w-0">
-                          <h4 className="truncate text-sm font-semibold text-slate-950">
+                          <h4 className="truncate text-sm font-semibold text-[var(--text-primary)]">
                             {item.productName}
                           </h4>
-                          <p className="truncate text-xs text-slate-500">
+                          <p className="truncate text-xs text-[var(--text-muted)]">
                             {item.colorName} &middot; {item.variantSku}
                           </p>
                         </div>
@@ -843,7 +855,7 @@ export default function POSPage() {
                         step="0.1"
                         aria-label="Quantity"
                       />
-                      <span className="text-xs text-slate-500">{item.saleUnitLabel}</span>
+                      <span className="text-xs text-[var(--text-muted)]">{item.saleUnitLabel}</span>
                       <span className="text-xs text-slate-400">&times;</span>
                       <input
                         type="number"
@@ -856,7 +868,7 @@ export default function POSPage() {
                         step="0.01"
                         aria-label="Unit price"
                       />
-                      <span className="ml-auto text-sm font-bold text-slate-950">
+                      <span className="ml-auto text-sm font-bold text-[var(--text-primary)]">
                         {formatCurrency(item.quantity * item.unitPrice)}
                       </span>
                     </div>
@@ -866,7 +878,7 @@ export default function POSPage() {
             </div>
 
             {/* Footer: customer info + totals + checkout */}
-            <div className="space-y-4 border-t border-slate-100 bg-slate-50 p-4">
+            <div className="space-y-4 border-t border-[var(--border)] bg-[var(--surface-muted)] p-4">
               {/* Customer fields */}
               <div className="space-y-3">
                 <input
@@ -902,12 +914,12 @@ export default function POSPage() {
                   </select>
                 </div>
                 {customerPhone ? (
-                  <label className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                  <label className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text-secondary)]">
                     <input
                       type="checkbox"
                       checked={isCreditEligible}
                       onChange={(e) => setIsCreditEligible(e.target.checked)}
-                      className="rounded text-indigo-600 focus:ring-indigo-500"
+                      className="rounded text-[var(--primary)] focus:ring-indigo-500"
                     />
                     <span>Customer is eligible for credit</span>
                   </label>
@@ -915,13 +927,13 @@ export default function POSPage() {
               </div>
 
               {/* Totals */}
-              <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-slate-200 space-y-3">
-                <div className="flex items-center justify-between text-sm text-slate-600">
+              <div className="rounded-2xl bg-[var(--surface)] px-4 py-3 ring-1 ring-slate-200 space-y-3">
+                <div className="flex items-center justify-between text-sm text-[var(--text-secondary)]">
                   <span>Subtotal</span>
                   <span className="font-semibold">{formatCurrency(taxBreakdown.subTotal)}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm text-slate-600">VAT</span>
+                  <span className="text-sm text-[var(--text-secondary)]">VAT</span>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -935,15 +947,15 @@ export default function POSPage() {
                       max="100"
                       step="0.5"
                     />
-                    <span className="text-sm text-slate-600">%</span>
-                    <span className="min-w-[80px] text-right text-sm font-semibold text-slate-950">
+                    <span className="text-sm text-[var(--text-secondary)]">%</span>
+                    <span className="min-w-[80px] text-right text-sm font-semibold text-[var(--text-primary)]">
                       {formatCurrency(taxBreakdown.taxAmount)}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-                  <span className="font-semibold text-slate-900">Grand Total</span>
-                  <span className="text-2xl font-black text-indigo-600">
+                <div className="flex items-center justify-between border-t border-[var(--border)] pt-2">
+                  <span className="font-semibold text-[var(--text-primary)]">Grand Total</span>
+                  <span className="text-2xl font-black text-[var(--primary)]">
                     {formatCurrency(taxBreakdown.grandTotal)}
                   </span>
                 </div>

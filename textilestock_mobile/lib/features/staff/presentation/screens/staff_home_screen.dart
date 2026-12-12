@@ -11,7 +11,7 @@ class StaffHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF101110),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -45,7 +45,7 @@ class StaffHomeScreen extends StatelessWidget {
               style: GoogleFonts.outfit(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF101110),
               ),
             ),
             const SizedBox(height: 8),
@@ -120,10 +120,10 @@ class _ActionCard extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: const Color(0xFF0052FF).withValues(alpha: 0.1),
+                color: const Color(0xFF1E7B59).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: const Color(0xFF0052FF)),
+              child: Icon(icon, color: const Color(0xFF1E7B59)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -134,7 +134,7 @@ class _ActionCard extends StatelessWidget {
                     title,
                     style: GoogleFonts.inter(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF101110),
                     ),
                   ),
                   const SizedBox(height: 4),

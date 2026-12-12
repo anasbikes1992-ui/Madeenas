@@ -143,12 +143,18 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
           .where(
             (item) => item.productId.isNotEmpty && item.quantity.isNotEmpty,
           )
-          .map(
-            (item) => {
+          .map((item) {
+            final parsedQty = double.tryParse(item.quantity.trim());
+            if (parsedQty == null || parsedQty <= 0) {
+              throw const FormatException(
+                'Invalid quantity value in one or more items.',
+              );
+            }
+            return {
               'productId': item.productId,
-              'quantityRequested': double.parse(item.quantity),
-            },
-          )
+              'quantityRequested': parsedQty,
+            };
+          })
           .toList();
 
       final payload = {
@@ -177,6 +183,9 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
       } else {
         _showError('Submission failed');
       }
+    } on FormatException catch (e) {
+      if (!mounted) return;
+      _showError(e.message);
     } on DioException catch (e) {
       if (!mounted) return;
       final data = e.response?.data;
@@ -301,7 +310,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
               items: [
                 if (warehouses.isNotEmpty)
                   const DropdownMenuItem<String>(
-                    value: null,
+                    value: '__hdr_warehouses__',
                     enabled: false,
                     child: Text(
                       '— Warehouses —',
@@ -316,7 +325,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 ),
                 if (shops.isNotEmpty)
                   const DropdownMenuItem<String>(
-                    value: null,
+                    value: '__hdr_shops__',
                     enabled: false,
                     child: Text(
                       '— Shops —',
@@ -525,6 +534,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                     );
 
                     return Container(
+                      key: ObjectKey(item),
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -554,8 +564,11 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                                 IconButton(
                                   onPressed: () => _removeItem(index),
                                   icon: const Icon(Icons.close, size: 20),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
+                                  tooltip: 'Remove item',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
                                 ),
                             ],
                           ),

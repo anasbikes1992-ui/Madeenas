@@ -1,13 +1,11 @@
 /**
- * Luxury Button Component
- * Premium textile-inspired button with sophisticated animations
+ * @deprecated Use `.btn-primary`, `.btn-lime`, or `.btn-secondary` in new code.
+ * Re-skinned onto Kinetic Atelier tokens.
  */
-
 'use client'
 
 import { motion } from 'framer-motion'
 import { type ReactNode } from 'react'
-import { buttonSpring } from '@/lib/animations'
 import { cn } from '@/lib/utils'
 
 interface LuxuryButtonProps {
@@ -22,37 +20,22 @@ interface LuxuryButtonProps {
 }
 
 const variantStyles = {
-  primary: {
-    base: 'bg-gradient-indigo text-white border-primary/20',
-    hover: 'hover:shadow-glow-indigo',
-    active: 'active:bg-primary-dark'
-  },
-  secondary: {
-    base: 'bg-surface-card text-text-primary border-border-base',
-    hover: 'hover:bg-surface-hover hover:border-border-accent',
-    active: 'active:bg-surface-elevated'
-  },
-  accent: {
-    base: 'bg-gradient-saffron text-navy-950 border-accent-saffron/20',
-    hover: 'hover:shadow-glow-saffron',
-    active: 'active:brightness-110'
-  },
-  ghost: {
-    base: 'bg-transparent text-text-primary border-transparent',
-    hover: 'hover:bg-surface-card hover:border-border-muted',
-    active: 'active:bg-surface-elevated'
-  },
-  danger: {
-    base: 'bg-semantic-error/10 text-semantic-error border-semantic-error/20',
-    hover: 'hover:bg-semantic-error hover:text-white',
-    active: 'active:brightness-90'
-  }
+  primary:
+    'bg-[var(--primary)] text-[var(--primary-fg)] border-[1.5px] border-[var(--border-ink)] shadow-[var(--shadow-brutal-sm)] hover:bg-[var(--primary-strong)]',
+  secondary:
+    'bg-[var(--surface)] text-[var(--text-primary)] border-[1.5px] border-[var(--border)] hover:border-[var(--border-ink)] hover:bg-[var(--surface-muted)]',
+  accent:
+    'bg-[var(--highlight)] text-[var(--highlight-fg)] border-[1.5px] border-[var(--border-ink)] shadow-[var(--shadow-brutal-sm)]',
+  ghost:
+    'bg-transparent text-[var(--text-primary)] border border-transparent hover:bg-[var(--surface-muted)]',
+  danger:
+    'bg-[var(--negative-tint)] text-[var(--negative)] border border-[var(--negative)]/30 hover:bg-[var(--negative)] hover:text-white',
 }
 
 const sizeStyles = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-5 py-2.5 text-base',
-  lg: 'px-7 py-3.5 text-lg'
+  sm: 'px-3.5 py-1.5 text-xs',
+  md: 'px-5 py-2.5 text-sm',
+  lg: 'px-7 py-3.5 text-base',
 }
 
 export function LuxuryButton({
@@ -63,38 +46,26 @@ export function LuxuryButton({
   loading = false,
   onClick,
   type = 'button',
-  className
+  className,
 }: LuxuryButtonProps) {
-  const styles = variantStyles[variant]
-  const sizeClass = sizeStyles[size]
-
   return (
     <motion.button
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      whileHover={!disabled && !loading ? { scale: 1.02, y: -2 } : undefined}
+      whileHover={!disabled && !loading ? { y: -1 } : undefined}
       whileTap={!disabled && !loading ? { scale: 0.98 } : undefined}
-      transition={buttonSpring}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2',
-        'rounded-lg border font-medium tracking-wide',
-        'transition-all duration-base',
-        'focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-surface-base',
-        styles.base,
-        !disabled && !loading && styles.hover,
-        !disabled && !loading && styles.active,
-        sizeClass,
+        'relative inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:ring-offset-2',
+        variantStyles[variant],
+        sizeStyles[size],
         (disabled || loading) && 'cursor-not-allowed opacity-50',
         className
       )}
     >
       {loading && (
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, ease: 'linear', repeat: Infinity }}
-          className="h-4 w-4 rounded-full border-2 border-current border-t-transparent"
-        />
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       )}
       {children}
     </motion.button>

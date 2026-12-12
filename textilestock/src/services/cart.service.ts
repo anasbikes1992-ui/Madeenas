@@ -107,6 +107,7 @@ export async function addToCart(params: AddToCartParams) {
       id: true,
       saleUnit: true,
       costPrice: true,
+      salePrice: true,
       isActive: true,
       product: { select: { isActive: true } },
     },
@@ -120,10 +121,6 @@ export async function addToCart(params: AddToCartParams) {
     throw new Error('Product variant is not available');
   }
   
-  if (!variant.costPrice) {
-    throw new Error('Product variant does not have a price set');
-  }
-  
   const existingItem = await prisma.cartItem.findUnique({
     where: {
       cartId_variantId: {
@@ -134,7 +131,7 @@ export async function addToCart(params: AddToCartParams) {
   });
   
   const retailPrice = await retailPriceFor(variant.costPrice);
-  if (retailPrice === null) {
+  if (retailPrice === null || retailPrice <= 0) {
     throw new Error('Product variant does not have a price set');
   }
 
@@ -325,10 +322,12 @@ export async function syncCart(customerId: string, items: SyncCartItem[]) {
   });
   
   for (const item of items) {
+    if (!(item.quantity > 0 && Number.isFinite(item.quantity))) continue;
     const variant = await prisma.productVariant.findUnique({
       where: { id: item.variantId },
       select: {
-        costPrice: true, 
+        costPrice: true,
+        salePrice: true,
         saleUnit: true,
         product: { select: { isActive: true } },
         isActive: true,
@@ -337,7 +336,7 @@ export async function syncCart(customerId: string, items: SyncCartItem[]) {
     
     if (variant && variant.isActive && variant.product.isActive) {
       const unitPrice = await retailPriceFor(variant.costPrice);
-      if (unitPrice === null) continue;
+      if (unitPrice === null || unitPrice <= 0) continue;
       await prisma.cartItem.create({
         data: {
           cartId: cart.id,

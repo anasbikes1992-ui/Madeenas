@@ -54,9 +54,11 @@ export async function GET(request: NextRequest) {
     // Admin can see all returns, customers only their own
     const isAdmin = ADMIN_ROLES.includes(session.user.role)
     const customerId = isAdmin ? undefined : session.user.id
+    const customerEmail = isAdmin ? undefined : (session.user.email ?? undefined)
 
     const result = await listReturns({
       customerId,
+      customerEmail,
       status: status || undefined,
       page,
       limit,

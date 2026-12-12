@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
+import { getAuthUser } from '@/lib/get-auth-user'
 import * as ordersService from '@/services/orders.service'
 import { approveOrderSchema } from '@/lib/validation'
 import { dispatchOrderNotification } from '@/services/notification-dispatcher.service'
@@ -10,20 +10,19 @@ export async function POST(
 ) {
   try {
     const { id } = await params
-    const session = await auth()
-    if (!session?.user?.id) {
+    const user = await getAuthUser(request)
+    if (!user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Only admin can approve orders
-    if (!['ADMIN', 'SUPER_ADMIN'].includes(session.user.role || '')) {
+    if (!['ADMIN', 'SUPER_ADMIN', 'MANAGER'].includes(user.role || '')) {
       return NextResponse.json(
         { success: false, error: 'Only admin can approve orders' },
         { status: 403 }
       )
     }
 
-    const body = await request.json()
+    const body = await request.json().catch(() => ({}))
     const validation = approveOrderSchema.safeParse(body)
 
     if (!validation.success) {
@@ -39,13 +38,8 @@ export async function POST(
 
     const { note } = validation.data
 
-    const order = await ordersService.approveOrder(
-      id,
-      session.user.id,
-      note
-    )
+    const order = await ordersService.approveOrder(id, user.id, note)
 
-    // Dispatch approval notifications
     await dispatchOrderNotification('ORDER_APPROVED', order as any).catch((err) => {
       console.error('[Notification Error]:', err)
     })
@@ -57,12 +51,8 @@ export async function POST(
     })
   } catch (error) {
     console.error('[Order Approve Error]:', error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to approve order',
-      },
-      { status: 500 }
-    )
+    const msg = error instanceof Error ? error.message : 'Failed to approve order'
+    const status = msg.startsWith('Cannot transition') || msg.startsWith('Cannot approve') ? 409 : 500
+    return NextResponse.json({ success: false, error: msg }, { status })
   }
 }

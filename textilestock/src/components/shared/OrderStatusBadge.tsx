@@ -28,7 +28,7 @@ const statusConfig: Record<OrderStatus, { label: string; className: string }> = 
   },
   CANCELLED: {
     label: 'Cancelled',
-    className: 'bg-gray-100 text-gray-800 border-gray-300',
+    className: 'bg-[var(--surface-muted)] text-[var(--text-primary)] border-gray-300',
   },
   READY: {
     label: 'Ready',

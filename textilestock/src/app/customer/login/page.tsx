@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Eye, EyeOff, LogIn } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, LogIn } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
 
 export default function CustomerLoginPage() {
   const router = useRouter()
@@ -39,26 +40,42 @@ export default function CustomerLoginPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-12 text-[var(--text-primary)]">
       <div className="w-full max-w-md fade-in">
-        {/* Branding */}
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 flex items-center justify-center text-white text-xl font-bold shadow-lg mx-auto mb-4">
-            M
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in to your Madeena account</p>
+        <div className="mb-6 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Home
+          </Link>
+          <ThemeToggle />
         </div>
 
-        <div className="card">
-          <form onSubmit={e => void handleSubmit(e)} className="space-y-4">
+        <div className="mb-7 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[var(--primary)] font-display text-2xl font-bold text-[var(--primary-fg)] shadow-[var(--shadow-brutal-sm)]">
+            M
+          </div>
+          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+            Customer Portal
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Sign in to your Madeena Textiles buyer account
+          </p>
+        </div>
+
+        <div className="atelier-card p-6 sm:p-7">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <div className="form-group">
-              <label htmlFor="email" className="label">Email address</label>
+              <label htmlFor="email" className="label">
+                Email address
+              </label>
               <input
                 id="email"
                 type="email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
                 className="input"
@@ -67,13 +84,15 @@ export default function CustomerLoginPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password" className="label">Password</label>
+              <label htmlFor="password" className="label">
+                Password
+              </label>
               <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
                   className="input pr-10"
@@ -81,12 +100,12 @@ export default function CustomerLoginPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(s => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                   tabIndex={-1}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -94,27 +113,24 @@ export default function CustomerLoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="btn-primary w-full justify-center mt-2"
+              className="btn-primary mt-2 w-full justify-center py-3"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="h-4 w-4" />
               {isLoading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 
-          <div className="mt-5 pt-5 border-t border-slate-100 text-center">
-            <p className="text-sm text-slate-600">
-              Don't have an account?{' '}
-              <Link href="/customer/signup" className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+          <div className="mt-5 border-t border-[var(--border)] pt-5 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
+              Don&apos;t have an account?{' '}
+              <Link
+                href="/customer/signup"
+                className="font-semibold text-[var(--primary)] hover:underline"
+              >
                 Create one
               </Link>
             </p>
           </div>
-        </div>
-
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">
-            ← Back to home
-          </Link>
         </div>
       </div>
     </div>

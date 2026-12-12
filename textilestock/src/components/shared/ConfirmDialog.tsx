@@ -30,12 +30,21 @@ export function ConfirmDialog({
     setMounted(true)
   }, [])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen || !mounted) return null
 
   const variantStyles = {
     danger: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
     warning: 'bg-yellow-600 hover:bg-yellow-700 focus:ring-yellow-500',
-    info: 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500',
+    info: 'bg-[var(--primary)] hover:bg-indigo-700 focus:ring-indigo-500',
   }
 
   const handleConfirm = () => {
@@ -53,14 +62,18 @@ export function ConfirmDialog({
         />
 
         {/* Dialog */}
-        <div className="relative bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
-          <p className="text-sm text-slate-600 mb-6">{message}</p>
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="relative bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] rounded-2xl shadow-xl max-w-md w-full p-6"
+        >
+          <h3 className="text-lg font-semibold text-[var(--text)] mb-2">{title}</h3>
+          <p className="text-sm text-[var(--text-muted)] mb-6">{message}</p>
 
           <div className="flex justify-end gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="px-4 py-2 text-sm font-medium text-[var(--text-secondary)] bg-[var(--surface)] border border-slate-300 rounded-md hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
               {cancelText}
             </button>

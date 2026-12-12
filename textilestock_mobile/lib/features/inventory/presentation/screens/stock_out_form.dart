@@ -304,7 +304,7 @@ class _StockOutFormState extends State<StockOutForm> {
                     child: ElevatedButton(
                       onPressed: _submitting ? null : _handleSubmit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0052FF),
+                        backgroundColor: const Color(0xFF1E7B59),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -360,7 +360,7 @@ class _StockOutFormState extends State<StockOutForm> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF0052FF)),
+          borderSide: const BorderSide(color: Color(0xFF1E7B59)),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -376,7 +376,7 @@ class _StockOutFormState extends State<StockOutForm> {
     ),
     child: Row(
       children: [
-        const Icon(Icons.inventory_2, color: Color(0xFF0052FF), size: 32),
+        const Icon(Icons.inventory_2, color: Color(0xFF1E7B59), size: 32),
         const SizedBox(width: 16),
         Expanded(
           child: Column(

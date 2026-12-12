@@ -19,8 +19,8 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  late final CartRepository _cartRepo;
-  late final OrdersRepository _ordersRepo;
+  CartRepository? _cartRepo;
+  OrdersRepository? _ordersRepo;
 
   final _formKey = GlobalKey<FormState>();
   final _shippingAddressController = TextEditingController();
@@ -41,8 +41,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _cartRepo = CartRepository(AppScope.of(context));
-    _ordersRepo = OrdersRepository(AppScope.of(context));
+    _cartRepo ??= CartRepository(AppScope.of(context));
+    _ordersRepo ??= OrdersRepository(AppScope.of(context));
 
     if (_loading && _cart == null) {
       _loadCart();
@@ -61,7 +61,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _loadCart() async {
     setState(() => _loading = true);
     try {
-      final cart = await _cartRepo.getCart();
+      final cart = await _cartRepo!.getCart();
       if (!mounted) return;
       setState(() {
         _cart = cart;
@@ -90,7 +90,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
     setState(() => _submitting = true);
     try {
-      final order = await _ordersRepo.checkout(
+      final order = await _ordersRepo!.checkout(
         shippingAddress: _shippingAddressController.text.trim(),
         phoneNumber: _phoneController.text.trim(),
         billingAddress: _useSameAddress
@@ -135,7 +135,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         title: Text(
           'Checkout',
@@ -169,7 +169,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     _buildTextField(
                       controller: _phoneController,
                       label: 'Phone Number',
-                      hint: '+251 9XX XXX XXX',
+                      hint: '+94 77 123 4567',
                       keyboardType: TextInputType.phone,
                       validator: (val) => val == null || val.trim().isEmpty
                           ? 'Phone number is required'
@@ -217,7 +217,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       child: ElevatedButton(
                         onPressed: _submitting ? null : _submitCheckout,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0052FF),
+                          backgroundColor: const Color(0xFF1E7B59),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -339,7 +339,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           style: GoogleFonts.outfit(
             fontSize: isTotal ? 22 : 16,
             fontWeight: FontWeight.bold,
-            color: isTotal ? const Color(0xFF0052FF) : Colors.black,
+            color: isTotal ? const Color(0xFF1E7B59) : Colors.black,
           ),
         ),
       ],

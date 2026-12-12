@@ -33,29 +33,17 @@ export async function POST(request: NextRequest) {
     }
 
     const checkoutData = validation.data
-    const taxRate = checkoutData.taxRate || 18
 
-    // Stock is only validated at admin fulfillment time, not at order placement.
-    // Customer orders are requests — the admin reviews and fulfills them.
-    // Skipping validateCartStock here so customers without an assigned location
-    // can still place orders.
+    // VAT rate and unit retail prices are strictly resolved server-side inside createOrderFromCart.
+    const order = await ordersService.createOrderFromCart(user.id, {
+      items: checkoutData.items,
+      shippingAddress: checkoutData.shippingAddress,
+      phoneNumber: checkoutData.phoneNumber,
+      note: checkoutData.note,
+    })
 
-    // Create order from cart
-    const order = await ordersService.createOrderFromCart(
-      user.id,
-      {
-        shippingAddress: checkoutData.shippingAddress,
-
-        phoneNumber: checkoutData.phoneNumber,
-        note: checkoutData.note,
-      },
-      taxRate
-    )
-
-    // Dispatch multi-channel notifications (email, WhatsApp, in-app)
     await dispatchOrderNotification('ORDER_CREATED', order as any).catch((err) => {
       console.error('[Notification Error]:', err)
-      // Don't fail the order if notification fails
     })
 
     return NextResponse.json({
@@ -70,7 +58,7 @@ export async function POST(request: NextRequest) {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to process checkout',
       },
-      { status: 500 }
+      { status: 400 }
     )
   }
 }

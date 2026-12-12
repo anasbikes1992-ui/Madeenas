@@ -26,7 +26,7 @@ class _POSScreenState extends State<POSScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _customerNameController = TextEditingController();
 
-  late final PosCatalogRepository _catalog;
+  PosCatalogRepository? _catalog;
   List<Product> _products = [];
   bool _loadingCatalog = true;
   bool _submitting = false;
@@ -35,7 +35,7 @@ class _POSScreenState extends State<POSScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _catalog = PosCatalogRepository(AppScope.of(context));
+    _catalog ??= PosCatalogRepository(AppScope.of(context));
     if (_loadingCatalog && _products.isEmpty) {
       _loadCatalog();
     }
@@ -53,7 +53,7 @@ class _POSScreenState extends State<POSScreen> {
       _catalogError = null;
     });
     try {
-      final catalog = await _catalog.fetchCatalog();
+      final catalog = await _catalog!.fetchCatalog();
       if (!mounted) return;
       setState(() {
         _products = catalog.products;
@@ -230,9 +230,9 @@ class _POSScreenState extends State<POSScreen> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: const Color(0xFFF7F6F0),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: const Color(0xFFDCD8CC)),
                         ),
                         child: Row(
                           children: [
@@ -324,7 +324,7 @@ class _POSScreenState extends State<POSScreen> {
                                     child: const Icon(
                                       Icons.add,
                                       size: 16,
-                                      color: Color(0xFF0052FF),
+                                      color: Color(0xFF1E7B59),
                                     ),
                                   ),
                                 ),
@@ -399,7 +399,7 @@ class _POSScreenState extends State<POSScreen> {
                       style: GoogleFonts.outfit(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0052FF),
+                        color: const Color(0xFF1E7B59),
                       ),
                     ),
                   ],
@@ -457,7 +457,7 @@ class _POSScreenState extends State<POSScreen> {
                         setModalState(() => _isCreditEligible = v ?? false),
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
-                    activeColor: const Color(0xFF0052FF),
+                    activeColor: const Color(0xFF1E7B59),
                   ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -473,7 +473,7 @@ class _POSScreenState extends State<POSScreen> {
                             }
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0052FF),
+                      backgroundColor: const Color(0xFF1E7B59),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -515,7 +515,7 @@ class _POSScreenState extends State<POSScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF101110),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -570,7 +570,7 @@ class _POSScreenState extends State<POSScreen> {
                             style: GoogleFonts.outfit(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF101110),
                             ),
                           ),
                         ],
@@ -603,7 +603,7 @@ class _POSScreenState extends State<POSScreen> {
                             style: GoogleFonts.outfit(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF101110),
                             ),
                           ),
                         ],
@@ -701,7 +701,7 @@ class _POSScreenState extends State<POSScreen> {
                                     ),
                                     child: const Icon(
                                       Icons.shopping_bag_outlined,
-                                      color: Color(0xFF0052FF),
+                                      color: Color(0xFF1E7B59),
                                     ),
                                   ),
                                   const Spacer(),
@@ -729,7 +729,7 @@ class _POSScreenState extends State<POSScreen> {
                                     style: GoogleFonts.outfit(
                                       fontWeight: FontWeight.bold,
                                       color: p.isSellable
-                                          ? const Color(0xFF0052FF)
+                                          ? const Color(0xFF1E7B59)
                                           : Colors.grey.shade500,
                                       fontSize: p.isSellable ? 18 : 13,
                                     ),

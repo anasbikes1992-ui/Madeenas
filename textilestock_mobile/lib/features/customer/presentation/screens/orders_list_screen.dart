@@ -16,7 +16,7 @@ class OrdersListScreen extends StatefulWidget {
 }
 
 class _OrdersListScreenState extends State<OrdersListScreen> {
-  late final OrdersRepository _ordersRepo;
+  OrdersRepository? _ordersRepo;
   List<CustomerOrder> _orders = [];
   bool _loading = true;
   String? _error;
@@ -31,7 +31,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _ordersRepo = OrdersRepository(AppScope.of(context));
+    _ordersRepo ??= OrdersRepository(AppScope.of(context));
     if (_loading && _orders.isEmpty) {
       _loadOrders();
     }
@@ -43,7 +43,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
       _error = null;
     });
     try {
-      final orders = await _ordersRepo.getOrders(status: _statusFilter);
+      final orders = await _ordersRepo!.getOrders(status: _statusFilter);
       if (!mounted) return;
       setState(() {
         _orders = orders;
@@ -87,7 +87,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         title: Text(
           'My Orders',
@@ -253,7 +253,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                     style: GoogleFonts.outfit(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0052FF),
+                      color: const Color(0xFF1E7B59),
                     ),
                   ),
                 ],

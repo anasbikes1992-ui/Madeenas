@@ -14,12 +14,17 @@ interface CartItem {
   id: string
   quantity: number
   unitPrice: number
-  product: {
+  saleUnit: string
+  variant: {
     id: string
-    name: string
     sku: string
-    unit: string
-    category?: { name: string; color: string; icon?: string | null } | null
+    colorName: string
+    colorHex: string
+    product: {
+      id: string
+      name: string
+      category?: { name: string; color: string; icon?: string | null } | null
+    }
   }
 }
 
@@ -119,8 +124,8 @@ export default function CartPage() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-          <p className="text-sm text-slate-500">Loading your cart…</p>
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[var(--border)] border-t-indigo-600" />
+          <p className="text-sm text-[var(--text-muted)]">Loading your cart…</p>
         </div>
       </div>
     )
@@ -142,16 +147,16 @@ export default function CartPage() {
     )
   }
 
-  // Recompute displayed totals client-side so they always match the item rows
-  const clientSubTotal = cart.items.reduce((sum, item) => sum + item.quantity * Number(item.unitPrice), 0)
-  const clientTaxAmount = (clientSubTotal * cart.taxRate) / 100
-  const clientGrandTotal = clientSubTotal + clientTaxAmount
+  // Totals come from the server (authoritative VAT rate + live prices).
+  const clientSubTotal = Number(cart.subTotal)
+  const clientTaxAmount = Number(cart.taxAmount)
+  const clientGrandTotal = Number(cart.grandTotal)
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Step progress */}
       <div className="card p-5">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 mb-3">Checkout flow</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)] mb-3">Checkout flow</p>
         <div className="grid grid-cols-3 gap-3 text-sm">
           {[
             { label: 'Cart', active: true },
@@ -162,8 +167,8 @@ export default function CartPage() {
               key={step.label}
               className={`rounded-xl border px-3 py-2 text-center font-semibold ${
                 step.active
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-slate-50 text-slate-400'
+                  ? 'border-[var(--primary)]/30 bg-[var(--primary-tint)] text-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--surface-muted)] text-slate-400'
               }`}
               aria-current={step.active ? 'step' : undefined}
             >
@@ -178,7 +183,7 @@ export default function CartPage() {
         <div className="lg:col-span-2 space-y-3">
           {/* Header row */}
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-[var(--text-primary)]">
               Shopping Cart <span className="text-slate-400 font-normal text-base ml-1">({cart.items.length} item{cart.items.length !== 1 ? 's' : ''})</span>
             </h1>
             <button
@@ -194,7 +199,8 @@ export default function CartPage() {
           {cart.items.map(item => {
             const isUpdating = updating === item.id
             const lineTotal = item.quantity * Number(item.unitPrice)
-            const catColor = item.product.category?.color ?? '#6366f1'
+            const product = item.variant.product
+            const catColor = product.category?.color ?? item.variant.colorHex ?? '#0052FF'
 
             return (
               <div
@@ -207,29 +213,32 @@ export default function CartPage() {
                     className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0"
                     style={{ background: `linear-gradient(135deg, ${catColor}15, ${catColor}30)` }}
                   >
-                    {item.product.category?.icon ?? '🧵'}
+                    {product.category?.icon ?? '🧵'}
                   </div>
 
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-semibold text-slate-900 leading-snug">{item.product.name}</p>
-                        <p className="text-xs text-slate-400 font-mono">{item.product.sku}</p>
-                        {item.product.category && (
+                        <p className="font-semibold text-[var(--text)] leading-snug">{product.name}</p>
+                        <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
+                          <span className="h-3 w-3 rounded-full border border-[var(--border)]" style={{ background: item.variant.colorHex }} />
+                          {item.variant.colorName} · <span className="font-mono">{item.variant.sku}</span>
+                        </p>
+                        {product.category && (
                           <span
                             className="inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium"
                             style={{ backgroundColor: `${catColor}18`, color: catColor }}
                           >
-                            {item.product.category.icon ? `${item.product.category.icon} ` : ''}{item.product.category.name}
+                            {product.category.icon ? `${product.category.icon} ` : ''}{product.category.name}
                           </span>
                         )}
                       </div>
                       <button
                         onClick={() => void removeItem(item.id)}
                         disabled={isUpdating}
-                        className="shrink-0 text-slate-300 hover:text-red-500 transition disabled:opacity-40"
-                        aria-label={`Remove ${item.product.name}`}
+                        className="shrink-0 flex h-10 w-10 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-red-500 transition disabled:opacity-40"
+                        aria-label={`Remove ${product.name}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -237,34 +246,34 @@ export default function CartPage() {
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                       {/* Unit price */}
-                      <p className="text-sm text-slate-500">
-                        {formatCurrency(Number(item.unitPrice))} / {item.product.unit}
+                      <p className="text-sm text-[var(--text-muted)]">
+                        {formatCurrency(Number(item.unitPrice))} / {item.saleUnit}
                       </p>
 
                       {/* Quantity stepper */}
                       <div className="flex items-center gap-2">
-                        <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden">
+                        <div className="flex items-center border border-[var(--border)] rounded-lg overflow-hidden">
                           <button
-                            onClick={() => void updateQuantity(item.id, item.quantity - 1)}
-                            disabled={isUpdating || item.quantity <= 1}
-                            className="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition font-bold"
+                            onClick={() => void (item.quantity <= 1 ? removeItem(item.id) : updateQuantity(item.id, item.quantity - 1))}
+                            disabled={isUpdating}
+                            className="w-12 h-12 flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--surface-muted)] disabled:opacity-40 transition font-bold"
                             aria-label="Decrease"
                           >
                             −
                           </button>
-                          <span className="w-10 text-center text-sm font-semibold text-slate-900 select-none">
+                          <span className="w-10 text-center text-sm font-semibold text-[var(--text-primary)] select-none">
                             {item.quantity}
                           </span>
                           <button
                             onClick={() => void updateQuantity(item.id, item.quantity + 1)}
                             disabled={isUpdating}
-                            className="w-8 h-8 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 transition font-bold"
+                            className="w-12 h-12 flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--surface-muted)] disabled:opacity-40 transition font-bold"
                             aria-label="Increase"
                           >
                             +
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-slate-900 min-w-[80px] text-right">
+                        <span className="text-sm font-bold text-[var(--text-primary)] min-w-[80px] text-right">
                           {formatCurrency(lineTotal)}
                         </span>
                       </div>
@@ -280,8 +289,8 @@ export default function CartPage() {
         <div className="lg:col-span-1">
           <div className="card p-6 sticky top-4 space-y-5">
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-indigo-600" />
-              <h2 className="text-base font-semibold text-slate-900">Order Summary</h2>
+              <ShoppingBag className="w-5 h-5 text-[var(--primary)]" />
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Order Summary</h2>
             </div>
 
             <VATBreakdown
@@ -290,7 +299,7 @@ export default function CartPage() {
               taxAmount={clientTaxAmount}
               grandTotal={clientGrandTotal}
               showTitle={false}
-              className="border-t border-slate-100 pt-4"
+              className="border-t border-[var(--border)] pt-4"
             />
 
             <Link
@@ -300,11 +309,11 @@ export default function CartPage() {
               Continue to Checkout →
             </Link>
 
-            <p className="text-xs text-slate-400 text-center">Prices in LKR with VAT (18%)</p>
+            <p className="text-xs text-slate-400 text-center">Prices in LKR · VAT {cart.taxRate}% included in total</p>
 
             <Link
               href="/customer/products"
-              className="block text-center text-sm text-slate-500 hover:text-slate-700 transition"
+              className="block text-center text-sm text-[var(--text-muted)] hover:text-slate-700 transition"
             >
               ← Continue Shopping
             </Link>

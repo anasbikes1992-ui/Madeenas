@@ -32,7 +32,7 @@ const STATUS_BADGE: Record<string, string> = {
   APPROVED: 'bg-blue-100 text-blue-800 border border-blue-200',
   DISPATCHED: 'bg-orange-100 text-orange-800 border border-orange-200',
   RECEIVED: 'bg-green-100 text-green-800 border border-green-200',
-  CANCELLED: 'bg-gray-100 text-gray-600 border border-gray-200',
+  CANCELLED: 'bg-[var(--surface-muted)] text-[var(--text-secondary)] border border-[var(--border)]',
 }
 
 export default function TransfersPage() {
@@ -78,12 +78,12 @@ export default function TransfersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-indigo-600 rounded-xl shadow">
+          <div className="p-2.5 bg-[var(--primary)] rounded-xl shadow">
             <ArrowLeftRight className="h-5 w-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Stock Transfers</h1>
-            <p className="text-sm text-slate-500">{total} total transfers across all locations</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Stock Transfers</h1>
+            <p className="text-sm text-[var(--text-muted)]">{total} total transfers across all locations</p>
           </div>
         </div>
         <button
@@ -97,26 +97,26 @@ export default function TransfersPage() {
 
       {/* Toast */}
       {toast && (
-        <div className="p-4 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-xl text-sm font-medium">
+        <div className="p-4 bg-[var(--primary-tint)] border border-[var(--primary)]/30 text-[var(--primary)] rounded-xl text-sm font-medium">
           {toast}
         </div>
       )}
 
       {/* Status Tabs */}
-      <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit flex-wrap">
+      <div className="flex items-center gap-1 bg-[var(--surface-muted)] p-1 rounded-xl w-fit flex-wrap">
         {STATUS_TABS.map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
               activeTab === tab.key
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
+                ? 'bg-[var(--surface)] text-[var(--text-primary)] shadow-sm'
+                : 'text-[var(--text-muted)] hover:text-slate-700'
             }`}
           >
             {tab.label}
             <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${
-              activeTab === tab.key ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-500'
+              activeTab === tab.key ? 'bg-indigo-100 text-[var(--primary)]' : 'bg-slate-200 text-[var(--text-muted)]'
             }`}>
               {countFor(tab.key)}
             </span>
@@ -144,7 +144,7 @@ export default function TransfersPage() {
                 <tr key={i}>
                   {[...Array(7)].map((_, j) => (
                     <td key={j}>
-                      <div className="h-4 bg-slate-100 rounded animate-pulse" />
+                      <div className="h-4 bg-[var(--surface-muted)] rounded animate-pulse" />
                     </td>
                   ))}
                 </tr>
@@ -160,7 +160,7 @@ export default function TransfersPage() {
                     )}
                     <button
                       onClick={() => router.push('/admin/transfers/new')}
-                      className="mt-2 text-indigo-600 text-sm font-medium hover:text-indigo-700 underline underline-offset-2"
+                      className="mt-2 text-[var(--primary)] text-sm font-medium hover:text-indigo-700 underline underline-offset-2"
                     >
                       Create first transfer
                     </button>
@@ -175,32 +175,32 @@ export default function TransfersPage() {
                   className="cursor-pointer hover:bg-indigo-50/40 transition-colors"
                 >
                   <td>
-                    <span className="font-mono font-semibold text-indigo-700 text-sm">
+                    <span className="font-mono font-semibold text-[var(--primary)] text-sm">
                       {t.transferNo}
                     </span>
                   </td>
                   <td>
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="font-medium text-slate-700">{t.fromLocation?.name ?? '—'}</span>
+                      <span className="font-medium text-[var(--text-secondary)]">{t.fromLocation?.name ?? '—'}</span>
                       <ArrowRight className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                      <span className="font-medium text-slate-700">{t.toLocation?.name ?? '—'}</span>
+                      <span className="font-medium text-[var(--text-secondary)]">{t.toLocation?.name ?? '—'}</span>
                     </div>
                   </td>
                   <td>
-                    <span className={`badge text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_BADGE[t.status] ?? 'bg-gray-100 text-gray-600'}`}>
+                    <span className={`badge text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_BADGE[t.status] ?? 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'}`}>
                       {t.status}
                     </span>
                   </td>
                   <td className="text-center">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-700 text-sm font-semibold">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)] text-sm font-semibold">
                       {t.items?.length ?? 0}
                     </span>
                   </td>
                   <td>
-                    <span className="text-sm text-slate-600">{t.requestedByUser?.name ?? '—'}</span>
+                    <span className="text-sm text-[var(--text-secondary)]">{t.requestedByUser?.name ?? '—'}</span>
                   </td>
                   <td>
-                    <span className="text-sm text-slate-500">{formatDate(t.createdAt)}</span>
+                    <span className="text-sm text-[var(--text-muted)]">{formatDate(t.createdAt)}</span>
                   </td>
                   <td>
                     <ChevronRight className="h-4 w-4 text-slate-300" />

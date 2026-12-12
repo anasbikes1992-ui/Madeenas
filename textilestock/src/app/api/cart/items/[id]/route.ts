@@ -22,7 +22,6 @@ export async function PUT(
     }
 
     const body = await request.json()
-    // cartItemId comes from the URL path, not the body — validate only quantity
     const quantitySchema = updateCartItemSchema.pick({ quantity: true })
     const validation = quantitySchema.safeParse(body)
 
@@ -38,15 +37,12 @@ export async function PUT(
     }
 
     const { quantity } = validation.data
-    const taxRate = body.taxRate || 18
 
-    const cart = await cartService.updateCartItem({
+    const cartWithTotals = await cartService.updateCartItem({
       customerId: user.id,
       cartItemId: id,
       quantity,
     })
-
-    const cartWithTotals = await cartService.getCartWithTotals(user.id, taxRate)
 
     return NextResponse.json({
       success: true,
@@ -60,7 +56,7 @@ export async function PUT(
         success: false,
         error: error instanceof Error ? error.message : 'Failed to update cart item',
       },
-      { status: 500 }
+      { status: 400 }
     )
   }
 }
@@ -83,14 +79,10 @@ export async function DELETE(
       )
     }
 
-    const taxRate = parseFloat(new URL(request.url).searchParams.get('taxRate') || '18')
-
-    const cart = await cartService.removeFromCart({
+    const cartWithTotals = await cartService.removeFromCart({
       customerId: user.id,
       cartItemId: id,
     })
-
-    const cartWithTotals = await cartService.getCartWithTotals(user.id, taxRate)
 
     return NextResponse.json({
       success: true,
@@ -104,7 +96,7 @@ export async function DELETE(
         success: false,
         error: error instanceof Error ? error.message : 'Failed to remove cart item',
       },
-      { status: 500 }
+      { status: 400 }
     )
   }
 }

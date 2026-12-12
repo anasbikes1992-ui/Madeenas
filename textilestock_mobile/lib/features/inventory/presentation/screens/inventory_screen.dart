@@ -17,7 +17,7 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  late final InventoryRepository _repo;
+  InventoryRepository? _repo;
   final TextEditingController _searchController = TextEditingController();
   List<Product> _products = [];
   List<Map<String, dynamic>> _locations = [];
@@ -30,7 +30,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _repo = InventoryRepository(AppScope.of(context));
+    _repo ??= InventoryRepository(AppScope.of(context));
     if (_loading && _products.isEmpty && _error == null) {
       _load();
     }
@@ -50,7 +50,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     try {
       final client = AppScope.of(context);
       final results = await Future.wait([
-        _repo.fetchProducts(),
+        _repo!.fetchProducts(),
         client.dio.get<Map<String, dynamic>>('/mobile/locations'),
       ]);
       final list = results[0] as List<Product>;
@@ -88,7 +88,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final lowCount = productsForView.where((p) => _stockValue(p) <= 0).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF101110),
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
@@ -319,7 +319,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
     if (confirmed != true) return;
     try {
-      await _repo.deleteProduct(product.id);
+      await _repo!.deleteProduct(product.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -428,11 +428,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
-                  selectedColor: const Color(0xFF0052FF),
+                  selectedColor: const Color(0xFF1E7B59),
                   backgroundColor: Colors.white,
                   side: BorderSide(
                     color: selected
-                        ? const Color(0xFF0052FF)
+                        ? const Color(0xFF1E7B59)
                         : Colors.blueGrey.shade100,
                   ),
                 );
@@ -491,7 +491,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             child: _buildCard(
               title: 'SKUs',
               value: '$totalSkus',
-              color: const Color(0xFF0052FF),
+              color: const Color(0xFF1E7B59),
             ),
           ),
           const SizedBox(width: 16),
@@ -571,7 +571,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 ),
                 child: const Icon(
                   Icons.inventory_2_outlined,
-                  color: Color(0xFF0052FF),
+                  color: Color(0xFF1E7B59),
                 ),
               ),
               const SizedBox(width: 16),
@@ -654,7 +654,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0052FF),
+                    foregroundColor: const Color(0xFF1E7B59),
                     side: BorderSide(color: Colors.blueGrey.shade200),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),

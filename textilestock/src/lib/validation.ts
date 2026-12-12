@@ -151,14 +151,14 @@ export const createOrderSchema = z.object({
 });
 
 export const updateOrderStatusSchema = z.object({
-  orderId: idSchema,
+  orderId: idSchema.optional(),
   status: orderStatusSchema,
   note: z.string().optional(),
 });
 
 export const approveOrderSchema = z.object({
-  orderId: idSchema,
-  approvedBy: idSchema,
+  orderId: idSchema.optional(),
+  approvedBy: idSchema.optional(),
   note: z.string().optional(),
 });
 

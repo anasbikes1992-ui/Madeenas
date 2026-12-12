@@ -300,8 +300,8 @@ export default function UsersPage() {
             <UsersIcon className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Users</h1>
-            <p className="text-sm text-slate-500">{users.length} user accounts</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Users</h1>
+            <p className="text-sm text-[var(--text-muted)]">{users.length} user accounts</p>
           </div>
         </div>
         <button onClick={() => setShowForm(true)} className="btn-primary flex items-center gap-2">
@@ -320,7 +320,7 @@ export default function UsersPage() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="font-semibold text-slate-900">{user.name}</h3>
+                    <h3 className="font-semibold text-[var(--text-primary)]">{user.name}</h3>
                     {!user.isActive && (
                       <span className="badge badge-gray flex items-center gap-1">
                         <EyeOff className="w-3 h-3" />
@@ -328,7 +328,7 @@ export default function UsersPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500 mb-1">{user.email}</p>
+                  <p className="text-sm text-[var(--text-muted)] mb-1">{user.email}</p>
                   {user.location && (
                     <p className="text-sm text-slate-400">📍 {user.location.name}</p>
                   )}
@@ -338,7 +338,7 @@ export default function UsersPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => openEdit(user)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-2 text-[var(--primary)] hover:bg-blue-50 rounded-lg transition-colors"
                       title="Edit user"
                     >
                       <Pencil className="w-4 h-4" />
@@ -354,7 +354,7 @@ export default function UsersPage() {
                             })
                             setFormError(null)
                           }}
-                          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          className="p-2 text-[var(--primary)] hover:bg-indigo-50 rounded-lg transition-colors"
                           title="Granular Permissions"
                         >
                           <Shield className="w-4 h-4" />
@@ -450,7 +450,7 @@ export default function UsersPage() {
                   placeholder="Minimum 7 characters"
                   minLength={7}
                 />
-                <p className="text-xs text-slate-500 mt-1">At least 7 characters (stronger passwords recommended)</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">At least 7 characters (stronger passwords recommended)</p>
               </div>
 
               <div className="form-group">
@@ -529,11 +529,11 @@ export default function UsersPage() {
                 <label className="label">Email</label>
                 <input
                   type="email"
-                  className="input bg-slate-50"
+                  className="input bg-[var(--surface-muted)]"
                   value={editUser.email}
                   disabled
                 />
-                <p className="text-xs text-slate-500 mt-1">Email cannot be changed</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">Email cannot be changed</p>
               </div>
 
               <div className="form-group">
@@ -579,7 +579,7 @@ export default function UsersPage() {
                     onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-slate-700">Active (user can login)</span>
+                  <span className="text-sm text-[var(--text-secondary)]">Active (user can login)</span>
                 </label>
               </div>
 
@@ -604,8 +604,8 @@ export default function UsersPage() {
               <h2 className="text-xl font-bold">Reset Password</h2>
               <button onClick={() => setResetUser(null)} className="text-slate-400 text-2xl">&times;</button>
             </div>
-            <p className="text-sm text-slate-600 mb-4">
-              Set a new password for <span className="font-semibold text-slate-900">{resetUser.name}</span>.
+            <p className="text-sm text-[var(--text-secondary)] mb-4">
+              Set a new password for <span className="font-semibold text-[var(--text-primary)]">{resetUser.name}</span>.
             </p>
             {formError && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
@@ -658,16 +658,16 @@ export default function UsersPage() {
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-xl font-bold flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-indigo-600" />
+                  <Shield className="w-5 h-5 text-[var(--primary)]" />
                   Granular Permissions
                 </h2>
-                <p className="text-sm text-slate-500 mt-1">Manage access control for {permissionsUser.name}</p>
+                <p className="text-sm text-[var(--text-muted)] mt-1">Manage access control for {permissionsUser.name}</p>
               </div>
               <button onClick={() => setPermissionsUser(null)} className="text-slate-400 text-2xl">&times;</button>
             </div>
             
             <form onSubmit={handleUpdatePermissions} className="space-y-6">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div className="bg-[var(--surface-muted)] p-4 rounded-xl border border-[var(--border)]">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -683,11 +683,11 @@ export default function UsersPage() {
                           : prev.permissions
                       }))
                     }}
-                    className="w-5 h-5 text-indigo-600 rounded"
+                    className="w-5 h-5 text-[var(--primary)] rounded"
                   />
                   <div>
-                    <span className="font-semibold text-slate-900 block">Override Default Role Permissions</span>
-                    <span className="text-sm text-slate-500">If checked, this user's permissions will ignore their role matrix and use exactly what is checked below.</span>
+                    <span className="font-semibold text-[var(--text-primary)] block">Override Default Role Permissions</span>
+                    <span className="text-sm text-[var(--text-muted)]">If checked, this user's permissions will ignore their role matrix and use exactly what is checked below.</span>
                   </div>
                 </label>
               </div>
@@ -698,8 +698,8 @@ export default function UsersPage() {
                   if (groupPerms.length === 0) return null;
                   
                   return (
-                    <div key={group} className="border border-slate-100 rounded-xl overflow-hidden">
-                      <div className="bg-slate-50 px-4 py-2 border-b border-slate-100 font-semibold text-slate-700 capitalize">
+                    <div key={group} className="border border-[var(--border)] rounded-xl overflow-hidden">
+                      <div className="bg-[var(--surface-muted)] px-4 py-2 border-b border-[var(--border)] font-semibold text-[var(--text-secondary)] capitalize">
                         {group.replace(/([A-Z])/g, ' $1').trim()}
                       </div>
                       <div className="p-4 space-y-3">
@@ -728,9 +728,9 @@ export default function UsersPage() {
                                       : prev.permissions.filter(p => p !== perm)
                                   }))
                                 }}
-                                className="w-4 h-4 text-indigo-600 rounded"
+                                className="w-4 h-4 text-[var(--primary)] rounded"
                               />
-                              <span className="text-sm text-slate-700">{perm.split('.')[1]}</span>
+                              <span className="text-sm text-[var(--text-secondary)]">{perm.split('.')[1]}</span>
                             </label>
                           )
                         })}
@@ -740,7 +740,7 @@ export default function UsersPage() {
                 })}
               </div>
 
-              <div className="flex gap-3 pt-4 border-t border-slate-100 sticky bottom-0 bg-white p-4 -mx-6 -mb-6 rounded-b-xl shadow-[0_-10px_10px_-10px_rgba(0,0,0,0.05)]">
+              <div className="flex gap-3 pt-4 border-t border-[var(--border)] sticky bottom-0 bg-[var(--surface)] p-4 -mx-6 -mb-6 rounded-b-xl shadow-[0_-10px_10px_-10px_rgba(0,0,0,0.05)]">
                 <button type="submit" disabled={saving} className="btn-primary flex-1 justify-center">
                   {saving ? 'Saving…' : 'Save Permissions'}
                 </button>

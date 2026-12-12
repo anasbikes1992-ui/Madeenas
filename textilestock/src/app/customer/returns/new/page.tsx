@@ -174,10 +174,10 @@ export default function NewReturnPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-heading font-bold text-navy-900 mb-2">
+          <h1 className="text-4xl font-heading font-bold text-[var(--text-primary)] mb-2">
             Request Return
           </h1>
-          <p className="text-navy-600">
+          <p className="text-[var(--text-secondary)]">
             Select items you'd like to return and get a refund
           </p>
         </div>
@@ -185,36 +185,36 @@ export default function NewReturnPage() {
         {/* Step 1: Select Sale */}
         {step === 'select-sale' && (
           <PremiumCard>
-            <h2 className="text-2xl font-heading font-semibold text-navy-900 mb-6">
+            <h2 className="text-2xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               Step 1: Select Your Purchase
             </h2>
             {sales.length === 0 ? (
               <div className="text-center py-12">
                 <div className="text-6xl mb-4">🛍️</div>
-                <p className="text-navy-600">No purchases found</p>
+                <p className="text-[var(--text-secondary)]">No purchases found</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {sales.map((sale) => (
                   <div
                     key={sale.id}
-                    className="border border-navy-200 rounded-lg p-4 hover:border-gold-500 hover:shadow-gold transition-all cursor-pointer"
+                    className="border border-[var(--border)] rounded-lg p-4 hover:border-gold-500 hover:shadow-gold transition-all cursor-pointer"
                     onClick={() => handleSaleSelect(sale)}
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-semibold text-navy-900">
+                        <p className="font-semibold text-[var(--text-primary)]">
                           {sale.receiptNo}
                         </p>
-                        <p className="text-sm text-navy-600">
+                        <p className="text-sm text-[var(--text-secondary)]">
                           {new Date(sale.createdAt).toLocaleDateString('en-LK')}
                         </p>
-                        <p className="text-sm text-navy-600 mt-1">
+                        <p className="text-sm text-[var(--text-secondary)] mt-1">
                           {sale.items.length} item(s)
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-gold-600 font-semibold">
+                        <p className="text-[var(--primary)] font-semibold">
                           {formatCurrency(sale.grandTotal)}
                         </p>
                         <GoldButton size="sm" className="mt-2">
@@ -232,10 +232,10 @@ export default function NewReturnPage() {
         {/* Step 2: Select Items */}
         {step === 'select-items' && selectedSale && (
           <PremiumCard>
-            <h2 className="text-2xl font-heading font-semibold text-navy-900 mb-2">
+            <h2 className="text-2xl font-heading font-semibold text-[var(--text-primary)] mb-2">
               Step 2: Select Items to Return
             </h2>
-            <p className="text-navy-600 mb-6">
+            <p className="text-[var(--text-secondary)] mb-6">
               Sale: <span className="font-semibold">{selectedSale.receiptNo}</span>
             </p>
 
@@ -243,19 +243,19 @@ export default function NewReturnPage() {
               {selectedSale.items.map((item, idx) => (
                 <div
                   key={item.id}
-                  className="border border-navy-200 rounded-lg p-4"
+                  className="border border-[var(--border)] rounded-lg p-4"
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex-1">
-                      <h3 className="font-semibold text-navy-900">
+                      <h3 className="font-semibold text-[var(--text-primary)]">
                         {item.product.name}
                       </h3>
-                      <p className="text-sm text-navy-600">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         Original quantity: {item.quantity} {item.product.unit} @{' '}
                         {formatCurrency(item.unitPrice)}
                       </p>
                     </div>
-                    <p className="text-navy-700 font-medium">
+                    <p className="text-[var(--text-secondary)] font-medium">
                       {formatCurrency(item.total)}
                     </p>
                   </div>
@@ -263,7 +263,7 @@ export default function NewReturnPage() {
                   <div className="grid grid-cols-2 gap-4">
                     {/* Quantity */}
                     <div>
-                      <label className="block text-sm font-medium text-navy-700 mb-2">
+                      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                         Return Quantity
                       </label>
                       <input
@@ -280,7 +280,7 @@ export default function NewReturnPage() {
 
                     {/* Reason */}
                     <div>
-                      <label className="block text-sm font-medium text-navy-700 mb-2">
+                      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                         Reason for Return
                       </label>
                       <select
@@ -302,7 +302,7 @@ export default function NewReturnPage() {
                   {/* Item Note */}
                   {returnItems[idx]?.quantity > 0 && (
                     <div className="mt-4">
-                      <label className="block text-sm font-medium text-navy-700 mb-2">
+                      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                         Additional Details (Optional)
                       </label>
                       <textarea
@@ -320,7 +320,7 @@ export default function NewReturnPage() {
 
             {/* Customer Note */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-navy-700 mb-2">
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                 General Comments (Optional)
               </label>
               <textarea
@@ -333,12 +333,12 @@ export default function NewReturnPage() {
             </div>
 
             {/* Refund Summary */}
-            <div className="bg-gold-50 border border-gold-200 rounded-lg p-4 mb-6">
+            <div className="bg-[var(--primary-tint)] border border-[var(--primary)]/30 rounded-lg p-4 mb-6">
               <div className="flex justify-between items-center">
-                <span className="text-navy-700 font-medium">
+                <span className="text-[var(--text-secondary)] font-medium">
                   Estimated Refund:
                 </span>
-                <span className="text-2xl font-bold text-gold-600">
+                <span className="text-2xl font-bold text-[var(--primary)]">
                   {formatCurrency(calculateRefund())}
                 </span>
               </div>

@@ -139,7 +139,7 @@ export default function CheckoutPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Progress steps */}
       <div className="card p-5">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 mb-3">Checkout flow</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)] mb-3">Checkout flow</p>
         <div className="grid grid-cols-3 gap-3 text-sm">
           {[
             { label: 'Address', step: 1 },
@@ -152,8 +152,8 @@ export default function CheckoutPage() {
               onClick={() => setActiveStep(item.step)}
               className={`rounded-xl border px-3 py-2 font-semibold transition ${
                 activeStep === item.step
-                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300'
+                  ? 'border-[var(--primary)]/30 bg-[var(--primary-tint)] text-[var(--primary)]'
+                  : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)] hover:border-slate-300'
               }`}
               aria-current={activeStep === item.step ? 'step' : undefined}
             >
@@ -168,14 +168,14 @@ export default function CheckoutPage() {
         <div className="lg:col-span-2">
           <form onSubmit={handleSubmit} className="card p-6 sm:p-8 space-y-6">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">Checkout</h1>
-              <p className="text-sm text-slate-500 mt-0.5">{cartSummary.itemCount} item{cartSummary.itemCount !== 1 ? 's' : ''} in your order</p>
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">Checkout</h1>
+              <p className="text-sm text-[var(--text-muted)] mt-0.5">{cartSummary.itemCount} item{cartSummary.itemCount !== 1 ? 's' : ''} in your order</p>
             </div>
 
             {/* Step 1: Shipping */}
-            <section className={activeStep === 1 ? '' : 'opacity-60 pointer-events-none'}>
-              <h2 className="text-base font-semibold text-slate-700 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
+            <section className={activeStep === 1 ? '' : 'opacity-60'}>
+              <h2 className="text-base font-semibold text-[var(--text-secondary)] mb-4 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-indigo-100 text-[var(--primary)] text-xs font-bold flex items-center justify-center">1</span>
                 Shipping Information
               </h2>
               <div className="space-y-4">
@@ -206,16 +206,17 @@ export default function CheckoutPage() {
                     value={formData.shippingAddress}
                     onChange={handleChange}
                     required
+                    disabled={activeStep !== 1}
                     className="input"
                     placeholder="Enter your full shipping address"
                   />
                 </div>
-                <label className="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={saveAddress}
                     onChange={(e) => setSaveAddress(e.target.checked)}
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-slate-300 text-[var(--primary)] focus:ring-indigo-500"
                   />
                   Save this address for next time
                 </label>
@@ -228,6 +229,7 @@ export default function CheckoutPage() {
                     value={formData.phoneNumber}
                     onChange={handleChange}
                     required
+                    disabled={activeStep !== 1}
                     className="input"
                     placeholder="+94 7X XXX XXXX"
                   />
@@ -243,9 +245,9 @@ export default function CheckoutPage() {
             </section>
 
             {/* Step 2: Billing */}
-            <section className={activeStep === 2 ? '' : 'opacity-60 pointer-events-none'}>
-              <h2 className="text-base font-semibold text-slate-700 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">2</span>
+            <section className={activeStep === 2 ? '' : 'opacity-60'}>
+              <h2 className="text-base font-semibold text-[var(--text-secondary)] mb-4 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-indigo-100 text-[var(--primary)] text-xs font-bold flex items-center justify-center">2</span>
                 Billing Information
               </h2>
               <div>
@@ -256,6 +258,7 @@ export default function CheckoutPage() {
                   rows={3}
                   value={formData.billingAddress}
                   onChange={handleChange}
+                  disabled={activeStep !== 2}
                   className="input"
                   placeholder="Enter billing address if different from shipping"
                 />
@@ -270,20 +273,20 @@ export default function CheckoutPage() {
             </section>
 
             {/* Step 3: Payment */}
-            <section className={activeStep === 3 ? '' : 'opacity-60 pointer-events-none'}>
-              <h2 className="text-base font-semibold text-slate-700 mb-4 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">3</span>
+            <section className={activeStep === 3 ? '' : 'opacity-60'}>
+              <h2 className="text-base font-semibold text-[var(--text-secondary)] mb-4 flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-indigo-100 text-[var(--primary)] text-xs font-bold flex items-center justify-center">3</span>
                 Payment Method
               </h2>
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-5 space-y-1">
-                <p className="text-sm font-semibold text-slate-800">Bank Transfer (Sri Lanka)</p>
-                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-slate-600">
-                  <span className="font-medium text-slate-500">Bank</span><span>Commercial Bank PLC</span>
-                  <span className="font-medium text-slate-500">Account Name</span><span>Nexus Inventorytile Management</span>
-                  <span className="font-medium text-slate-500">Account No.</span><span className="font-mono font-semibold text-slate-800">101245789633</span>
-                  <span className="font-medium text-slate-500">Branch</span><span>Pettah</span>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">Bank Transfer (Sri Lanka)</p>
+                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
+                  <span className="font-medium text-[var(--text-muted)]">Bank</span><span>Commercial Bank PLC</span>
+                  <span className="font-medium text-[var(--text-muted)]">Account Name</span><span>Madeena Textiles (Pvt) Ltd</span>
+                  <span className="font-medium text-[var(--text-muted)]">Account No.</span><span className="font-mono font-semibold text-[var(--text-primary)]">101245789633</span>
+                  <span className="font-medium text-[var(--text-muted)]">Branch</span><span>Pettah</span>
                 </div>
-                <p className="mt-3 text-xs text-slate-500 pt-2 border-t border-indigo-100">Use your order number as the transfer reference after confirmation.</p>
+                <p className="mt-3 text-xs text-[var(--text-muted)] pt-2 border-t border-indigo-100">Use your order number as the transfer reference after confirmation.</p>
               </div>
             </section>
 
@@ -306,7 +309,7 @@ export default function CheckoutPage() {
               disabled={isProcessing}
               className="btn-primary w-full py-3 text-base"
             >
-              {isProcessing ? 'Placing Order…' : '🛒 Place Order'}
+              {isProcessing ? 'Placing Order…' : 'Place Order'}
             </button>
           </form>
         </div>
@@ -314,7 +317,7 @@ export default function CheckoutPage() {
         {/* Order Summary */}
         <div className="lg:col-span-1">
           <div className="card p-6 sticky top-4 space-y-5">
-            <h2 className="text-base font-semibold text-slate-900">Order Summary</h2>
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">Order Summary</h2>
 
             <VATBreakdown
               subTotal={cartSummary.subTotal}
@@ -324,8 +327,8 @@ export default function CheckoutPage() {
               showTitle={false}
             />
 
-            <p className="text-xs text-slate-500 pt-4 border-t border-slate-100">
-              By placing this order, you agree to our terms and conditions. Your order will be reviewed and approved by our team. All amounts in LKR, VAT 18%.
+            <p className="text-xs text-[var(--text-muted)] pt-4 border-t border-[var(--border)]">
+              By placing this order, you agree to our terms and conditions. Your order will be reviewed and approved by our team. All amounts in LKR, VAT {cartSummary.taxRate}%.
             </p>
           </div>
         </div>

@@ -42,7 +42,7 @@ export default function FinanceOverviewPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-lg font-medium text-slate-500 animate-pulse">Loading Finance Dashboard...</div>
+        <div className="text-lg font-medium text-[var(--text-muted)] animate-pulse">Loading Finance Dashboard...</div>
       </div>
     )
   }
@@ -50,7 +50,7 @@ export default function FinanceOverviewPage() {
   if (!metrics) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="text-lg font-medium text-slate-500">No finance data available.</div>
+        <div className="text-lg font-medium text-[var(--text-muted)]">No finance data available.</div>
       </div>
     )
   }
@@ -59,67 +59,67 @@ export default function FinanceOverviewPage() {
     <div className="space-y-6 fade-in p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-900">Finance Overview</h1>
-          <p className="text-sm text-slate-500 mt-1">Financial performance over the last 30 days.</p>
+          <h1 className="text-3xl font-black text-[var(--text-primary)]">Finance Overview</h1>
+          <p className="text-sm text-[var(--text-muted)] mt-1">Financial performance over the last 30 days.</p>
         </div>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Revenue */}
-        <div className="flex flex-col gap-4 bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
+        <div className="flex flex-col gap-4 bg-[var(--surface)] p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Total Revenue</p>
-            <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">Total Revenue</p>
+            <div className="p-2.5 bg-[var(--primary-tint)] text-[var(--primary)] rounded-xl">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-slate-900">{formatCurrency(metrics.revenue || 0)}</h2>
+            <h2 className="text-3xl font-black text-[var(--text-primary)]">{formatCurrency(metrics.revenue || 0)}</h2>
           </div>
         </div>
 
         {/* Gross Profit */}
-        <div className="flex flex-col gap-4 bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
+        <div className="flex flex-col gap-4 bg-[var(--surface)] p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Gross Profit</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">Gross Profit</p>
             <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-slate-900">{formatCurrency(metrics.profit || 0)}</h2>
+            <h2 className="text-3xl font-black text-[var(--text-primary)]">{formatCurrency(metrics.profit || 0)}</h2>
           </div>
         </div>
 
         {/* Net Profit */}
-        <div className="flex flex-col gap-4 bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
+        <div className="flex flex-col gap-4 bg-[var(--surface)] p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold uppercase tracking-wider text-slate-500">Net Profit</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">Net Profit</p>
             <div className="p-2.5 bg-teal-50 text-teal-600 rounded-xl">
               <Wallet className="w-5 h-5" />
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-slate-900">{formatCurrency(metrics.netProfit || 0)}</h2>
+            <h2 className="text-3xl font-black text-[var(--text-primary)]">{formatCurrency(metrics.netProfit || 0)}</h2>
           </div>
         </div>
 
         {/* COGS */}
-        <div className="flex flex-col gap-4 bg-white p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
+        <div className="flex flex-col gap-4 bg-[var(--surface)] p-6 rounded-[1.5rem] shadow-sm border border-slate-200/60">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold uppercase tracking-wider text-slate-500">COGS</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-[var(--text-muted)]">COGS</p>
             <div className="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
               <Activity className="w-5 h-5" />
             </div>
           </div>
           <div>
-            <h2 className="text-3xl font-black text-slate-900">{formatCurrency(metrics.cogs || 0)}</h2>
+            <h2 className="text-3xl font-black text-[var(--text-primary)]">{formatCurrency(metrics.cogs || 0)}</h2>
           </div>
         </div>
       </div>
 
-      <div className="bg-white p-6 sm:p-8 rounded-[1.5rem] shadow-sm border border-slate-200/60 mt-8">
-        <h3 className="text-lg font-bold text-slate-900 mb-6">Cash Flow Trends</h3>
+      <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-[1.5rem] shadow-sm border border-slate-200/60 mt-8">
+        <h3 className="text-lg font-bold text-[var(--text-primary)] mb-6">Cash Flow Trends</h3>
         <div className="h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={metrics.cashFlow || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>

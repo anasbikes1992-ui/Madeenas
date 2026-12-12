@@ -5,16 +5,16 @@
 
 import { prisma } from '@/lib/db';
 import { createSaleInTx, SALE_TX_OPTIONS } from '@/services/sales.service';
-import { computeSaleTotals } from '@/lib/money';
+import { computeSaleTotals, num } from '@/lib/money';
 import { nextDocNumber } from '@/lib/doc-number';
 import { getVatRate } from '@/lib/settings';
-import { num } from '@/lib/money';
+import { retailPriceFor } from '@/lib/pricing';
 import type { Prisma, OrderStatus } from '@prisma/client';
 import type { CreateOrder } from '@/lib/validation';
 
 type CreateOrderFromCartInput = Omit<CreateOrder, 'items'> & {
-  items?: CreateOrder['items']
-}
+  items?: Array<{ variantId: string; quantity: number; unitPrice?: number }>;
+};
 
 // =============================================================================
 // TYPES
@@ -39,38 +39,73 @@ export type CustomerOrderWithDetails = Prisma.CustomerOrderGetPayload<{
   include: typeof orderInclude;
 }>;
 
+export function isOrderOwnedByUser(
+  order: {
+    orderedBy?: string | null;
+    customerId?: string | null;
+    customer?: { email?: string | null } | null;
+  },
+  user: { id: string; email?: string | null }
+): boolean {
+  if (order.orderedBy && order.orderedBy === user.id) return true;
+  if (order.customerId && order.customerId === user.id) return true;
+  if (
+    user.email &&
+    order.customer?.email &&
+    order.customer.email.toLowerCase() === user.email.toLowerCase()
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function validateStatusTransition(current: OrderStatus, next: OrderStatus): void {
+  if (current === next) return;
+  const validTransitions: Record<OrderStatus, OrderStatus[]> = {
+    PENDING: ['APPROVED', 'CANCELLED'],
+    APPROVED: ['PROCESSING', 'READY', 'SHIPPED', 'CANCELLED'],
+    PROCESSING: ['READY', 'SHIPPED', 'CANCELLED'],
+    READY: ['SHIPPED', 'DELIVERED', 'CANCELLED'],
+    SHIPPED: ['DELIVERED'],
+    DELIVERED: [],
+    CANCELLED: [],
+  };
+
+  const allowed = validTransitions[current] ?? [];
+  if (!allowed.includes(next)) {
+    throw new Error(`Cannot transition order from ${current} to ${next}`);
+  }
+}
+
 // =============================================================================
 // CREATE ORDER FROM CART
 // =============================================================================
 
-/**
- * Turn a signed-in customer's cart into an order.
- *
- * `userId` is a User id. `Cart.customerId` also stores a User id (it has no
- * relation), but `CustomerOrder.customerId` is a foreign key to the **Customer**
- * table — a different entity. Passing the User id straight through violated
- * that constraint, so checkout failed for every customer. The User's Customer
- * record is resolved (and created if missing) before the order is written.
- */
 export async function createOrderFromCart(
   userId: string,
-  data: CreateOrderFromCartInput,
-  taxRateOverride?: number
+  data: CreateOrderFromCartInput
 ) {
-  const taxRate = taxRateOverride ?? (await getVatRate());
+  const taxRate = await getVatRate();
 
   const cart = await prisma.cart.findUnique({
     where: { customerId: userId },
     include: {
       items: {
         include: {
-          variant: true,
+          variant: {
+            include: { product: { select: { isActive: true, name: true } } },
+          },
         },
       },
     },
   });
 
-  if (!cart || cart.items.length === 0) {
+  const requestedLines =
+    data.items && data.items.length > 0
+      ? data.items.map((i) => ({ variantId: i.variantId, quantity: num(i.quantity) }))
+      : (cart?.items ?? []).map((i) => ({ variantId: i.variantId, quantity: num(i.quantity) }));
+
+  if (requestedLines.length === 0) {
     throw new Error('Cart is empty');
   }
 
@@ -82,24 +117,59 @@ export async function createOrderFromCart(
     throw new Error('User not found');
   }
 
-  const orderItems = data.items ?? cart.items.map((item) => ({
-    variantId: item.variantId,
-    quantity: num(item.quantity),
-    unitPrice: num(item.unitPrice),
-  }));
+  // Always resolve authoritative retail prices from current DB variants
+  const variantIds = Array.from(new Set(requestedLines.map((l) => l.variantId)));
+  const dbVariants = await prisma.productVariant.findMany({
+    where: { id: { in: variantIds } },
+    include: { product: { select: { isActive: true, name: true } } },
+  });
+  const variantMap = new Map(dbVariants.map((v) => [v.id, v]));
+
+  const pricedItems: Array<{
+    variantId: string;
+    saleUnit: string;
+    quantity: number;
+    unitPrice: number;
+  }> = [];
+
+  for (const line of requestedLines) {
+    if (!(line.quantity > 0 && Number.isFinite(line.quantity))) {
+      throw new Error('Order item quantity must be greater than 0');
+    }
+    const variant = variantMap.get(line.variantId);
+    if (!variant || !variant.isActive || !variant.product.isActive) {
+      throw new Error(`Product variant ${line.variantId} is unavailable`);
+    }
+    const liveRetailPrice = await retailPriceFor(variant.costPrice);
+
+    if (liveRetailPrice === null || liveRetailPrice <= 0) {
+      throw new Error(`Product "${variant.product.name}" does not have a valid retail price`);
+    }
+
+    pricedItems.push({
+      variantId: variant.id,
+      saleUnit: variant.saleUnit || 'unit',
+      quantity: line.quantity,
+      unitPrice: liveRetailPrice,
+    });
+  }
 
   const totals = computeSaleTotals(
-    orderItems.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity })),
+    pricedItems.map((item) => ({ unitPrice: item.unitPrice, quantity: item.quantity })),
     taxRate
   );
 
   const order = await prisma.$transaction(async (tx) => {
-    // Orders link to a Customer, so ensure this user has one. Match on phone
-    // (unique) when given, otherwise on email.
     const phone = data.phoneNumber?.trim() || null;
     let customer = phone
       ? await tx.customer.findUnique({ where: { phone } })
-      : await tx.customer.findFirst({ where: { email: user.email } });
+      : null;
+
+    if (!customer && user.email) {
+      customer = await tx.customer.findFirst({
+        where: { email: { equals: user.email, mode: 'insensitive' } },
+      });
+    }
 
     if (!customer) {
       customer = await tx.customer.create({
@@ -126,11 +196,9 @@ export async function createOrderFromCart(
         grandTotal: totals.grandTotal,
         note: data.note,
         items: {
-          create: orderItems.map((item, index) => ({
+          create: pricedItems.map((item, index) => ({
             variantId: item.variantId,
-            // Sell in the variant's own unit rather than assuming metres.
-            saleUnit:
-              cart.items.find((c) => c.variantId === item.variantId)?.variant.saleUnit ?? 'unit',
+            saleUnit: item.saleUnit,
             quantity: item.quantity,
             unitPrice: totals.items[index].unitPrice,
             subTotal: totals.items[index].subTotal,
@@ -141,9 +209,11 @@ export async function createOrderFromCart(
       include: orderInclude,
     });
 
-    await tx.cartItem.deleteMany({
-      where: { cartId: cart.id },
-    });
+    if (cart) {
+      await tx.cartItem.deleteMany({
+        where: { cartId: cart.id },
+      });
+    }
 
     await tx.auditLog.create({
       data: {
@@ -154,7 +224,7 @@ export async function createOrderFromCart(
         details: JSON.stringify({
           orderNumber: newOrder.orderNumber,
           grandTotal: newOrder.grandTotal.toString(),
-          itemCount: orderItems.length,
+          itemCount: pricedItems.length,
         }),
       },
     });
@@ -171,6 +241,8 @@ export async function createOrderFromCart(
 
 export interface ListOrdersParams {
   customerId?: string;
+  orderedByUserId?: string;
+  customerEmail?: string;
   status?: OrderStatus;
   startDate?: Date;
   endDate?: Date;
@@ -179,18 +251,30 @@ export interface ListOrdersParams {
 }
 
 export async function listOrders(params: ListOrdersParams) {
-  const { customerId, status, startDate, endDate, page, limit } = params;
-  
+  const { customerId, orderedByUserId, customerEmail, status, startDate, endDate, page, limit } =
+    params;
+
   const where: Prisma.CustomerOrderWhereInput = {};
-  
-  if (customerId) {
+
+  if (orderedByUserId) {
+    const orClauses: Prisma.CustomerOrderWhereInput[] = [
+      { orderedBy: orderedByUserId },
+      { customerId: orderedByUserId },
+    ];
+    if (customerEmail) {
+      orClauses.push({
+        customer: { email: { equals: customerEmail, mode: 'insensitive' } },
+      });
+    }
+    where.OR = orClauses;
+  } else if (customerId) {
     where.customerId = customerId;
   }
-  
+
   if (status) {
     where.status = status;
   }
-  
+
   if (startDate || endDate) {
     where.createdAt = {};
     if (startDate) {
@@ -200,24 +284,27 @@ export async function listOrders(params: ListOrdersParams) {
       where.createdAt.lte = endDate;
     }
   }
-  
+
+  const safePage = Math.max(1, page);
+  const safeLimit = Math.min(100, Math.max(1, limit));
+
   const [orders, total] = await Promise.all([
     prisma.customerOrder.findMany({
       where,
       include: orderInclude,
       orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * limit,
-      take: limit,
+      skip: (safePage - 1) * safeLimit,
+      take: safeLimit,
     }),
     prisma.customerOrder.count({ where }),
   ]);
-  
+
   return {
     orders,
     total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
+    page: safePage,
+    limit: safeLimit,
+    totalPages: Math.ceil(total / safeLimit),
   };
 }
 
@@ -228,7 +315,9 @@ export async function getOrderById(id: string): Promise<CustomerOrderWithDetails
   });
 }
 
-export async function getOrderByNumber(orderNumber: string): Promise<CustomerOrderWithDetails | null> {
+export async function getOrderByNumber(
+  orderNumber: string
+): Promise<CustomerOrderWithDetails | null> {
   return prisma.customerOrder.findUnique({
     where: { orderNumber },
     include: orderInclude,
@@ -244,23 +333,30 @@ export async function updateOrderStatus(
   const order = await prisma.customerOrder.findUnique({
     where: { id: orderId },
   });
-  
+
   if (!order) {
     throw new Error('Order not found');
   }
-  
+
   validateStatusTransition(order.status, status);
-  
-  const updatedOrder = await prisma.$transaction(async (tx) => {
-    const updated = await tx.customerOrder.update({
-      where: { id: orderId },
+
+  return prisma.$transaction(async (tx) => {
+    const claimed = await tx.customerOrder.updateMany({
+      where: { id: orderId, status: order.status },
       data: {
         status,
         ...(note && { note: `${order.note ? order.note + '\n' : ''}${note}` }),
       },
+    });
+    if (claimed.count === 0) {
+      throw new Error('Order status changed concurrently; please refresh');
+    }
+
+    const updated = await tx.customerOrder.findUniqueOrThrow({
+      where: { id: orderId },
       include: orderInclude,
     });
-    
+
     await tx.auditLog.create({
       data: {
         userId,
@@ -274,44 +370,37 @@ export async function updateOrderStatus(
         }),
       },
     });
-    
+
     return updated;
   });
-  
-  return updatedOrder;
-}
-
-function validateStatusTransition(current: OrderStatus, next: OrderStatus): void {
-  const validTransitions: Record<OrderStatus, OrderStatus[]> = {
-    PENDING: ['APPROVED', 'CANCELLED'],
-    APPROVED: ['PROCESSING', 'CANCELLED'],
-    PROCESSING: ['SHIPPED', 'CANCELLED'],
-    SHIPPED: ['DELIVERED', 'CANCELLED'],
-    DELIVERED: ['READY'],
-    CANCELLED: [],
-    READY: [],
-  };
-  
-  const allowed = validTransitions[current];
-  
-  if (!allowed.includes(next)) {
-    throw new Error(`Cannot transition from ${current} to ${next}`);
-  }
 }
 
 export async function approveOrder(orderId: string, approvedBy: string, note?: string) {
   return prisma.$transaction(async (tx) => {
-    const order = await tx.customerOrder.update({
-      where: { id: orderId },
+    const existing = await tx.customerOrder.findUnique({ where: { id: orderId } });
+    if (!existing) {
+      throw new Error('Order not found');
+    }
+    validateStatusTransition(existing.status, 'APPROVED');
+
+    const claimed = await tx.customerOrder.updateMany({
+      where: { id: orderId, status: 'PENDING' },
       data: {
         status: 'APPROVED',
         approvedBy,
         approvedAt: new Date(),
-        ...(note && { note: `${note}` }),
+        ...(note && { note: existing.note ? `${existing.note}\n${note}` : note }),
       },
+    });
+    if (claimed.count === 0) {
+      throw new Error(`Cannot approve order in status ${existing.status}`);
+    }
+
+    const order = await tx.customerOrder.findUniqueOrThrow({
+      where: { id: orderId },
       include: orderInclude,
     });
-    
+
     await tx.auditLog.create({
       data: {
         userId: approvedBy,
@@ -324,7 +413,7 @@ export async function approveOrder(orderId: string, approvedBy: string, note?: s
         }),
       },
     });
-    
+
     return order;
   });
 }
@@ -340,18 +429,16 @@ export async function fulfillOrder(
       items: true,
     },
   });
-  
+
   if (!order) {
     throw new Error('Order not found');
   }
-  
+
   if (order.status !== 'APPROVED' && order.status !== 'PROCESSING') {
     throw new Error('Order must be approved before fulfillment');
   }
 
   return prisma.$transaction(async (tx) => {
-    // Guarded transition: only one fulfilment can claim the order, so stock
-    // can never be deducted twice by concurrent requests.
     const claimed = await tx.customerOrder.updateMany({
       where: { id: orderId, status: { in: ['APPROVED', 'PROCESSING'] } },
       data: {
@@ -364,8 +451,6 @@ export async function fulfillOrder(
       throw new Error('Order must be approved before fulfillment');
     }
 
-    // Pricing, stock guards, receipt numbering, profit capture, and the credit
-    // ledger all come from the single sale engine.
     const sale = await createSaleInTx(tx, {
       locationId,
       soldById: fulfilledBy,
@@ -385,7 +470,7 @@ export async function fulfillOrder(
       where: { id: orderId },
       include: orderInclude,
     });
-    
+
     await tx.auditLog.create({
       data: {
         userId: fulfilledBy,
@@ -398,7 +483,7 @@ export async function fulfillOrder(
         }),
       },
     });
-    
+
     return {
       order: updatedOrder,
       sale,
@@ -408,15 +493,30 @@ export async function fulfillOrder(
 
 export async function cancelOrder(orderId: string, cancelledBy: string, reason: string) {
   return prisma.$transaction(async (tx) => {
-    const order = await tx.customerOrder.update({
-      where: { id: orderId },
+    const existing = await tx.customerOrder.findUnique({ where: { id: orderId } });
+    if (!existing) {
+      throw new Error('Order not found');
+    }
+    validateStatusTransition(existing.status, 'CANCELLED');
+
+    const claimed = await tx.customerOrder.updateMany({
+      where: { id: orderId, status: { in: ['PENDING', 'APPROVED', 'PROCESSING', 'READY'] } },
       data: {
         status: 'CANCELLED',
-        note: `Cancelled: ${reason}`,
+        note: existing.note
+          ? `${existing.note}\nCancelled: ${reason}`
+          : `Cancelled: ${reason}`,
       },
+    });
+    if (claimed.count === 0) {
+      throw new Error(`Order in status ${existing.status} cannot be cancelled`);
+    }
+
+    const order = await tx.customerOrder.findUniqueOrThrow({
+      where: { id: orderId },
       include: orderInclude,
     });
-    
+
     await tx.auditLog.create({
       data: {
         userId: cancelledBy,
@@ -429,7 +529,7 @@ export async function cancelOrder(orderId: string, cancelledBy: string, reason: 
         }),
       },
     });
-    
+
     return order;
   });
 }

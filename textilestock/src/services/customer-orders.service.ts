@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { validateStatusTransition } from '@/services/orders.service'
 import type { Prisma, OrderStatus } from '@prisma/client'
 
 const ORDER_STATUS_VALUES: OrderStatus[] = [
@@ -19,6 +20,7 @@ const orderInclude = {
           id: true,
           sku: true,
           colorName: true,
+          saleUnit: true,
           product: {
             select: {
               id: true,
@@ -34,7 +36,7 @@ const orderInclude = {
       },
     },
   },
-  customer: { select: { id: true, name: true, email: true } },
+  customer: { select: { id: true, name: true, email: true, phone: true } },
 } satisfies Prisma.CustomerOrderInclude
 
 export async function listCustomerOrders(params: {
@@ -72,8 +74,16 @@ export async function updateCustomerOrder(
   id: string,
   data: { status?: OrderStatus }
 ) {
+  const existing = await prisma.customerOrder.findUnique({ where: { id } })
+  if (!existing) {
+    throw new Error('Order not found')
+  }
+
   const patch: Prisma.CustomerOrderUpdateInput = {}
-  if (data.status !== undefined) patch.status = data.status
+  if (data.status !== undefined) {
+    validateStatusTransition(existing.status, data.status)
+    patch.status = data.status
+  }
 
   return prisma.customerOrder.update({
     where: { id },

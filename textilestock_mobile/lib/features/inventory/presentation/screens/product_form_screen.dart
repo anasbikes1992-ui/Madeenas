@@ -24,7 +24,7 @@ class ProductFormScreen extends StatefulWidget {
 
 class _ProductFormScreenState extends State<ProductFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final InventoryRepository _repo;
+  InventoryRepository? _repo;
 
   final _nameController = TextEditingController();
   final _skuController = TextEditingController();
@@ -76,8 +76,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_loadingCategories) {
-      _repo = InventoryRepository(AppScope.of(context));
+    _repo ??= InventoryRepository(AppScope.of(context));
+    if (_loadingCategories && _categories.isEmpty && _loadError == null) {
       _loadCategories();
     }
   }
@@ -104,7 +104,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _loadCategories() async {
     try {
-      final categories = await _repo.fetchCategories();
+      final categories = await _repo!.fetchCategories();
       if (!mounted) return;
       setState(() {
         _categories = categories;
@@ -156,9 +156,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     try {
       final payload = _buildPayload();
       if (widget.isEditing) {
-        await _repo.updateProduct(widget.product!.id, payload);
+        await _repo!.updateProduct(widget.product!.id, payload);
       } else {
-        await _repo.createProduct(payload);
+        await _repo!.createProduct(payload);
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -204,7 +204,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1A237E),
         foregroundColor: Colors.white,
@@ -396,7 +396,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 decoration: BoxDecoration(
                   color: _parseHex(_colorHexController.text),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: const Color(0xFFDCD8CC)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -484,11 +484,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: const BorderSide(color: Color(0xFFDCD8CC)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: const BorderSide(color: Color(0xFFDCD8CC)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

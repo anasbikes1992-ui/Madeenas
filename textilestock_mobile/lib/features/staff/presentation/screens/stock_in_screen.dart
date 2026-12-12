@@ -90,8 +90,8 @@ class _StockInScreenState extends State<StockInScreen>
       children: [
         TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF0052FF),
-          indicatorColor: const Color(0xFF0052FF),
+          labelColor: const Color(0xFF1E7B59),
+          indicatorColor: const Color(0xFF1E7B59),
           tabs: const [
             Tab(text: 'Add Stock'),
             Tab(text: 'History'),
@@ -101,7 +101,7 @@ class _StockInScreenState extends State<StockInScreen>
           child: TabBarView(
             controller: _tabController,
             children: [
-              const _StockInForm(),
+              _StockInForm(onStockAdded: _loadRecords),
               _StockInHistory(
                 records: _recentRecords,
                 loading: _loadingRecords,
@@ -116,7 +116,8 @@ class _StockInScreenState extends State<StockInScreen>
 }
 
 class _StockInForm extends StatefulWidget {
-  const _StockInForm();
+  final VoidCallback? onStockAdded;
+  const _StockInForm({this.onStockAdded});
 
   @override
   State<_StockInForm> createState() => _StockInFormState();
@@ -229,6 +230,7 @@ class _StockInFormState extends State<_StockInForm> {
         _noteCtrl.clear();
         _costCtrl.clear();
       });
+      widget.onStockAdded?.call();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -316,7 +318,7 @@ class _StockInFormState extends State<_StockInForm> {
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0052FF),
+                backgroundColor: const Color(0xFF1E7B59),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -381,7 +383,7 @@ class _StockInFormState extends State<_StockInForm> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF0052FF), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF1E7B59), width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -421,7 +423,7 @@ class _StockInFormState extends State<_StockInForm> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF0052FF), width: 2),
+          borderSide: const BorderSide(color: Color(0xFF1E7B59), width: 2),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       ),

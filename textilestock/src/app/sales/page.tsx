@@ -50,7 +50,7 @@ export default function SalesLandingPage() {
         <motion.div variants={stagger} className="grid gap-6 md:grid-cols-3">
           <motion.div variants={fadeUp}>
             <PremiumCard hover className="h-full border border-white/20 bg-white/10 text-slate-100 backdrop-blur">
-              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
+              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-primary)]">
                 Step 1
               </div>
               <h2 className="text-2xl font-bold text-white">Browse Gallery</h2>
@@ -67,7 +67,7 @@ export default function SalesLandingPage() {
 
           <motion.div variants={fadeUp}>
             <PremiumCard hover className="h-full border border-white/20 bg-white/10 text-slate-100 backdrop-blur">
-              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
+              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-primary)]">
                 Step 2
               </div>
               <h2 className="text-2xl font-bold text-white">Select Products</h2>
@@ -84,7 +84,7 @@ export default function SalesLandingPage() {
 
           <motion.div variants={fadeUp}>
             <PremiumCard hover className="h-full border border-white/20 bg-white/10 text-slate-100 backdrop-blur">
-              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-950">
+              <div className="mb-4 inline-flex rounded-full bg-gold-500 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-primary)]">
                 Step 3
               </div>
               <h2 className="text-2xl font-bold text-white">Review Cart</h2>

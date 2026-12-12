@@ -1,23 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
-import { auth } from '@/lib/auth'
+import { getApiUser } from '@/lib/api-auth'
 import { logActivity } from '@/lib/audit'
 import { hasPermission } from '@/lib/permissions'
 import { num } from '@/lib/money'
+import { StockService } from '@/services/stock.service'
 
 /**
- * GET /api/inventory/low-stock
+ * GET /api/inventory
  * Get all products below their low stock threshold
  */
-export async function GET() {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!hasPermission(session.user.role as string, 'inventory.read', session?.user)) {
+export async function GET(request: NextRequest) {
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!hasPermission(user.role, 'inventory.read', user)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   try {
-    // Fetch all stocks with related data
     const allStocks = await prisma.stock.findMany({
       include: {
         variant: {
@@ -27,7 +27,6 @@ export async function GET() {
       },
     })
 
-    // Filter for low stock items in JavaScript
     const lowStockItems = allStocks
       .filter((s) => num(s.quantity) < num(s.variant.lowStockAt, 10))
       .sort((a, b) => num(a.quantity) - num(b.quantity))
@@ -56,93 +55,88 @@ export async function GET() {
     console.error('Low stock query error:', error)
     return NextResponse.json(
       { error: 'Failed to fetch low stock items', details: String(error) },
-      { status: 500 },
+      { status: 500 }
     )
   }
 }
 
 /**
- * POST /api/inventory/reorder
- * Create a reorder request for low stock items
+ * POST /api/inventory
+ * Create a reorder stock-in record for low stock items
  */
 export async function POST(request: NextRequest) {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!hasPermission(session.user.role as string, 'inventory.reorder', session?.user)) {
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!hasPermission(user.role, 'inventory.reorder', user)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   try {
-    const { variantId, locationId, reorderQuantity, supplierId } = await request.json()
+    const body = await request.json()
+    const { variantId, locationId, supplierId } = body
+    const reorderQuantity = Number(body.reorderQuantity)
 
-    if (!variantId || !locationId || !reorderQuantity) {
+    if (!variantId || !locationId || !(reorderQuantity > 0 && Number.isFinite(reorderQuantity))) {
       return NextResponse.json(
-        { error: 'Missing required fields: variantId, locationId, reorderQuantity' },
-        { status: 400 },
+        { error: 'variantId, locationId, and a positive reorderQuantity are required' },
+        { status: 400 }
       )
     }
 
-    // Verify variant exists
-    const variant = await prisma.productVariant.findUnique({
-      where: { id: variantId },
-      include: { product: true }
-    })
+    const [variant, location] = await Promise.all([
+      prisma.productVariant.findUnique({
+        where: { id: variantId },
+        include: { product: true },
+      }),
+      prisma.location.findUnique({
+        where: { id: locationId },
+      }),
+    ])
+
     if (!variant) {
       return NextResponse.json({ error: 'Variant not found' }, { status: 404 })
     }
-
-    // Verify location exists
-    const location = await prisma.location.findUnique({
-      where: { id: locationId },
-    })
     if (!location) {
       return NextResponse.json({ error: 'Location not found' }, { status: 404 })
     }
 
-    // Create stock in record for reorder
-    const reorderRecord = await prisma.stockIn.create({
-      data: {
-        variantId,
-        locationId,
-        receivedUnit: variant.stockUnit,
-        receivedQty: reorderQuantity,
-        conversionFactor: 1,
-        quantityAddedToStock: reorderQuantity,
-        costPrice: variant.costPrice,
-        receivedBy: session.user.id,
-        note: `Auto-reorder from low stock alert. Threshold: ${variant.lowStockAt}`,
-        supplierId: supplierId || null,
-      },
-      include: {
-        variant: { include: { product: true } },
-        location: true,
-        user: true,
-      },
-    })
-
-    // Update stock quantity
-    await prisma.stock.upsert({
-      where: {
-        variantId_locationId: {
+    const reorderRecord = await prisma.$transaction(async (tx) => {
+      const created = await tx.stockIn.create({
+        data: {
           variantId,
           locationId,
+          receivedUnit: variant.stockUnit,
+          receivedQty: reorderQuantity,
+          conversionFactor: 1,
+          quantityAddedToStock: reorderQuantity,
+          costPrice: variant.costPrice,
+          receivedBy: user.id,
+          note: `Auto-reorder from low stock alert. Threshold: ${variant.lowStockAt}`,
+          supplierId: supplierId || null,
         },
-      },
-      update: {
-        quantity: {
-          increment: reorderQuantity,
+        include: {
+          variant: { include: { product: true } },
+          location: true,
+          user: true,
         },
-      },
-      create: {
+      })
+
+      await StockService.incrementUpsert(tx, {
         variantId,
         locationId,
         quantity: reorderQuantity,
-      },
+        actorId: user.id,
+        action: 'INVENTORY_REORDER',
+        entity: 'StockIn',
+        entityId: created.id,
+        details: `Auto-reorder: +${reorderQuantity} ${variant.stockUnit} at ${location.name}`,
+      })
+
+      return created
     })
 
-    // Log activity
     await logActivity({
-      userId: session.user.id,
+      userId: user.id,
       action: 'REORDER',
       entity: 'ProductVariant',
       entityId: variantId,
@@ -163,88 +157,7 @@ export async function POST(request: NextRequest) {
     console.error('Reorder creation error:', error)
     return NextResponse.json(
       { error: 'Failed to create reorder', details: String(error) },
-      { status: 500 },
-    )
-  }
-}
-
-/**
- * GET /api/inventory/reorder-suggestions
- * Get AI-based reorder suggestions based on sales velocity and current stock
- */
-export async function getReorderSuggestions() {
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  try {
-    // Get last 30 days of sales
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-
-    const salesVelocity = await prisma.saleItem.groupBy({
-      by: ['variantId'],
-      where: {
-        sale: {
-          createdAt: {
-            gte: thirtyDaysAgo,
-          },
-        },
-      },
-      _sum: {
-        saleQty: true,
-      },
-    })
-
-    // For each product with sales, calculate suggested reorder quantity
-    const suggestions = await Promise.all(
-      salesVelocity.map(async (sv) => {
-        const variant = await prisma.productVariant.findUnique({
-          where: { id: sv.variantId },
-          include: {
-            product: true,
-            stocks: {
-              include: { location: true },
-            },
-          },
-        })
-
-        if (!variant) return null
-
-        const currentStock = variant.stocks.reduce((sum, s) => sum + num(s.quantity), 0)
-        const dailyVelocity = num(sv._sum.saleQty) / 30
-        const daysOfInventory = dailyVelocity > 0 ? currentStock / dailyVelocity : 999
-
-        return {
-          productId: variant.id,
-          sku: variant.sku,
-          name: variant.product.name + ' - ' + variant.colorName,
-          currentStock,
-          dailySalesVelocity: dailyVelocity.toFixed(1),
-          daysOfInventory: daysOfInventory.toFixed(1),
-          lowStockThreshold: num(variant.lowStockAt),
-          suggestedReorderQuantity: Math.ceil(dailyVelocity * 30), // 30 days supply
-          urgency:
-            daysOfInventory < 5
-              ? 'CRITICAL'
-              : daysOfInventory < 10
-                ? 'HIGH'
-                : daysOfInventory < 20
-                  ? 'MEDIUM'
-                  : 'LOW',
-        }
-      }),
-    )
-
-    return NextResponse.json({
-      suggestions: suggestions.filter((s) => s !== null).sort((a, b) => {
-        const urgencyOrder = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 }
-        return urgencyOrder[a!.urgency as keyof typeof urgencyOrder] - urgencyOrder[b!.urgency as keyof typeof urgencyOrder]
-      }),
-    })
-  } catch (error) {
-    console.error('Reorder suggestions error:', error)
-    return NextResponse.json(
-      { error: 'Failed to generate suggestions', details: String(error) },
-      { status: 500 },
+      { status: 500 }
     )
   }
 }

@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { hasPermission } from '@/lib/permissions'
 import { logActivity } from '@/lib/audit'
+import { num } from '@/lib/money'
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const MAX_ROW_COUNT = 5000
@@ -71,14 +72,24 @@ export async function POST(request: NextRequest) {
     const locationCode = textValue(row.locationcode || row.location_code)
     const quantity = numberValue(row.quantity)
 
-    if (!sku || !locationCode || Number.isNaN(quantity)) {
-      results.push({ row: index + 2, status: 'ERROR', message: 'sku, locationCode, quantity are required' })
+    if (!sku || !locationCode || Number.isNaN(quantity) || quantity < 0) {
+      results.push({
+        row: index + 2,
+        status: 'ERROR',
+        message: 'sku, locationCode, and non-negative quantity are required',
+      })
       continue
     }
 
     const [variant, location] = await Promise.all([
-      prisma.productVariant.findUnique({ where: { sku }, select: { id: true, product: { select: { name: true } } } }),
-      prisma.location.findUnique({ where: { code: locationCode }, select: { id: true, name: true } }),
+      prisma.productVariant.findUnique({
+        where: { sku },
+        select: { id: true, product: { select: { name: true } } },
+      }),
+      prisma.location.findUnique({
+        where: { code: locationCode },
+        select: { id: true, name: true },
+      }),
     ])
 
     if (!variant || !location) {
@@ -86,10 +97,34 @@ export async function POST(request: NextRequest) {
       continue
     }
 
-    await prisma.stock.upsert({
-      where: { variantId_locationId: { variantId: variant.id, locationId: location.id } },
-      update: { quantity },
-      create: { variantId: variant.id, locationId: location.id, quantity },
+    await prisma.$transaction(async (tx) => {
+      const existingStock = await tx.stock.findUnique({
+        where: { variantId_locationId: { variantId: variant.id, locationId: location.id } },
+        select: { quantity: true },
+      })
+      const prev = num(existingStock?.quantity)
+      const delta = Number((quantity - prev).toFixed(3))
+
+      await tx.stock.upsert({
+        where: { variantId_locationId: { variantId: variant.id, locationId: location.id } },
+        update: { quantity },
+        create: { variantId: variant.id, locationId: location.id, quantity },
+      })
+
+      if (Math.abs(delta) > 0.0001) {
+        await tx.stockAdjustment.create({
+          data: {
+            locationId: location.id,
+            variantId: variant.id,
+            previousQuantity: prev,
+            countedQuantity: quantity,
+            delta,
+            reason: 'STOCKTAKE',
+            note: 'Inventory matrix import',
+            adjustedBy: session.user.id,
+          },
+        })
+      }
     })
 
     imported += 1

@@ -5,53 +5,50 @@ const prisma = new PrismaClient()
 
 async function createAdmin() {
   try {
-    const email = process.env.ADMIN_EMAIL || 'admin@madeenas.lk'
-    const password = process.env.ADMIN_PASSWORD || '12345678'
-    const hashedPassword = await bcrypt.hash(password, 10)
+    const email = process.env.ADMIN_EMAIL?.trim()
+    const password = process.env.ADMIN_PASSWORD
 
-    // Check if user already exists
+    if (!email || !password || password.length < 12) {
+      throw new Error(
+        'Missing required env vars: set ADMIN_EMAIL and ADMIN_PASSWORD (min 12 chars) before running create-admin.'
+      )
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12)
+
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email },
     })
 
     if (existingUser) {
-      console.log('✅ Admin user already exists!')
-      console.log('📧 Email:', email)
-      console.log('🔑 Password: 12345678')
-      console.log('🎯 Role:', existingUser.role)
-      
-      // Update password if needed
       await prisma.user.update({
         where: { email },
-        data: { 
+        data: {
           password: hashedPassword,
-          role: 'ADMIN'
-        }
+          role: 'ADMIN',
+        },
       })
-      console.log('✅ Password and role updated!')
+      console.log(`Admin user updated for ${email} (role: ADMIN)`)
     } else {
-      // Create new admin user
-      const user = await prisma.user.create({
+      await prisma.user.create({
         data: {
           email,
           name: 'Admin User',
           password: hashedPassword,
           role: 'ADMIN',
-        }
+        },
       })
-      console.log('✅ Admin user created successfully!')
-      console.log('📧 Email:', email)
-      console.log('🔑 Password: 12345678')
-      console.log('👤 Name:', user.name)
-      console.log('🎯 Role:', user.role)
+      console.log(`Admin user created for ${email} (role: ADMIN)`)
     }
 
-    console.log('\n🚀 You can now login at: http://localhost:3000/admin/login')
+    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
+    console.log(`Sign in at: ${baseUrl}/login`)
   } catch (error) {
-    console.error('❌ Error:', error)
+    console.error('Error:', error)
+    process.exitCode = 1
   } finally {
     await prisma.$disconnect()
   }
 }
 
-createAdmin()
+void createAdmin()

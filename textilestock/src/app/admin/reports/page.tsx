@@ -137,8 +137,8 @@ export default function ReportsPage() {
             <div className="flex items-center gap-3">
               <div className={`p-3 rounded-xl ${s.color}`}>{s.icon}</div>
               <div>
-                <p className="text-xs text-slate-500">{s.label}</p>
-                <p className="text-xl font-bold text-slate-900">{loading ? '…' : s.value}</p>
+                <p className="text-xs text-[var(--text-muted)]">{s.label}</p>
+                <p className="text-xl font-bold text-[var(--text-primary)]">{loading ? '…' : s.value}</p>
               </div>
             </div>
           </div>
@@ -147,10 +147,10 @@ export default function ReportsPage() {
 
       {/* Top stock items */}
       <div className="card">
-        <h2 className="font-semibold text-slate-900 mb-4">📊 Inventory Breakdown by Location</h2>
+        <h2 className="font-semibold text-[var(--text-primary)] mb-4">📊 Inventory Breakdown by Location</h2>
         {loading ? (
           <div className="space-y-3">
-            {[...Array(5)].map((_, i) => <div key={i} className="h-8 bg-slate-100 rounded animate-pulse" />)}
+            {[...Array(5)].map((_, i) => <div key={i} className="h-8 bg-[var(--surface-muted)] rounded animate-pulse" />)}
           </div>
         ) : (
           <div className="table-container">
@@ -173,19 +173,19 @@ export default function ReportsPage() {
                   .slice(0, 50)
                   .map((s: InventoryMatrixRow) => (
                     <tr key={`${s.variantId}-${s.locationId}`}>
-                      <td className="font-medium text-sm text-slate-900">
+                      <td className="font-medium text-sm text-[var(--text-primary)]">
                         {s.variant.product.name}
-                        <div className="text-xs text-slate-500 font-normal mt-0.5">
+                        <div className="text-xs text-[var(--text-muted)] font-normal mt-0.5">
                           {s.variant.colorName || s.variant.sku}
                         </div>
                       </td>
                       <td>
                         <span className="badge badge-indigo">{s.variant.product.category?.name}</span>
                       </td>
-                      <td className="text-sm text-slate-600">{s.location.name}</td>
-                      <td className="font-mono font-bold text-indigo-700">{s.quantity.toLocaleString()}</td>
-                      <td className="text-sm text-slate-500">{s.variant.stockUnitLabel}</td>
-                      <td className="text-sm text-slate-600">
+                      <td className="text-sm text-[var(--text-secondary)]">{s.location.name}</td>
+                      <td className="font-mono font-bold text-[var(--primary)]">{s.quantity.toLocaleString()}</td>
+                      <td className="text-sm text-[var(--text-muted)]">{s.variant.stockUnitLabel}</td>
+                      <td className="text-sm text-[var(--text-secondary)]">
                         {s.variant.costPrice ? formatCurrency(s.variant.costPrice) : '—'}
                       </td>
                       <td className="font-medium text-emerald-700">

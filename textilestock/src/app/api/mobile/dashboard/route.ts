@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     prisma.sale.aggregate({
       _sum: { grandTotal: true },
       _count: { id: true },
-      where: { createdAt: { gte: todayStart } },
+      where: { deletedAt: null, createdAt: { gte: todayStart } },
     }),
     prisma.notification.count({
       where: {
@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
 
   // Recent 5 sales
   const recentSales = await prisma.sale.findMany({
+    where: { deletedAt: null },
     take: 5,
     orderBy: { createdAt: 'desc' },
     include: {

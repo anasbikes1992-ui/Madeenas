@@ -20,18 +20,18 @@ class CustomerProfileScreen extends StatelessWidget {
     final role = (user['role'] as String?) ?? 'CUSTOMER';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: Text(
           'My Profile',
           style: GoogleFonts.outfit(
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
+        iconTheme: const IconThemeData(color: Color(0xFF101110)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -43,7 +43,7 @@ class CustomerProfileScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                  color: const Color(0xFF101110).withValues(alpha: 0.06),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -70,7 +70,7 @@ class CustomerProfileScreen extends StatelessWidget {
                   style: GoogleFonts.outfit(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF101110),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -120,7 +120,7 @@ class _ProfileInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFDCD8CC)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +130,7 @@ class _ProfileInfoCard extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF101110),
             ),
           ),
           const SizedBox(height: 10),
@@ -153,7 +153,7 @@ class _ProfileInfoCard extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF0F172A),
+                      color: const Color(0xFF101110),
                     ),
                   ),
                 ],

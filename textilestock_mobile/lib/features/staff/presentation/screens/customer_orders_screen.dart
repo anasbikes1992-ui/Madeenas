@@ -86,8 +86,8 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen>
         TabBar(
           controller: _tabController,
           isScrollable: true,
-          labelColor: const Color(0xFF0052FF),
-          indicatorColor: const Color(0xFF0052FF),
+          labelColor: const Color(0xFF1E7B59),
+          indicatorColor: const Color(0xFF1E7B59),
           tabs: _statuses.map((s) => Tab(text: s)).toList(),
         ),
         Expanded(
@@ -173,7 +173,7 @@ class _OrderCard extends StatelessWidget {
     final (statusColor, statusBg) = switch (status) {
       'CONFIRMED' ||
       'PROCESSING' ||
-      'READY' => (const Color(0xFF0052FF), const Color(0xFFDBEAFE)),
+      'READY' => (const Color(0xFF1E7B59), const Color(0xFFDBEAFE)),
       'DELIVERED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
       'CANCELLED' => (const Color(0xFFEF4444), const Color(0xFFFEE2E2)),
       _ => (const Color(0xFFF59E0B), const Color(0xFFFEF3C7)),
@@ -244,7 +244,7 @@ class _OrderCard extends StatelessWidget {
                 style: GoogleFonts.outfit(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF101110),
                 ),
               ),
             ],
@@ -302,7 +302,7 @@ class _OrderCard extends StatelessWidget {
                 style: GoogleFonts.outfit(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
-                  color: const Color(0xFF0052FF),
+                  color: const Color(0xFF1E7B59),
                 ),
               ),
             ),

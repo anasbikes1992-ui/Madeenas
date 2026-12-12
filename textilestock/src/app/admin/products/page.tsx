@@ -93,8 +93,8 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Products</h1>
-          <p className="text-sm text-slate-500 mt-0.5">{products.length} products found</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Products</h1>
+          <p className="text-sm text-[var(--text-muted)] mt-0.5">{products.length} products found</p>
         </div>
         <div className="flex gap-2">
           <label className="btn-secondary cursor-pointer">
@@ -142,14 +142,14 @@ export default function ProductsPage() {
               [...Array(5)].map((_, i) => (
                 <tr key={i}>
                   {[...Array(5)].map((_, j) => (
-                    <td key={j}><div className="h-4 bg-slate-100 rounded animate-pulse" /></td>
+                    <td key={j}><div className="h-4 bg-[var(--surface-muted)] rounded animate-pulse" /></td>
                   ))}
                 </tr>
               ))
             ) : products.length === 0 ? (
               <tr>
                 <td colSpan={5} className="text-center py-12 text-slate-400">
-                  No products found. <button onClick={() => router.push('/admin/products/new')} className="text-indigo-600 underline">Add one</button>
+                  No products found. <button onClick={() => router.push('/admin/products/new')} className="text-[var(--primary)] underline">Add one</button>
                 </td>
               </tr>
             ) : products.map((p: any) => {
@@ -174,7 +174,7 @@ export default function ProductsPage() {
                         <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-500 text-lg flex-shrink-0">📦</div>
                       )}
                       <div>
-                        <p className="font-medium text-slate-900 text-sm">{p.name}</p>
+                        <p className="font-medium text-[var(--text-primary)] text-sm">{p.name}</p>
                         <p className="text-xs text-slate-400">{formatDate(p.createdAt)}</p>
                       </div>
                     </div>
@@ -187,12 +187,12 @@ export default function ProductsPage() {
                   <td>
                     {variants.length > 0 ? (
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm text-slate-700">{variants.length} variant{variants.length > 1 ? 's' : ''}</span>
+                        <span className="text-sm text-[var(--text-secondary)]">{variants.length} variant{variants.length > 1 ? 's' : ''}</span>
                         <div className="flex gap-1 flex-wrap">
                           {variants.map((v: any) => (
                             <div 
                               key={v.id} 
-                              className="w-4 h-4 rounded-full border border-slate-200" 
+                              className="w-4 h-4 rounded-full border border-[var(--border)]" 
                               style={{ backgroundColor: v.colorHex || '#ccc' }} 
                               title={v.color} 
                             />

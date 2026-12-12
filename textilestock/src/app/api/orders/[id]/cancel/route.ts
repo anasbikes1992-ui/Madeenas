@@ -14,8 +14,8 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
-    const { reason } = body
+    const body = await request.json().catch(() => ({}))
+    const reason = typeof body?.reason === 'string' ? body.reason.trim() : ''
 
     if (!reason) {
       return NextResponse.json(
@@ -24,7 +24,6 @@ export async function POST(
       )
     }
 
-    // Check if user can cancel this order
     const order = await ordersService.getOrderById(id)
     if (!order) {
       return NextResponse.json(
@@ -33,10 +32,9 @@ export async function POST(
       )
     }
 
-    // Customers can cancel their own PENDING orders
-    // Admin can cancel any order
-    const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(user.role || '')
-    const isOwner = order.customerId === user.id && order.status === 'PENDING'
+    const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'MANAGER'].includes(user.role || '')
+    const isOwner =
+      ordersService.isOrderOwnedByUser(order, user) && order.status === 'PENDING'
 
     if (!isAdmin && !isOwner) {
       return NextResponse.json(
@@ -45,13 +43,8 @@ export async function POST(
       )
     }
 
-    const cancelledOrder = await ordersService.cancelOrder(
-      id,
-      user.id,
-      reason
-    )
+    const cancelledOrder = await ordersService.cancelOrder(id, user.id, reason)
 
-    // Dispatch cancellation notifications
     await dispatchOrderNotification('ORDER_CANCELLED', cancelledOrder as any).catch((err) => {
       console.error('[Notification Error]:', err)
     })
@@ -63,12 +56,8 @@ export async function POST(
     })
   } catch (error) {
     console.error('[Order Cancel Error]:', error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to cancel order',
-      },
-      { status: 500 }
-    )
+    const msg = error instanceof Error ? error.message : 'Failed to cancel order'
+    const status = msg.startsWith('Cannot transition') || msg.includes('cannot be cancelled') ? 409 : 500
+    return NextResponse.json({ success: false, error: msg }, { status })
   }
 }

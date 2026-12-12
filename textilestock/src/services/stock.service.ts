@@ -54,6 +54,9 @@ export const StockService = {
       details?: string
     }
   ): Promise<{ previousQty: number; newQty: number }> {
+    if (!(params.quantity > 0 && Number.isFinite(params.quantity))) {
+      throw new Error('Stock decrement quantity must be a positive finite number')
+    }
     const current = await tx.stock.findUnique({
       where: { variantId_locationId: { variantId: params.variantId, locationId: params.locationId } },
     })
@@ -99,6 +102,9 @@ export const StockService = {
       details?: string
     }
   ): Promise<{ previousQty: number; newQty: number }> {
+    if (!(params.quantity > 0 && Number.isFinite(params.quantity))) {
+      throw new Error('Stock increment quantity must be a positive finite number')
+    }
     const current = await tx.stock.findUnique({
       where: { variantId_locationId: { variantId: params.variantId, locationId: params.locationId } },
     })
@@ -156,7 +162,12 @@ export const StockService = {
         select: { variantId: true, dispatchedQty: true, transfer: { select: { fromLocationId: true } } },
       }),
       db.saleItem.findMany({
-        where: locationId ? { sale: { locationId } } : {},
+        where: {
+          sale: {
+            deletedAt: null,
+            ...(locationId ? { locationId } : {}),
+          },
+        },
         select: { variantId: true, stockQtyDeducted: true, sale: { select: { locationId: true } } },
       }),
     ])

@@ -117,8 +117,8 @@ class _RequestsScreenState extends State<RequestsScreen>
       children: [
         TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF0052FF),
-          indicatorColor: const Color(0xFF0052FF),
+          labelColor: const Color(0xFF1E7B59),
+          indicatorColor: const Color(0xFF1E7B59),
           tabs: const [
             Tab(text: 'All'),
             Tab(text: 'My Requests'),
@@ -197,7 +197,7 @@ class _RequestList extends StatelessWidget {
       );
     }
     return RefreshIndicator(
-      color: const Color(0xFF0052FF),
+      color: const Color(0xFF1E7B59),
       onRefresh: onRefresh,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -214,7 +214,7 @@ class _RequestList extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: const Color(0xFFDCD8CC)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.03),
@@ -234,7 +234,7 @@ class _RequestList extends StatelessWidget {
                         style: GoogleFonts.outfit(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          color: const Color(0xFF0F172A),
+                          color: const Color(0xFF101110),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -297,16 +297,16 @@ class _RequestList extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0052FF).withValues(alpha: 0.1),
+                        color: const Color(0xFF1E7B59).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFF0052FF).withValues(alpha: 0.2),
+                          color: const Color(0xFF1E7B59).withValues(alpha: 0.2),
                         ),
                       ),
                       child: Text(
                         'Qty: ${r['quantityRequested']}',
                         style: GoogleFonts.firaCode(
-                          color: const Color(0xFF0052FF),
+                          color: const Color(0xFF1E7B59),
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
@@ -352,8 +352,8 @@ class _StatusBadge extends StatelessWidget {
       'APPROVED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
       'PENDING' => (const Color(0xFFF59E0B), const Color(0xFFFEF3C7)),
       'REJECTED' => (const Color(0xFFEF4444), const Color(0xFFFEE2E2)),
-      'DISPATCHED' => (const Color(0xFF0052FF), const Color(0xFFE5EDFF)),
-      'IN_TRANSIT' => (const Color(0xFF0052FF), const Color(0xFFE5EDFF)),
+      'DISPATCHED' => (const Color(0xFF1E7B59), const Color(0xFFE4F5EE)),
+      'IN_TRANSIT' => (const Color(0xFF1E7B59), const Color(0xFFE4F5EE)),
       'RECEIVED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
       _ => (Colors.grey.shade600, Colors.grey.shade100),
     };
@@ -441,7 +441,7 @@ class _ActionRowState extends State<_ActionRow> {
         alignment: Alignment.centerRight,
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0F172A), // Slate 900 for dispatch
+            backgroundColor: const Color(0xFF101110), // Slate 900 for dispatch
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -476,7 +476,7 @@ class _ActionRowState extends State<_ActionRow> {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             elevation: 4,
-            shadowColor: const Color(0xFF0052FF).withValues(alpha: 0.4),
+            shadowColor: const Color(0xFF1E7B59).withValues(alpha: 0.4),
           ),
           onPressed: () => _runAction('acknowledge'),
           icon: const Icon(Icons.inventory_2_outlined, size: 16),
@@ -643,7 +643,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
             margin: const EdgeInsets.only(bottom: 20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFF0052FF), const Color(0xFF2563EB)],
+                colors: [const Color(0xFF1E7B59), const Color(0xFF2563EB)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -700,7 +700,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF0052FF),
+                          foregroundColor: const Color(0xFF1E7B59),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -748,7 +748,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
             style: GoogleFonts.outfit(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF101110),
             ),
           ),
           const SizedBox(height: 12),
@@ -850,7 +850,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
             child: ElevatedButton(
               onPressed: _submitting ? null : _submit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0052FF),
+                backgroundColor: const Color(0xFF1E7B59),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -905,7 +905,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF0052FF), width: 2),
+      borderSide: const BorderSide(color: Color(0xFF1E7B59), width: 2),
     ),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
   );
@@ -1069,11 +1069,14 @@ class _SendStockTabState extends State<_SendStockTab> {
   Future<void> _acknowledge(Map<String, dynamic> row) async {
     final id = row['id'] as String;
     final dispatched =
-        (row['quantityDispatched'] ??
-                row['quantityApproved'] ??
-                row['quantityRequested'] ??
-                0)
-            .toDouble();
+        double.tryParse(
+          (row['quantityDispatched'] ??
+                  row['quantityApproved'] ??
+                  row['quantityRequested'] ??
+                  0)
+              .toString(),
+        ) ??
+        0.0;
     final qtyCtrl = TextEditingController(text: dispatched.toStringAsFixed(2));
     final reasonCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
@@ -1279,13 +1282,11 @@ class _SendStockTabState extends State<_SendStockTab> {
                         const SizedBox(width: 8),
                         Expanded(
                           flex: 3,
-                          child: TextField(
+                          child: TextFormField(
+                            key: ObjectKey(line),
+                            initialValue: line.qty,
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(labelText: 'Qty'),
-                            controller: TextEditingController(text: line.qty)
-                              ..selection = TextSelection.collapsed(
-                                offset: line.qty.length,
-                              ),
                             onChanged: (value) =>
                                 _lines[index] = line.copyWith(qty: value),
                           ),

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { ok, fail } from '@/lib/api-response'
 import { getApiUser } from '@/lib/api-auth'
 import { hasPermission } from '@/lib/permissions'
+import { assertLocationAccess, LocationAccessError } from '@/services/stock.service'
 import { num } from '@/lib/money'
 import { z } from 'zod'
 
@@ -39,6 +40,12 @@ export async function POST(
     },
   })
   if (!scanSession) return fail('Scan session not found', 404, 'NOT_FOUND')
+  try {
+    assertLocationAccess(user, scanSession.locationId)
+  } catch (err) {
+    if (err instanceof LocationAccessError) return fail(err.message, 403, 'FORBIDDEN')
+    throw err
+  }
   if (scanSession.status !== 'OPEN') {
     return fail(`Session is ${scanSession.status}; cannot ingest more reads`, 409, 'SESSION_CLOSED')
   }
@@ -210,6 +217,18 @@ export async function PATCH(
 
   const parsed = patchSessionSchema.safeParse(body)
   if (!parsed.success) return fail('Validation error', 400, 'VALIDATION_ERROR')
+
+  const existing = await prisma.rfidScanSession.findUnique({ where: { id } })
+  if (!existing) return fail('Scan session not found', 404, 'NOT_FOUND')
+  try {
+    assertLocationAccess(user, existing.locationId)
+  } catch (err) {
+    if (err instanceof LocationAccessError) return fail(err.message, 403, 'FORBIDDEN')
+    throw err
+  }
+  if (existing.status === 'COMMITTED') {
+    return fail('Committed scan session cannot be modified', 409, 'SESSION_COMMITTED')
+  }
 
   const updated = await prisma.rfidScanSession.update({
     where: { id },

@@ -167,17 +167,41 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final item = _navItems[_selectedIndex];
+    if (_navItems.isEmpty) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_outline, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                'No screens assigned for role $_role',
+                style: GoogleFonts.outfit(fontSize: 16),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
+                child: const Text('Logout'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final safeIndex = _selectedIndex.clamp(0, _navItems.length - 1);
+    final item = _navItems[safeIndex];
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E3A5F),
+        backgroundColor: const Color(0xFF101110),
         foregroundColor: Colors.white,
         title: Text(
           item.label,
           style: GoogleFonts.outfit(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
         ),
@@ -195,16 +219,22 @@ class _AdminShellState extends State<AdminShell> {
         ],
       ),
       drawer: _buildDrawer(theme),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: List.generate(_navItems.length, (i) => _buildScreen(i)),
+      // Lazy-mount each tab only on first visit to avoid firing 11 concurrent
+      // network requests at login, with a smooth Silk cross-fade on switch.
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        switchInCurve: Curves.easeOutCubic,
+        child: KeyedSubtree(
+          key: ValueKey<int>(safeIndex),
+          child: _buildScreen(safeIndex),
+        ),
       ),
     );
   }
 
   Drawer _buildDrawer(ThemeData theme) {
     return Drawer(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF101110),
       child: SafeArea(
         child: Column(
           children: [
@@ -217,7 +247,7 @@ class _AdminShellState extends State<AdminShell> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0052FF),
+                      color: const Color(0xFF1E7B59),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -281,7 +311,7 @@ class _AdminShellState extends State<AdminShell> {
                       margin: const EdgeInsets.only(bottom: 2),
                       decoration: BoxDecoration(
                         color: active
-                            ? const Color(0xFF0052FF).withValues(alpha: 0.15)
+                            ? const Color(0xFF1E7B59).withValues(alpha: 0.15)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                         border: active
@@ -297,7 +327,7 @@ class _AdminShellState extends State<AdminShell> {
                           Icon(
                             active ? navItem.activeIcon : navItem.icon,
                             color: active
-                                ? const Color(0xFF0052FF)
+                                ? const Color(0xFF1E7B59)
                                 : Colors.blueGrey.shade400,
                             size: 22,
                           ),

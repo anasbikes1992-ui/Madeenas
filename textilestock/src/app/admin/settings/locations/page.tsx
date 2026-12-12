@@ -200,8 +200,8 @@ export default function LocationsPage() {
             <MapPin className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Locations</h1>
-            <p className="text-sm text-slate-500">{locations.length} locations</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Locations</h1>
+            <p className="text-sm text-[var(--text-muted)]">{locations.length} locations</p>
           </div>
         </div>
         <button onClick={() => setShowForm(true)} className="btn-primary flex items-center gap-2">
@@ -222,7 +222,7 @@ export default function LocationsPage() {
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-slate-900 truncate">{location.name}</h3>
+                    <h3 className="font-semibold text-[var(--text-primary)] truncate">{location.name}</h3>
                     {!location.isActive && (
                       <span className="badge badge-gray flex items-center gap-1 text-xs">
                         <EyeOff className="w-3 h-3" />
@@ -230,8 +230,8 @@ export default function LocationsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-slate-500 mb-1">
-                    <code className="px-2 py-0.5 bg-slate-100 rounded text-xs">{location.code}</code>
+                  <p className="text-sm text-[var(--text-muted)] mb-1">
+                    <code className="px-2 py-0.5 bg-[var(--surface-muted)] rounded text-xs">{location.code}</code>
                     <span className="mx-2">•</span>
                     <span className="badge badge-indigo text-xs">{location.type}</span>
                   </p>
@@ -241,7 +241,7 @@ export default function LocationsPage() {
                 </div>
               </div>
               
-              <div className="flex gap-2 pt-3 border-t border-slate-100">
+              <div className="flex gap-2 pt-3 border-t border-[var(--border)]">
                 <button
                   onClick={() => openEdit(location)}
                   className="flex-1 text-xs btn-secondary py-1.5 px-3 flex items-center justify-center gap-1.5"
@@ -429,7 +429,7 @@ export default function LocationsPage() {
                     onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-slate-700">Active (location is available for operations)</span>
+                  <span className="text-sm text-[var(--text-secondary)]">Active (location is available for operations)</span>
                 </label>
               </div>
 

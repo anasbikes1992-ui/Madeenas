@@ -25,8 +25,8 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
   return (
     <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 ${className}`}>
       {total !== undefined && limit !== undefined && (
-        <p className="text-sm text-slate-500 order-2 sm:order-1">
-          Showing <span className="font-medium text-slate-700">{from}–{to}</span> of <span className="font-medium text-slate-700">{total}</span> results
+        <p className="text-sm text-[var(--text-muted)] order-2 sm:order-1">
+          Showing <span className="font-medium text-[var(--text-secondary)]">{from}–{to}</span> of <span className="font-medium text-[var(--text-secondary)]">{total}</span> results
         </p>
       )}
       <div className="flex items-center gap-1 order-1 sm:order-2 sm:ml-auto">
@@ -34,7 +34,7 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="px-3 py-2 text-sm rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-3 py-2 text-sm rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           ←
         </button>
@@ -43,7 +43,7 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
           <>
             <button
               onClick={() => onPageChange(1)}
-              className="px-3 py-2 text-sm rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+              className="px-3 py-2 text-sm rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-slate-50 transition-colors"
             >
               1
             </button>
@@ -57,8 +57,8 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
             onClick={() => onPageChange(p)}
             className={`px-3 py-2 text-sm rounded-xl border transition-colors ${
               p === page
-                ? 'border-indigo-600 bg-indigo-600 text-white font-semibold shadow-sm'
-                : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                ? 'border-indigo-600 bg-[var(--primary)] text-white font-semibold shadow-sm'
+                : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-slate-50'
             }`}
           >
             {p}
@@ -70,7 +70,7 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
             {end < totalPages - 1 && <span className="px-1 text-slate-400 text-sm">…</span>}
             <button
               onClick={() => onPageChange(totalPages)}
-              className="px-3 py-2 text-sm rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+              className="px-3 py-2 text-sm rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-slate-50 transition-colors"
             >
               {totalPages}
             </button>
@@ -81,7 +81,7 @@ export function Pagination({ page, totalPages, onPageChange, total, limit, class
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="px-3 py-2 text-sm rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-3 py-2 text-sm rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           →
         </button>

@@ -15,10 +15,10 @@ interface Return {
   customerNote?: string
   adminNote?: string
   rejectionReason?: string
-  customer: { name: string; email: string }
+  customer: { name: string; email: string } | null
   sale: { receiptNo: string }
   items: Array<{
-    product: { name: string }
+    variant: { sku: string; colorName: string; product: { name: string } }
     quantity: number
     unitPrice: number
     refundAmount: number
@@ -29,14 +29,12 @@ interface Return {
 
 const statusColors = {
   PENDING: 'bg-yellow-100 text-yellow-800',
-  UNDER_REVIEW: 'bg-blue-100 text-blue-800',
   APPROVED: 'bg-green-100 text-green-800',
   REJECTED: 'bg-red-100 text-red-800',
-  ITEMS_RECEIVED: 'bg-purple-100 text-purple-800',
-  REFUND_PROCESSING: 'bg-indigo-100 text-indigo-800',
-  COMPLETED: 'bg-navy-100 text-navy-800',
-  CANCELLED: 'bg-gray-100 text-gray-800',
+  COMPLETED: 'bg-blue-100 text-blue-800',
 }
+
+const STATUS_FILTERS = ['ALL', 'PENDING', 'APPROVED', 'COMPLETED', 'REJECTED']
 
 export default function AdminReturnsPage() {
   const [returns, setReturns] = useState<Return[]>([])
@@ -156,7 +154,7 @@ export default function AdminReturnsPage() {
       <div className="min-h-screen bg-gradient-to-br from-white via-slate-50 to-navy-50 p-8">
         <div className="animate-pulse space-y-4">
           <div className="h-12 bg-navy-200 rounded-lg w-1/3"></div>
-          <div className="h-64 bg-navy-100 rounded-lg"></div>
+          <div className="h-64 bg-[var(--surface-muted)] rounded-lg"></div>
         </div>
       </div>
     )
@@ -167,10 +165,10 @@ export default function AdminReturnsPage() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-heading font-bold text-navy-900 mb-2">
+          <h1 className="text-4xl font-heading font-bold text-[var(--text-primary)] mb-2">
             Returns Management
           </h1>
-          <p className="text-navy-600">
+          <p className="text-[var(--text-secondary)]">
             Review and process customer return requests
           </p>
         </div>
@@ -178,8 +176,8 @@ export default function AdminReturnsPage() {
         {/* Filters */}
         <PremiumCard className="mb-6">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-navy-700">Status:</span>
-            {['ALL', 'PENDING', 'UNDER_REVIEW', 'APPROVED', 'ITEMS_RECEIVED', 'REFUND_PROCESSING', 'COMPLETED', 'REJECTED'].map(
+            <span className="text-sm font-medium text-[var(--text-secondary)]">Status:</span>
+            {STATUS_FILTERS.map(
               (status) => (
                 <button
                   key={status}
@@ -187,7 +185,7 @@ export default function AdminReturnsPage() {
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                     statusFilter === status
                       ? 'bg-gold-500 text-white shadow-gold'
-                      : 'bg-navy-50 text-navy-700 hover:bg-navy-100'
+                      : 'bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:bg-navy-100'
                   }`}
                 >
                   {status.replace(/_/g, ' ')}
@@ -204,11 +202,11 @@ export default function AdminReturnsPage() {
         {filteredReturns.length === 0 ? (
           <PremiumCard>
             <div className="text-center py-12">
-              <div className="text-6xl mb-4">📦</div>
-              <h3 className="text-xl font-heading font-semibold text-navy-900 mb-2">
+              <div className="text-6xl mb-4" aria-hidden>—</div>
+              <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-2">
                 No Returns Found
               </h3>
-              <p className="text-navy-600">
+              <p className="text-[var(--text-secondary)]">
                 {statusFilter === 'ALL'
                   ? 'No return requests yet'
                   : `No ${statusFilter.toLowerCase().replace(/_/g, ' ')} returns`}
@@ -222,7 +220,7 @@ export default function AdminReturnsPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-4 mb-3">
-                      <h3 className="text-xl font-heading font-semibold text-navy-900">
+                      <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)]">
                         {returnItem.returnNumber}
                       </h3>
                       <span
@@ -234,10 +232,10 @@ export default function AdminReturnsPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 text-sm text-navy-700 mb-4">
+                    <div className="grid grid-cols-3 gap-4 text-sm text-[var(--text-secondary)] mb-4">
                       <div>
                         <span className="font-medium">Customer:</span>{' '}
-                        {returnItem.customer.name}
+                        {returnItem.customer?.name ?? 'Walk-in'}
                       </div>
                       <div>
                         <span className="font-medium">Sale:</span>{' '}
@@ -253,7 +251,7 @@ export default function AdminReturnsPage() {
                       </div>
                       <div>
                         <span className="font-medium">Refund:</span>{' '}
-                        <span className="text-gold-600 font-semibold">
+                        <span className="text-[var(--primary)] font-semibold">
                           {formatCurrency(
                             returnItem.approvedRefundAmount ||
                               returnItem.totalRefundAmount
@@ -273,7 +271,7 @@ export default function AdminReturnsPage() {
                               setShowApproveModal(true)
                             }}
                           >
-                            ✓ Approve
+                            Approve
                           </GoldButton>
                           <NavyButton
                             variant="outline"
@@ -283,31 +281,31 @@ export default function AdminReturnsPage() {
                               setShowRejectModal(true)
                             }}
                           >
-                            × Reject
+                            Reject
                           </NavyButton>
                         </>
                       )}
                       {returnItem.status === 'APPROVED' && (
-                        <GoldButton
-                          size="sm"
-                          onClick={() => {
-                            setSelectedReturn(returnItem)
-                            setShowReceivedModal(true)
-                          }}
-                        >
-                          Mark Items Received
-                        </GoldButton>
-                      )}
-                      {returnItem.status === 'ITEMS_RECEIVED' && (
-                        <GoldButton
-                          size="sm"
-                          onClick={() => {
-                            setSelectedReturn(returnItem)
-                            setShowRefundModal(true)
-                          }}
-                        >
-                          Process Refund
-                        </GoldButton>
+                        <>
+                          <GoldButton
+                            size="sm"
+                            onClick={() => {
+                              setSelectedReturn(returnItem)
+                              setShowReceivedModal(true)
+                            }}
+                          >
+                            Mark Items Received
+                          </GoldButton>
+                          <GoldButton
+                            size="sm"
+                            onClick={() => {
+                              setSelectedReturn(returnItem)
+                              setShowRefundModal(true)
+                            }}
+                          >
+                            Process Refund
+                          </GoldButton>
+                        </>
                       )}
                       <NavyButton
                         variant="outline"
@@ -332,7 +330,7 @@ export default function AdminReturnsPage() {
           onClick={() => setSelectedReturn(null)}
         >
           <div
-            className="bg-white rounded-2xl shadow-premium-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+            className="bg-[var(--surface)] rounded-2xl shadow-premium-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 bg-gradient-to-r from-navy-600 to-navy-700 text-white p-6 rounded-t-2xl">
@@ -342,11 +340,12 @@ export default function AdminReturnsPage() {
                     {selectedReturn.returnNumber}
                   </h2>
                   <p className="text-navy-100">
-                    {selectedReturn.customer.name} • {selectedReturn.sale.receiptNo}
+                    {selectedReturn.customer?.name ?? 'Walk-in'} • {selectedReturn.sale.receiptNo}
                   </p>
                 </div>
                 <button
                   onClick={() => setSelectedReturn(null)}
+                  aria-label="Close details"
                   className="text-white hover:text-gold-300 text-2xl"
                 >
                   ×
@@ -357,40 +356,40 @@ export default function AdminReturnsPage() {
             <div className="p-6 space-y-6">
               {/* Customer Note */}
               {selectedReturn.customerNote && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <p className="text-sm font-medium text-navy-700 mb-2">
+                <div className="bg-[var(--primary-tint)] border border-blue-200 rounded-lg p-4">
+                  <p className="text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Customer&apos;s Note:
                   </p>
-                  <p className="text-navy-600">{selectedReturn.customerNote}</p>
+                  <p className="text-[var(--text-secondary)]">{selectedReturn.customerNote}</p>
                 </div>
               )}
 
               {/* Items */}
               <div>
-                <h3 className="text-lg font-heading font-semibold text-navy-900 mb-3">
+                <h3 className="text-lg font-heading font-semibold text-[var(--text-primary)] mb-3">
                   Items to Return
                 </h3>
                 <div className="space-y-3">
                   {selectedReturn.items.map((item, idx) => (
-                    <div key={idx} className="border border-navy-200 rounded-lg p-4">
+                    <div key={idx} className="border border-[var(--border)] rounded-lg p-4">
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <p className="font-medium text-navy-900">
-                            {item.product.name}
+                          <p className="font-medium text-[var(--text-primary)]">
+                            {item.variant.product.name} — {item.variant.colorName}
                           </p>
-                          <p className="text-sm text-navy-600">
+                          <p className="text-sm text-[var(--text-secondary)]">
                             Qty: {item.quantity} @ {formatCurrency(item.unitPrice)}
                           </p>
-                          <p className="text-xs text-navy-500 mt-1">
+                          <p className="text-xs text-[var(--text-muted)] mt-1">
                             Reason: {item.reason.replace(/_/g, ' ')}
                           </p>
                           {item.note && (
-                            <p className="text-xs text-navy-500 mt-1">
+                            <p className="text-xs text-[var(--text-muted)] mt-1">
                               Note: {item.note}
                             </p>
                           )}
                         </div>
-                        <span className="text-gold-600 font-semibold">
+                        <span className="text-[var(--primary)] font-semibold">
                           {formatCurrency(item.refundAmount)}
                         </span>
                       </div>
@@ -401,11 +400,11 @@ export default function AdminReturnsPage() {
 
               {/* Admin Notes */}
               {(selectedReturn.adminNote || selectedReturn.rejectionReason) && (
-                <div className="bg-gold-50 border border-gold-200 rounded-lg p-4">
-                  <p className="text-sm font-medium text-navy-700 mb-2">
+                <div className="bg-[var(--primary-tint)] border border-[var(--primary)]/30 rounded-lg p-4">
+                  <p className="text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Admin Notes:
                   </p>
-                  <p className="text-navy-600">
+                  <p className="text-[var(--text-secondary)]">
                     {selectedReturn.adminNote || selectedReturn.rejectionReason}
                   </p>
                 </div>
@@ -424,26 +423,26 @@ export default function AdminReturnsPage() {
       {/* Approve Modal */}
       {showApproveModal && selectedReturn && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-premium-lg max-w-md w-full p-6">
-            <h3 className="text-2xl font-heading font-bold text-navy-900 mb-4">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-premium-lg max-w-md w-full p-6">
+            <h3 className="text-2xl font-heading font-bold text-[var(--text-primary)] mb-4">
               Approve Return
             </h3>
-            <p className="text-navy-600 mb-6">
+            <p className="text-[var(--text-secondary)] mb-6">
               {selectedReturn.returnNumber}
             </p>
 
             <div className="space-y-4 mb-6">
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Original Refund Amount
                 </label>
-                <p className="text-2xl font-bold text-navy-900">
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {formatCurrency(selectedReturn.totalRefundAmount)}
                 </p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Adjusted Refund Amount (optional)
                 </label>
                 <input
@@ -456,7 +455,7 @@ export default function AdminReturnsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Admin Note (optional)
                 </label>
                 <textarea
@@ -500,16 +499,16 @@ export default function AdminReturnsPage() {
       {/* Reject Modal */}
       {showRejectModal && selectedReturn && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-premium-lg max-w-md w-full p-6">
-            <h3 className="text-2xl font-heading font-bold text-navy-900 mb-4">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-premium-lg max-w-md w-full p-6">
+            <h3 className="text-2xl font-heading font-bold text-[var(--text-primary)] mb-4">
               Reject Return
             </h3>
-            <p className="text-navy-600 mb-6">
+            <p className="text-[var(--text-secondary)] mb-6">
               {selectedReturn.returnNumber}
             </p>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-navy-700 mb-2">
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                 Reason for Rejection *
               </label>
               <textarea
@@ -550,17 +549,17 @@ export default function AdminReturnsPage() {
       {/* Received Modal */}
       {showReceivedModal && selectedReturn && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-premium-lg max-w-md w-full p-6">
-            <h3 className="text-2xl font-heading font-bold text-navy-900 mb-4">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-premium-lg max-w-md w-full p-6">
+            <h3 className="text-2xl font-heading font-bold text-[var(--text-primary)] mb-4">
               Mark Items Received
             </h3>
-            <p className="text-navy-600 mb-6">
+            <p className="text-[var(--text-secondary)] mb-6">
               {selectedReturn.returnNumber}
             </p>
 
             <div className="space-y-4 mb-6">
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Item Condition *
                 </label>
                 <select
@@ -575,7 +574,7 @@ export default function AdminReturnsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Inspection Note (optional)
                 </label>
                 <textarea
@@ -617,20 +616,20 @@ export default function AdminReturnsPage() {
       {/* Refund Modal */}
       {showRefundModal && selectedReturn && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-premium-lg max-w-md w-full p-6">
-            <h3 className="text-2xl font-heading font-bold text-navy-900 mb-4">
+          <div className="bg-[var(--surface)] rounded-2xl shadow-premium-lg max-w-md w-full p-6">
+            <h3 className="text-2xl font-heading font-bold text-[var(--text-primary)] mb-4">
               Process Refund
             </h3>
-            <p className="text-navy-600 mb-6">
+            <p className="text-[var(--text-secondary)] mb-6">
               {selectedReturn.returnNumber}
             </p>
 
             <div className="space-y-4 mb-6">
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Refund Amount
                 </label>
-                <p className="text-3xl font-bold text-gold-600">
+                <p className="text-3xl font-bold text-[var(--primary)]">
                   {formatCurrency(
                     selectedReturn.approvedRefundAmount ||
                       selectedReturn.totalRefundAmount
@@ -639,7 +638,7 @@ export default function AdminReturnsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Refund Method *
                 </label>
                 <select
@@ -654,7 +653,7 @@ export default function AdminReturnsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-navy-700 mb-2">
+                <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                   Transaction Reference *
                 </label>
                 <input

@@ -115,15 +115,15 @@ export default function CategoriesSettingsPage() {
     <div className="space-y-6 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Categories</h1>
-          <p className="text-sm text-slate-500">{categories.length} product categories</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Categories</h1>
+          <p className="text-sm text-[var(--text-muted)]">{categories.length} product categories</p>
         </div>
         <button onClick={() => setShowForm(true)} className="btn-primary">+ Add Category</button>
       </div>
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {loading ? (
-          [...Array(6)].map((_, index) => <div key={index} className="card h-32 bg-slate-100 animate-pulse" />)
+          [...Array(6)].map((_, index) => <div key={index} className="card h-32 bg-[var(--surface-muted)] animate-pulse" />)
         ) : categories.length === 0 ? (
           <div className="card md:col-span-2 xl:col-span-3 text-center py-12 text-slate-400">No categories yet</div>
         ) : (
@@ -135,13 +135,13 @@ export default function CategoriesSettingsPage() {
                     {category.icon || '🏷️'}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900 truncate">{category.name}</p>
+                    <p className="font-semibold text-[var(--text-primary)] truncate">{category.name}</p>
                     <code className="text-xs text-slate-400">{category.slug}</code>
                   </div>
                 </div>
                 <span className="badge badge-indigo">{category._count?.products || 0} products</span>
               </div>
-              <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+              <div className="flex gap-2 mt-3 pt-3 border-t border-[var(--border)]">
                 <button onClick={() => openEdit(category)} className="text-xs btn-secondary py-1 px-3 flex-1">Edit</button>
                 <button
                   onClick={() => void handleDelete(category)}

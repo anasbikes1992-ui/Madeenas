@@ -196,6 +196,7 @@ export async function getBusinessMetrics(
 async function calculateRevenue(startDate: Date, endDate: Date): Promise<RevenueMetrics> {
   const sales = await prisma.sale.findMany({
     where: {
+      deletedAt: null,
       createdAt: {
         gte: startOfDay(startDate),
         lte: endOfDay(endDate),
@@ -220,6 +221,7 @@ async function calculateRevenue(startDate: Date, endDate: Date): Promise<Revenue
 
   const previousSales = await prisma.sale.findMany({
     where: {
+      deletedAt: null,
       createdAt: {
         gte: startOfDay(previousStart),
         lte: endOfDay(previousEnd),
@@ -255,6 +257,7 @@ async function calculateProfit(startDate: Date, endDate: Date): Promise<ProfitMe
   const saleItems = await prisma.saleItem.findMany({
     where: {
       sale: {
+        deletedAt: null,
         createdAt: {
           gte: startOfDay(startDate),
           lte: endOfDay(endDate),
@@ -277,7 +280,8 @@ async function calculateProfit(startDate: Date, endDate: Date): Promise<ProfitMe
 
   const totalRevenue = saleItems.reduce((sum, item) => sum + num(item.total), 0)
   const costOfGoodsSold = saleItems.reduce(
-    (sum, item) => sum + num(item.costAtSale ?? item.variant?.costPrice) * num(item.saleQty),
+    (sum, item) =>
+      sum + num(item.costAtSale ?? item.variant?.costPrice) * num(item.stockQtyDeducted || item.saleQty),
     0
   )
 
@@ -408,6 +412,7 @@ async function calculateCustomerMetrics(
   // Customer purchases
   const sales = await prisma.sale.findMany({
     where: {
+      deletedAt: null,
       customerId: { not: null },
       createdAt: {
         gte: startOfDay(startDate),
@@ -463,6 +468,7 @@ async function calculateSalesMetrics(startDate: Date, endDate: Date): Promise<Sa
     }),
     prisma.sale.count({
       where: {
+        deletedAt: null,
         createdAt: {
           gte: startOfDay(startDate),
           lte: endOfDay(endDate),
@@ -515,6 +521,7 @@ async function getTopSellingProducts(
     by: ['variantId'],
     where: {
       sale: {
+        deletedAt: null,
         createdAt: {
           gte: startOfDay(startDate),
           lte: endOfDay(endDate),
@@ -523,6 +530,7 @@ async function getTopSellingProducts(
     },
     _sum: {
       saleQty: true,
+      stockQtyDeducted: true,
       total: true,
       subTotal: true,
     },
@@ -545,7 +553,7 @@ async function getTopSellingProducts(
   return saleItems.map((item) => {
     const variant = variantMap.get(item.variantId)
     const revenue = num(item._sum.total)
-    const cost = num(variant?.costPrice) * num(item._sum.saleQty)
+    const cost = num(variant?.costPrice) * num(item._sum.stockQtyDeducted ?? item._sum.saleQty)
     const profit = revenue - cost
     const profitMargin = revenue > 0 ? (profit / revenue) * 100 : 0
 
@@ -569,6 +577,7 @@ async function getTopCustomers(
   const sales = await prisma.sale.groupBy({
     by: ['customerId'],
     where: {
+      deletedAt: null,
       customerId: { not: null },
       createdAt: {
         gte: startOfDay(startDate),
@@ -590,7 +599,7 @@ async function getTopCustomers(
   })
 
   const customerIds = sales.map((s) => s.customerId).filter((id): id is string => id !== null)
-  const customers = await prisma.user.findMany({
+  const customers = await prisma.customer.findMany({
     where: { id: { in: customerIds } },
     select: {
       id: true,
@@ -604,6 +613,7 @@ async function getTopCustomers(
   const lastPurchases = await prisma.sale.groupBy({
     by: ['customerId'],
     where: {
+      deletedAt: null,
       customerId: { in: customerIds },
     },
     _max: {
@@ -647,6 +657,7 @@ async function getCashFlowAnalysis(
   // Cash in: sales
   const sales = await prisma.sale.findMany({
     where: {
+      deletedAt: null,
       createdAt: {
         gte: startOfDay(startDate),
         lte: endOfDay(endDate),

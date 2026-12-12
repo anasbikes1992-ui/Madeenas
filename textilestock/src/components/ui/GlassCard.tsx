@@ -1,8 +1,7 @@
 /**
- * Glass Card Component
- * Premium frosted glass effect with depth and elevation
+ * @deprecated Use `.surface-card` or `.atelier-card` in new code.
+ * Re-skinned onto Kinetic Atelier semantic tokens for Phase 2 backward compatibility.
  */
-
 'use client'
 
 import { motion, type HTMLMotionProps } from 'framer-motion'
@@ -20,10 +19,10 @@ interface GlassCardProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
 }
 
 const variantStyles = {
-  elevated: 'bg-surface-card/80 backdrop-blur-xl shadow-lg border border-border-base',
-  flat: 'bg-surface-card border border-border-muted',
-  bordered: 'bg-surface-elevated/50 backdrop-blur-md border-2 border-border-accent',
-  glow: 'bg-surface-card/90 backdrop-blur-xl shadow-glow-indigo border border-primary/20'
+  elevated: 'bg-[var(--surface)] border border-[var(--border)] shadow-[var(--shadow-sm)]',
+  flat: 'bg-[var(--surface)] border border-[var(--border)]',
+  bordered: 'bg-[var(--surface)] border-[1.5px] border-[var(--border-ink)] shadow-[var(--shadow-brutal-sm)]',
+  glow: 'bg-[var(--surface)] border-[1.5px] border-[var(--primary)] shadow-[var(--shadow-md)]',
 }
 
 const paddingStyles = {
@@ -31,14 +30,14 @@ const paddingStyles = {
   sm: 'p-4',
   md: 'p-6',
   lg: 'p-8',
-  xl: 'p-10'
+  xl: 'p-10',
 }
 
 const roundedStyles = {
   md: 'rounded-md',
   lg: 'rounded-lg',
   xl: 'rounded-xl',
-  '2xl': 'rounded-2xl'
+  '2xl': 'rounded-2xl',
 }
 
 export function GlassCard({
@@ -53,28 +52,20 @@ export function GlassCard({
   return (
     <motion.div
       variants={fadeUp}
-      whileHover={hover ? { y: -4, scale: 1.01 } : undefined}
+      whileHover={hover ? { y: -2 } : undefined}
       transition={{ type: 'spring', ...SPRING_RESPONSIVE }}
       className={cn(
-        'relative overflow-hidden',
+        'relative overflow-hidden text-[var(--text-primary)]',
         variantStyles[variant],
         paddingStyles[padding],
         roundedStyles[rounded],
-        'transition-all duration-base',
-        hover && 'cursor-pointer hover:border-border-accent hover:shadow-xl',
+        'transition-all duration-150',
+        hover && 'cursor-pointer hover:border-[var(--border-ink)] hover:shadow-[var(--shadow-brutal-sm)]',
         className
       )}
       {...props}
     >
-      {/* Subtle gradient mesh overlay */}
-      {variant === 'elevated' && (
-        <div className="pointer-events-none absolute inset-0 bg-gradient-mesh opacity-30" />
-      )}
-      
-      {/* Content */}
-      <div className="relative z-10">
-        {children}
-      </div>
+      <div className="relative z-10">{children}</div>
     </motion.div>
   )
 }

@@ -8,12 +8,13 @@ import {
   LayoutDashboard, Package, BarChart2, ArrowDownToLine, SlidersHorizontal,
   BookOpen, ArrowLeftRight, Bell, History,
   ShoppingBag, Image, ShoppingCart, Receipt, DollarSign, TrendingUp,
-  FileText, Users, Building2, Tag, Boxes, Database, CreditCard,
+  FileText, Users, Building2, Tag, Boxes, Database, CreditCard, RotateCcw, LineChart, LogOut, Menu, PanelLeft,
 } from 'lucide-react'
 import { ROLE_LABELS, getDashboardPath } from '@/lib/constants'
 import { getInitials } from '@/lib/utils'
 import NotificationBell from '@/components/NotificationBell'
 import ThemeToggle from '@/components/ThemeToggle'
+import PageTransition from '@/components/ui/PageTransition'
 
 interface NavItem {
   href: string
@@ -63,6 +64,7 @@ const navItems: NavGroup[] = [
     group: 'Customers',
     items: [
       { href: '/admin/customer-orders', label: 'Order Requests', Icon: ShoppingBag, roles: ['SUPER_ADMIN','ADMIN','MANAGER'] },
+      { href: '/admin/returns', label: 'Returns', Icon: RotateCcw, roles: ['SUPER_ADMIN','ADMIN','MANAGER','FINANCE'] },
       { href: '/gallery', label: 'View Gallery', Icon: Image, roles: ['SUPER_ADMIN','ADMIN','MANAGER','STORE_KEEPER','SHOP_STAFF'] },
     ]
   },
@@ -71,6 +73,7 @@ const navItems: NavGroup[] = [
     items: [
       { href: '/admin/pos', label: 'Point of Sale', Icon: ShoppingCart, roles: ['SUPER_ADMIN','ADMIN','SHOP_STAFF'] },
       { href: '/admin/sales', label: 'Sales History', Icon: Receipt, roles: ['SUPER_ADMIN','ADMIN','MANAGER','FINANCE','SHOP_STAFF'] },
+      { href: '/admin/pricing', label: 'Pricing & Rules', Icon: Tag, roles: ['SUPER_ADMIN','ADMIN','MANAGER'] },
     ]
   },
   {
@@ -83,6 +86,7 @@ const navItems: NavGroup[] = [
   {
     group: 'Reports',
     items: [
+      { href: '/admin/analytics', label: 'Analytics', Icon: LineChart, roles: ['SUPER_ADMIN','ADMIN','MANAGER','FINANCE'] },
       { href: '/admin/reports', label: 'Reports', Icon: BarChart2, roles: ['SUPER_ADMIN','ADMIN','MANAGER','FINANCE'] },
       { href: '/admin/reports/tax', label: 'Tax Report', Icon: TrendingUp, roles: ['SUPER_ADMIN','ADMIN','MANAGER','FINANCE'] },
       { href: '/admin/reports/audit-logs', label: 'Audit Logs', Icon: FileText, roles: ['SUPER_ADMIN','ADMIN'] },
@@ -133,14 +137,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <aside className={`${sidebarOpen ? 'w-64' : 'w-16'} transition-all duration-300 glass-sidebar flex h-full flex-col`}>
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-5 border-b border-[var(--border)]">
-        <div className="w-9 h-9 rounded-[12px] bg-[var(--primary)] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(0,82,255,0.3)]">
-          <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-[var(--border-ink)] bg-[var(--primary)] font-display text-sm font-bold text-[var(--primary-fg)] shadow-[var(--shadow-brutal-sm)]">
+          M
         </div>
         {sidebarOpen && (
           <div className="overflow-hidden">
-            <div className="text-[var(--text)] font-black text-sm leading-tight tracking-tight">NEXUS</div>
+            <div className="text-[var(--text)] font-black text-sm leading-tight tracking-tight">MADEENA</div>
             <div className="text-[var(--text-muted)] text-[10px] uppercase font-semibold tracking-widest">{ROLE_LABELS[role] || role}</div>
           </div>
         )}
@@ -163,13 +165,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     key={item.href}
                     href={item.href}
                     title={!sidebarOpen ? item.label : undefined}
-                    className={`flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm font-semibold transition-all duration-300 mb-1 ${
-                      active 
-                        ? 'bg-gradient-to-r from-[var(--primary)] to-[var(--primary-soft)] text-white shadow-[0_4px_14px_0_rgba(0,82,255,0.25)] dark:shadow-[0_4px_14px_0_rgba(77,124,255,0.2)]'
-                        : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] hover:shadow-[0_2px_10px_rgba(0,0,0,0.02)] dark:hover:bg-[var(--surface-muted)]'
+                    className={`mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                      active
+                        ? 'border-[1.5px] border-[var(--border-ink)] bg-[var(--primary)] text-[var(--primary-fg)] shadow-[var(--shadow-brutal-sm)]'
+                        : 'border border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]'
                     } ${!sidebarOpen ? 'justify-center px-0' : ''}`}
                   >
-                    <div className={active ? 'bg-white/20 p-1.5 rounded-[8px] backdrop-blur-sm' : 'p-1.5'}>
+                    <div className={active ? 'rounded-lg bg-black/10 p-1.5' : 'p-1.5'}>
                       <item.Icon className="w-4.5 h-4.5 shrink-0" strokeWidth={active ? 2.5 : 2} />
                     </div>
                     {sidebarOpen && <span className="truncate">{item.label}</span>}
@@ -197,11 +199,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               onClick={() => signOut({ callbackUrl: '/login' })}
               title="Sign out"
-              className="text-[var(--text-muted)] hover:text-[var(--destructive)] transition-colors p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10"
+              aria-label="Sign out"
+              className="text-[var(--text-muted)] hover:text-[var(--destructive)] transition-colors p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-500/10"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
+              <LogOut className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -235,26 +236,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileOpen(o => !o)}
-              className="p-2 -ml-2 rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] lg:hidden transition-colors"
+              aria-label="Open navigation menu"
+              className="p-2.5 -ml-2 rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] lg:hidden transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <Menu className="w-5 h-5" />
             </button>
 
             {/* Desktop toggle */}
             <button
               onClick={() => setSidebarOpen(o => !o)}
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
               className="hidden lg:block p-2 -ml-2 rounded-[10px] text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h7" />
-              </svg>
+              <PanelLeft className="w-5 h-5" />
             </button>
 
             {/* Breadcrumbs */}
             <div className="hidden md:flex items-center gap-2 text-sm font-semibold">
-              <span className="text-[var(--text-muted)]">Nexus</span>
+              <span className="text-[var(--text-muted)]">Madeena</span>
               <span className="text-[var(--border-strong)]">/</span>
               <span className="text-[var(--text)] capitalize">
                 {pathname.split('/').filter(Boolean).pop()?.replace('-', ' ')}
@@ -280,7 +279,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar relative z-0">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </div>

@@ -78,10 +78,12 @@ class _NexusAppState extends State<NexusApp> {
       child: BlocProvider.value(
         value: _authBloc,
         child: MaterialApp(
-          title: 'Nexus Inventory',
+          title: 'Madeena Textiles',
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: _messengerKey,
           theme: AppTheme.lightTheme(),
+          darkTheme: AppTheme.darkTheme(),
+          themeMode: ThemeMode.system,
           home: const AuthGate(),
           routes: {
             '/customer-home': (context) => const CustomerHomeScreen(),

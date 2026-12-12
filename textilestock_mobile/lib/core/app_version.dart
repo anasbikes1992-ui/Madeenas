@@ -7,4 +7,4 @@
 /// A constant rather than package_info_plus: that plugin pins its own Kotlin
 /// and Android Gradle Plugin versions, which drags extra toolchain downloads
 /// into every build for a value we already know at build time.
-const String kAppVersion = '3.1.0';
+const String kAppVersion = '4.0.0';

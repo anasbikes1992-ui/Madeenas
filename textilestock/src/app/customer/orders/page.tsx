@@ -86,8 +86,8 @@ export default function OrdersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">My Orders</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">My Orders</h1>
+          <p className="text-sm text-[var(--text-muted)] mt-0.5">
             {total > 0 ? `${total} order${total !== 1 ? 's' : ''}` : 'Your order history'}
           </p>
         </div>
@@ -108,13 +108,13 @@ export default function OrdersPage() {
           <div className="p-6"><TableSkeleton rows={5} columns={4} /></div>
         ) : orders.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--primary-tint)] flex items-center justify-center mb-4">
               <Package className="w-8 h-8 text-indigo-400" />
             </div>
-            <h3 className="font-semibold text-slate-700 mb-1">
+            <h3 className="font-semibold text-[var(--text-secondary)] mb-1">
               {statusFilter ? 'No orders with this status' : 'No orders yet'}
             </h3>
-            <p className="text-sm text-slate-500 mb-4">
+            <p className="text-sm text-[var(--text-muted)] mb-4">
               {statusFilter
                 ? 'Try a different status filter or clear it.'
                 : 'Start shopping to create your first order!'}
@@ -130,7 +130,7 @@ export default function OrdersPage() {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[var(--border)]">
             {orders.map(order => (
               <Link
                 key={order.id}
@@ -139,12 +139,12 @@ export default function OrdersPage() {
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                    <span className="font-bold text-[var(--text-primary)] group-hover:text-indigo-700 transition-colors">
                       {order.orderNumber}
                     </span>
                     <OrderStatusBadge status={order.status as never} />
                   </div>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-[var(--text-muted)]">
                     {new Date(order.createdAt).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
@@ -155,7 +155,7 @@ export default function OrdersPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <p className="text-lg font-bold text-slate-900">{formatCurrency(order.grandTotal)}</p>
+                  <p className="text-lg font-bold text-[var(--text-primary)]">{formatCurrency(order.grandTotal)}</p>
                   <span className="text-slate-300 group-hover:text-indigo-400 transition-colors text-lg">→</span>
                 </div>
               </Link>

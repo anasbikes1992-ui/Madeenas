@@ -8,6 +8,12 @@ import { num } from '@/lib/money'
 export async function GET(request: NextRequest) {
   const user = await getApiUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (
+    !hasPermission(user.role, 'inventory.read', user) &&
+    !hasPermission(user.role, 'stock.request', user)
+  ) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
 
   const { searchParams } = new URL(request.url)
   const statusParam = searchParams.get('status')
@@ -41,7 +47,6 @@ export async function GET(request: NextRequest) {
     },
   })
 
-  // Flatten into line items for legacy web admin pages (stock-out/page.tsx, my-requests/page.tsx)
   const requests = transfers.flatMap((t) =>
     t.items.map((item) => ({
       id: t.id,
@@ -86,7 +91,30 @@ export async function POST(request: NextRequest) {
   }
 
   if (!fromLocationId || !toLocationId || !Array.isArray(items) || items.length === 0) {
-    return NextResponse.json({ error: 'fromLocationId, toLocationId and items are required' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'fromLocationId, toLocationId and items are required' },
+      { status: 400 }
+    )
+  }
+
+  if (fromLocationId === toLocationId) {
+    return NextResponse.json(
+      { error: 'Source and destination locations must be different' },
+      { status: 400 }
+    )
+  }
+
+  const normalizedItems: Array<{ variantId: string; requestedQty: number }> = []
+  for (const i of items) {
+    const variantId = (i.variantId || i.productColorId || '').trim()
+    const qty = Number(i.quantityRequested)
+    if (!variantId || !(qty > 0 && Number.isFinite(qty))) {
+      return NextResponse.json(
+        { error: 'Each item requires a valid variantId and positive quantityRequested' },
+        { status: 400 }
+      )
+    }
+    normalizedItems.push({ variantId, requestedQty: qty })
   }
 
   const transferNo = `REQ-${Date.now()}`
@@ -99,10 +127,7 @@ export async function POST(request: NextRequest) {
       status: 'PENDING',
       note: note ?? null,
       items: {
-        create: items.map((i) => ({
-          variantId: i.variantId || i.productColorId || '',
-          requestedQty: Number(i.quantityRequested || 1),
-        })),
+        create: normalizedItems,
       },
     },
     include: { items: true },

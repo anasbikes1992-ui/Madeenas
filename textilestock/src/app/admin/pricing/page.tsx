@@ -224,7 +224,7 @@ export default function PricingRulesPage() {
       <div className="min-h-screen bg-gradient-to-br from-white via-slate-50 to-navy-50 p-8">
         <div className="animate-pulse space-y-4">
           <div className="h-12 bg-navy-200 rounded-lg w-1/3"></div>
-          <div className="h-64 bg-navy-100 rounded-lg"></div>
+          <div className="h-64 bg-[var(--surface-muted)] rounded-lg"></div>
         </div>
       </div>
     )
@@ -236,10 +236,10 @@ export default function PricingRulesPage() {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-heading font-bold text-navy-900 mb-2">
+            <h1 className="text-4xl font-heading font-bold text-[var(--text-primary)] mb-2">
               Dynamic Pricing Rules
             </h1>
-            <p className="text-navy-600">
+            <p className="text-[var(--text-secondary)]">
               Create and manage intelligent pricing strategies
             </p>
           </div>
@@ -261,10 +261,10 @@ export default function PricingRulesPage() {
               <PremiumCard hover>
                 <div className="text-center py-12">
                   <div className="text-6xl mb-4">💰</div>
-                  <h3 className="text-xl font-heading font-semibold text-navy-900 mb-2">
+                  <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-2">
                     No Pricing Rules Yet
                   </h3>
-                  <p className="text-navy-600 mb-6">
+                  <p className="text-[var(--text-secondary)] mb-6">
                     Create your first pricing rule to start offering dynamic discounts
                   </p>
                   <GoldButton onClick={() => setShowForm(true)}>
@@ -288,10 +288,10 @@ export default function PricingRulesPage() {
                               }
                             </span>
                             <div>
-                              <h3 className="text-xl font-heading font-semibold text-navy-900">
+                              <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)]">
                                 {rule.name}
                               </h3>
-                              <p className="text-sm text-navy-600">
+                              <p className="text-sm text-[var(--text-secondary)]">
                                 {
                                   RULE_TYPES.find((t) => t.value === rule.ruleType)
                                     ?.label
@@ -303,17 +303,17 @@ export default function PricingRulesPage() {
                               className={`px-3 py-1 rounded-full text-sm font-medium ${
                                 rule.isActive
                                   ? 'bg-green-100 text-green-800'
-                                  : 'bg-gray-100 text-gray-600'
+                                  : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
                               }`}
                             >
                               {rule.isActive ? 'Active' : 'Inactive'}
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-4 text-sm text-navy-700 mb-4">
+                          <div className="grid grid-cols-3 gap-4 text-sm text-[var(--text-secondary)] mb-4">
                             <div>
                               <span className="font-medium">Discount:</span>{' '}
-                              <span className="text-gold-600 font-semibold">
+                              <span className="text-[var(--primary)] font-semibold">
                                 {rule.discountType === 'PERCENTAGE'
                                   ? `${rule.discountValue}%`
                                   : `Rs. ${rule.discountValue}`}
@@ -358,9 +358,9 @@ export default function PricingRulesPage() {
                                   type="checkbox"
                                   checked={rule.isActive}
                                   onChange={() => toggleActive(rule)}
-                                  className="w-5 h-5 rounded border-navy-300 text-gold-500 focus:ring-gold-500"
+                                  className="w-5 h-5 rounded border-navy-300 text-[var(--primary)] focus:ring-gold-500"
                                 />
-                                <span className="text-sm text-navy-700">
+                                <span className="text-sm text-[var(--text-secondary)]">
                                   Active
                                 </span>
                               </label>
@@ -376,7 +376,7 @@ export default function PricingRulesPage() {
         ) : (
           /* Rule Form */
           <PremiumCard>
-            <h2 className="text-2xl font-heading font-bold text-navy-900 mb-6">
+            <h2 className="text-2xl font-heading font-bold text-[var(--text-primary)] mb-6">
               {editingRule ? 'Edit Price Rule' : 'Create New Price Rule'}
             </h2>
 
@@ -384,7 +384,7 @@ export default function PricingRulesPage() {
               {/* Basic Info */}
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Rule Name *
                   </label>
                   <input
@@ -397,7 +397,7 @@ export default function PricingRulesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Rule Type *
                   </label>
                   <select
@@ -417,7 +417,7 @@ export default function PricingRulesPage() {
               {/* Discount */}
               <div className="grid grid-cols-3 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Discount Type *
                   </label>
                   <select
@@ -434,7 +434,7 @@ export default function PricingRulesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Discount Value *
                   </label>
                   <input
@@ -447,7 +447,7 @@ export default function PricingRulesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Priority (0-100)
                   </label>
                   <input
@@ -457,22 +457,22 @@ export default function PricingRulesPage() {
                     className="w-full border border-navy-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-navy-500"
                     placeholder="0"
                   />
-                  <p className="text-xs text-navy-500 mt-1">
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
                     Higher priority applied first
                   </p>
                 </div>
               </div>
 
               {/* Conditions based on Rule Type */}
-              <div className="bg-navy-50 rounded-lg p-6 border border-navy-200">
-                <h3 className="text-lg font-semibold text-navy-900 mb-4">
+              <div className="bg-[var(--surface-muted)] rounded-lg p-6 border border-[var(--border)]">
+                <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
                   Conditions
                 </h3>
 
                 {ruleType === 'BULK_DISCOUNT' && (
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-navy-700 mb-2">
+                      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                         Minimum Quantity
                       </label>
                       <input
@@ -484,7 +484,7 @@ export default function PricingRulesPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-navy-700 mb-2">
+                      <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                         Maximum Quantity (optional)
                       </label>
                       <input
@@ -500,7 +500,7 @@ export default function PricingRulesPage() {
 
                 {ruleType === 'CUSTOMER_SEGMENT' && (
                   <div>
-                    <label className="block text-sm font-medium text-navy-700 mb-2">
+                    <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                       Customer Segment
                     </label>
                     <select
@@ -519,7 +519,7 @@ export default function PricingRulesPage() {
 
                 {ruleType === 'STOCK_LEVEL' && (
                   <div>
-                    <label className="block text-sm font-medium text-navy-700 mb-2">
+                    <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                       Stock Threshold (%)
                     </label>
                     <input
@@ -529,7 +529,7 @@ export default function PricingRulesPage() {
                       className="w-full border border-navy-300 rounded-lg px-4 py-2"
                       placeholder="20"
                     />
-                    <p className="text-xs text-navy-500 mt-1">
+                    <p className="text-xs text-[var(--text-muted)] mt-1">
                       Apply when stock is below this percentage
                     </p>
                   </div>
@@ -537,7 +537,7 @@ export default function PricingRulesPage() {
 
                 {ruleType === 'TIME_BASED' && (
                   <div>
-                    <label className="block text-sm font-medium text-navy-700 mb-2">
+                    <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                       Days of Week
                     </label>
                     <div className="flex gap-2 flex-wrap">
@@ -559,9 +559,9 @@ export default function PricingRulesPage() {
                                   )
                                 }
                               }}
-                              className="w-4 h-4 rounded border-navy-300 text-gold-500"
+                              className="w-4 h-4 rounded border-navy-300 text-[var(--primary)]"
                             />
-                            <span className="text-sm text-navy-700">{day}</span>
+                            <span className="text-sm text-[var(--text-secondary)]">{day}</span>
                           </label>
                         )
                       )}
@@ -571,7 +571,7 @@ export default function PricingRulesPage() {
 
                 {ruleType === 'PRODUCT_CATEGORY' && (
                   <div>
-                    <p className="text-sm text-navy-600">
+                    <p className="text-sm text-[var(--text-secondary)]">
                       Category/Product filters (add via API or extend form)
                     </p>
                   </div>
@@ -581,7 +581,7 @@ export default function PricingRulesPage() {
               {/* Validity Period */}
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Valid From (optional)
                   </label>
                   <input
@@ -593,7 +593,7 @@ export default function PricingRulesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-navy-700 mb-2">
+                  <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
                     Valid Until (optional)
                   </label>
                   <input
@@ -612,18 +612,18 @@ export default function PricingRulesPage() {
                   id="isActive"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-5 h-5 rounded border-navy-300 text-gold-500 focus:ring-gold-500"
+                  className="w-5 h-5 rounded border-navy-300 text-[var(--primary)] focus:ring-gold-500"
                 />
                 <label
                   htmlFor="isActive"
-                  className="text-sm font-medium text-navy-700 cursor-pointer"
+                  className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer"
                 >
                   Activate rule immediately
                 </label>
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 pt-6 border-t border-navy-200">
+              <div className="flex gap-3 pt-6 border-t border-[var(--border)]">
                 <NavyButton
                   variant="outline"
                   className="flex-1"

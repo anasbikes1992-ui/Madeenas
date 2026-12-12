@@ -31,6 +31,10 @@ class AppConfigService {
 
   final ApiClient _client;
 
+  /// Latest server-configured VAT rate and currency cached at app boot.
+  static double currentVatRate = 18.0;
+  static String currentCurrency = 'LKR';
+
   /// This build's version name (e.g. "3.1.0").
   ///
   /// Sourced from [kAppVersion], which a test keeps in step with pubspec.yaml.
@@ -48,11 +52,14 @@ class AppConfigService {
       throw const FormatException('Malformed config response');
     }
 
-    return AppConfig(
+    final config = AppConfig(
       minVersion: payload['minVersion'] as String? ?? '0.0.0',
       updateRequired: payload['updateRequired'] as bool? ?? false,
       vatRate: (payload['vatRate'] as num?)?.toDouble() ?? 0,
       currency: payload['currency'] as String? ?? 'LKR',
     );
+    currentVatRate = config.vatRate;
+    currentCurrency = config.currency;
+    return config;
   }
 }

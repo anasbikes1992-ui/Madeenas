@@ -10,9 +10,11 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || '20')
-    const status = (searchParams.get('status') || undefined) as import('@prisma/client').OrderStatus | undefined
+    const page = parseInt(searchParams.get('page') || '1', 10)
+    const limit = parseInt(searchParams.get('limit') || '20', 10)
+    const status = (searchParams.get('status') || undefined) as
+      | import('@prisma/client').OrderStatus
+      | undefined
     const startDate = searchParams.get('startDate')
       ? new Date(searchParams.get('startDate')!)
       : undefined
@@ -20,11 +22,11 @@ export async function GET(request: NextRequest) {
       ? new Date(searchParams.get('endDate')!)
       : undefined
 
-    // Customers can only see their own orders
-    const customerId = user.role === 'CUSTOMER' ? user.id : undefined
+    const isCustomer = user.role === 'CUSTOMER'
 
     const result = await ordersService.listOrders({
-      customerId,
+      orderedByUserId: isCustomer ? user.id : undefined,
+      customerEmail: isCustomer ? user.email : undefined,
       status,
       startDate,
       endDate,

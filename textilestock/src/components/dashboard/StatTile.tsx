@@ -38,9 +38,9 @@ export interface StatTileProps {
  */
 export function StatTile({ label, value, Icon, hint, tone = 'neutral', href }: StatTileProps) {
   const content = (
-    <div className="flex h-full flex-col justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)] transition-colors">
+    <div className="flex h-full flex-col justify-between gap-4 rounded-[var(--radius-lg)] border-[1.5px] border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-sm)] transition-all duration-150 hover:border-[var(--border-ink)] hover:shadow-[var(--shadow-brutal-sm)]">
       <div className="flex items-start justify-between gap-3">
-        <span className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           {label}
         </span>
         <span className={`rounded-[var(--radius-sm)] p-2 ${TONE_ICON[tone]}`}>
@@ -48,7 +48,7 @@ export function StatTile({ label, value, Icon, hint, tone = 'neutral', href }: S
         </span>
       </div>
       <div>
-        <p className={`text-2xl font-semibold tracking-tight ${TONE_VALUE[tone]}`}>{value}</p>
+        <p className={`font-mono text-2xl font-bold tracking-tight tabular-nums ${TONE_VALUE[tone]}`}>{value}</p>
         {hint && <p className="mt-1 text-xs text-[var(--text-muted)]">{hint}</p>}
       </div>
     </div>

@@ -275,9 +275,9 @@ export default function StockAdjustmentsPage() {
       <div className="card">
         <div className="mb-5 flex items-center gap-3">
           <div className="rounded-xl bg-indigo-100 p-2">
-            <SlidersHorizontal className="h-5 w-5 text-indigo-700" />
+            <SlidersHorizontal className="h-5 w-5 text-[var(--primary)]" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">New Adjustment</h2>
+          <h2 className="text-lg font-bold text-[var(--text-primary)]">New Adjustment</h2>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -303,7 +303,7 @@ export default function StockAdjustmentsPage() {
               {selectedVariant && (
                 <p className="mt-1 text-xs text-slate-400">
                   Unit:{' '}
-                  <span className="font-medium text-slate-600">
+                  <span className="font-medium text-[var(--text-secondary)]">
                     {selectedVariant.stockUnitLabel}
                   </span>
                 </p>
@@ -419,10 +419,10 @@ export default function StockAdjustmentsPage() {
       <div className="card">
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-slate-100 p-2">
-              <ClipboardList className="h-5 w-5 text-slate-600" />
+            <div className="rounded-xl bg-[var(--surface-muted)] p-2">
+              <ClipboardList className="h-5 w-5 text-[var(--text-secondary)]" />
             </div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               Adjustment History
               {!loading && rows.length > 0 && (
                 <span className="ml-2 text-sm font-normal text-slate-400">
@@ -444,7 +444,7 @@ export default function StockAdjustmentsPage() {
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
+              <div key={i} className="h-12 animate-pulse rounded-xl bg-[var(--surface-muted)]" />
             ))}
           </div>
         ) : rows.length === 0 ? (
@@ -480,7 +480,7 @@ export default function StockAdjustmentsPage() {
 
                       {/* Product / Variant */}
                       <td>
-                        <div className="font-medium text-slate-900">
+                        <div className="font-medium text-[var(--text-primary)]">
                           {row.variant?.product?.name ?? '—'}
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
@@ -496,7 +496,7 @@ export default function StockAdjustmentsPage() {
 
                       {/* Location */}
                       <td>
-                        <div className="text-sm font-medium text-slate-700">
+                        <div className="text-sm font-medium text-[var(--text-secondary)]">
                           {row.location?.name ?? '—'}
                         </div>
                         <div className="text-xs text-slate-400">{row.location?.type}</div>
@@ -505,9 +505,9 @@ export default function StockAdjustmentsPage() {
                       {/* Prev → Counted */}
                       <td>
                         <div className="flex items-center gap-2 text-sm">
-                          <span className="font-mono text-slate-500">{row.previousQuantity}</span>
+                          <span className="font-mono text-[var(--text-muted)]">{row.previousQuantity}</span>
                           <span className="text-slate-300">→</span>
-                          <span className="font-mono font-semibold text-slate-800">
+                          <span className="font-mono font-semibold text-[var(--text-primary)]">
                             {row.countedQuantity}
                           </span>
                           {unit && (
@@ -523,7 +523,7 @@ export default function StockAdjustmentsPage() {
                             'inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-bold font-mono',
                             isPos ? 'bg-emerald-50 text-emerald-700'
                               : isNeg ? 'bg-red-50 text-red-700'
-                              : 'bg-slate-50 text-slate-500',
+                              : 'bg-[var(--surface-muted)] text-[var(--text-muted)]',
                           ].join(' ')}
                         >
                           {isPos ? '+' : ''}{delta}
@@ -539,7 +539,7 @@ export default function StockAdjustmentsPage() {
                       <td className="max-w-[180px]">
                         {row.note ? (
                           <span
-                            className="line-clamp-2 text-xs text-slate-500"
+                            className="line-clamp-2 text-xs text-[var(--text-muted)]"
                             title={row.note}
                           >
                             {row.note}
@@ -551,14 +551,14 @@ export default function StockAdjustmentsPage() {
 
                       {/* Adjusted By */}
                       <td>
-                        <span className="text-sm text-slate-700">
+                        <span className="text-sm text-[var(--text-secondary)]">
                           {row.user?.name ?? '—'}
                         </span>
                       </td>
 
                       {/* Date */}
                       <td>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[var(--text-muted)]">
                           {new Date(row.createdAt).toLocaleDateString(undefined, {
                             day: '2-digit',
                             month: 'short',
@@ -599,7 +599,7 @@ export default function StockAdjustmentsPage() {
             <XCircle className="h-5 w-5 shrink-0 text-red-600" />
           )}
           {toast.type === 'info' && (
-            <Info className="h-5 w-5 shrink-0 text-indigo-600" />
+            <Info className="h-5 w-5 shrink-0 text-[var(--primary)]" />
           )}
           <span>{toast.message}</span>
         </div>

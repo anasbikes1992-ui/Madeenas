@@ -93,8 +93,8 @@ export default function HistoryPage() {
   if (role !== 'SUPER_ADMIN') {
     return (
       <div className="card text-center py-12">
-        <h1 className="text-xl font-bold text-slate-900">History Access Restricted</h1>
-        <p className="text-sm text-slate-500 mt-2">Only super admin can view and manage global history.</p>
+        <h1 className="text-xl font-bold text-[var(--text-primary)]">History Access Restricted</h1>
+        <p className="text-sm text-[var(--text-muted)] mt-2">Only super admin can view and manage global history.</p>
       </div>
     )
   }
@@ -103,8 +103,8 @@ export default function HistoryPage() {
     <div className="space-y-6 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">System History</h1>
-          <p className="text-sm text-slate-500">Super admin CRUD for transaction and entity flow history.</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">System History</h1>
+          <p className="text-sm text-[var(--text-muted)]">Super admin CRUD for transaction and entity flow history.</p>
         </div>
         <select title="Filter entity type" className="input max-w-xs" value={entityType} onChange={(event) => setEntityType(event.target.value)}>
           <option value="">All Entities</option>
@@ -131,23 +131,23 @@ export default function HistoryPage() {
           <tbody>
             {loading ? (
               [...Array(6)].map((_, index) => (
-                <tr key={index}>{[...Array(7)].map((__, c) => <td key={c}><div className="h-4 bg-slate-100 rounded animate-pulse" /></td>)}</tr>
+                <tr key={index}>{[...Array(7)].map((__, c) => <td key={c}><div className="h-4 bg-[var(--surface-muted)] rounded animate-pulse" /></td>)}</tr>
               ))
             ) : rows.length === 0 ? (
               <tr><td colSpan={7} className="text-center py-12 text-slate-400">No history records available.</td></tr>
             ) : rows.map((row) => (
               <tr key={row.id}>
-                <td className="text-sm text-slate-500">{formatDate(row.createdAt)}</td>
+                <td className="text-sm text-[var(--text-muted)]">{formatDate(row.createdAt)}</td>
                 <td>
                   <div className="text-xs">
-                    <p className="font-semibold text-slate-700">{row.entityType}</p>
+                    <p className="font-semibold text-[var(--text-secondary)]">{row.entityType}</p>
                     <code className="text-slate-400">{row.entityId}</code>
                   </div>
                 </td>
                 <td><span className="badge badge-indigo">{row.eventType}</span></td>
-                <td className="font-medium text-slate-800">{row.title}</td>
-                <td className="text-sm text-slate-600 max-w-xs truncate" title={row.details || ''}>{row.details || '—'}</td>
-                <td className="text-xs text-slate-500">{row.createdByUser.name}</td>
+                <td className="font-medium text-[var(--text-primary)]">{row.title}</td>
+                <td className="text-sm text-[var(--text-secondary)] max-w-xs truncate" title={row.details || ''}>{row.details || '—'}</td>
+                <td className="text-xs text-[var(--text-muted)]">{row.createdByUser.name}</td>
                 <td>
                   <div className="flex gap-2">
                     <button

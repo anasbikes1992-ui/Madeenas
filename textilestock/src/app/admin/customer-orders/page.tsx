@@ -8,10 +8,10 @@ type CustomerOrderStatus =
   | 'PENDING'
   | 'APPROVED'
   | 'PROCESSING'
+  | 'READY'
   | 'SHIPPED'
   | 'DELIVERED'
   | 'CANCELLED'
-  | 'REFUNDED'
 
 type CustomerOrder = {
   id: string
@@ -24,12 +24,13 @@ type CustomerOrder = {
   grandTotal: number
   taxRate: number
   shippingAddress: string
-  phoneNumber: string
+  customerPhone: string | null
+  customerName: string | null
   note: string | null
   customer: {
     name: string
-    email: string
-  }
+    email: string | null
+  } | null
   sale?: {
     receiptNo: string
     createdAt: string
@@ -45,10 +46,10 @@ type CustomerOrder = {
       colorName: string
       product: {
         name: string
-        unit: string
         category?: { name: string } | null
       }
     }
+    saleUnit: string
   }>
 }
 
@@ -62,21 +63,31 @@ const STATUS_BADGE: Record<CustomerOrderStatus, string> = {
   PENDING: 'badge-amber',
   APPROVED: 'badge-blue',
   PROCESSING: 'badge-indigo',
+  READY: 'badge-blue',
   SHIPPED: 'badge-purple',
   DELIVERED: 'badge-green',
   CANCELLED: 'badge-red',
-  REFUNDED: 'badge-gray',
 }
 
 const ALL_STATUSES: CustomerOrderStatus[] = [
   'PENDING',
   'APPROVED',
   'PROCESSING',
+  'READY',
   'SHIPPED',
   'DELIVERED',
   'CANCELLED',
-  'REFUNDED',
 ]
+
+const NEXT_STATUSES: Record<CustomerOrderStatus, CustomerOrderStatus[]> = {
+  PENDING: ['APPROVED', 'CANCELLED'],
+  APPROVED: ['PROCESSING', 'READY', 'SHIPPED', 'CANCELLED'],
+  PROCESSING: ['READY', 'SHIPPED', 'CANCELLED'],
+  READY: ['SHIPPED', 'DELIVERED', 'CANCELLED'],
+  SHIPPED: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+}
 
 export default function CustomerOrdersPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([])
@@ -134,9 +145,9 @@ export default function CustomerOrdersPage() {
       const matchesText =
         !needle ||
         order.orderNumber.toLowerCase().includes(needle) ||
-        order.customer.name.toLowerCase().includes(needle) ||
-        order.customer.email.toLowerCase().includes(needle) ||
-        (order.phoneNumber || '').toLowerCase().includes(needle) ||
+        (order.customer?.name ?? order.customerName ?? '').toLowerCase().includes(needle) ||
+        (order.customer?.email ?? '').toLowerCase().includes(needle) ||
+        (order.customerPhone || '').toLowerCase().includes(needle) ||
         primaryItem?.variant.product.name.toLowerCase().includes(needle) ||
         primaryItem?.variant.sku.toLowerCase().includes(needle)
 
@@ -287,12 +298,12 @@ export default function CustomerOrdersPage() {
 
   return (
     <div className="space-y-6 fade-in">
-      <section className="rounded-4xl border border-slate-200/70 bg-white p-6 shadow-[0_24px_90px_rgba(15,23,42,0.08)] sm:p-8">
+      <section className="rounded-4xl border border-slate-200/70 bg-[var(--surface)] p-6 shadow-[0_24px_90px_rgba(15,23,42,0.08)] sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-indigo-500">Customer requests</p>
-            <h1 className="text-3xl font-black text-slate-950 sm:text-4xl">Order management built for fast-moving operations.</h1>
-            <p className="text-sm leading-7 text-slate-600">Search quickly, bulk-approve pending requests, and fulfill confirmed orders into sales with complete LKR + VAT visibility.</p>
+            <h1 className="text-3xl font-black text-[var(--text-primary)] sm:text-4xl">Order management built for fast-moving operations.</h1>
+            <p className="text-sm leading-7 text-[var(--text-secondary)]">Search quickly, bulk-approve pending requests, and fulfill confirmed orders into sales with complete LKR + VAT visibility.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3 lg:min-w-136">
@@ -301,9 +312,9 @@ export default function CustomerOrdersPage() {
               ['Pending Orders', String(pendingCount)],
               ['Today\'s Sales', formatCurrency(todayRevenue)],
             ].map(([label, value]) => (
-              <div key={label} className="flex flex-col rounded-[1.25rem] border border-slate-200/80 bg-white p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)]">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">{label}</p>
-                <p className="mt-3 text-3xl font-black text-slate-950">{value}</p>
+              <div key={label} className="flex flex-col rounded-[1.25rem] border border-slate-200/80 bg-[var(--surface)] p-5 shadow-[0_12px_30px_rgba(15,23,42,0.04)]">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</p>
+                <p className="mt-3 text-3xl font-black text-[var(--text-primary)]">{value}</p>
               </div>
             ))}
           </div>
@@ -352,8 +363,8 @@ export default function CustomerOrdersPage() {
       <section className="card">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold text-slate-800">Filtered Orders: {filteredOrders.length}</p>
-            <p className="text-xs text-slate-500">Delivered: {deliveredCount} · Pending: {pendingCount}</p>
+            <p className="text-sm font-semibold text-[var(--text-primary)]">Filtered Orders: {filteredOrders.length}</p>
+            <p className="text-xs text-[var(--text-muted)]">Delivered: {deliveredCount} · Pending: {pendingCount}</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -369,17 +380,17 @@ export default function CustomerOrdersPage() {
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-slate-500">Loading customer orders...</div>
+          <div className="py-12 text-center text-[var(--text-muted)]">Loading customer orders...</div>
         ) : filteredOrders.length === 0 ? (
           <div className="py-16 text-center">
-            <h2 className="text-xl font-bold text-slate-700 mb-2">No orders found</h2>
-            <p className="text-slate-500">Try adjusting your filters or search query.</p>
+            <h2 className="text-xl font-bold text-[var(--text-secondary)] mb-2">No orders found</h2>
+            <p className="text-[var(--text-muted)]">Try adjusting your filters or search query.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
                   <th className="py-3 pr-4">
                     <input
                       type="checkbox"
@@ -404,7 +415,7 @@ export default function CustomerOrdersPage() {
                   const isSelected = selectedIds.includes(order.id)
 
                   return (
-                    <tr key={order.id} className="border-b border-slate-100 hover:bg-slate-50">
+                    <tr key={order.id} className="border-b border-[var(--border)] hover:bg-slate-50">
                       <td className="py-3 pr-4">
                         <input
                           type="checkbox"
@@ -415,22 +426,22 @@ export default function CustomerOrdersPage() {
                       </td>
                       <td className="py-3 pr-4 whitespace-nowrap">{formatDate(order.createdAt)}</td>
                       <td className="py-3 pr-4">
-                        <div className="font-medium text-slate-800">{order.orderNumber}</div>
-                        <div className="text-xs text-slate-500">{order.phoneNumber || 'No phone'}</div>
+                        <div className="font-medium text-[var(--text-primary)]">{order.orderNumber}</div>
+                        <div className="text-xs text-[var(--text-muted)]">{order.customerPhone || 'No phone'}</div>
                       </td>
                       <td className="py-3 pr-4">
-                        <div className="font-medium text-slate-800">{order.customer.name}</div>
-                        <div className="text-xs text-slate-500">{order.customer.email}</div>
+                        <div className="font-medium text-[var(--text-primary)]">{order.customer?.name ?? order.customerName ?? 'Guest'}</div>
+                        <div className="text-xs text-[var(--text-muted)]">{order.customer?.email ?? ''}</div>
                       </td>
                       <td className="py-3 pr-4">
                         {firstItem ? (
                           <>
                             <div className="font-medium">{firstItem.variant.product.name}</div>
-                            <div className="text-xs text-slate-500">{firstItem.variant.sku} {firstItem.variant.colorName ? `· ${firstItem.variant.colorName}` : ''}</div>
-                            {hasMoreItems && <div className="text-xs text-slate-500 mt-1">+{order.items.length - 1} more item(s)</div>}
+                            <div className="text-xs text-[var(--text-muted)]">{firstItem.variant.sku} {firstItem.variant.colorName ? `· ${firstItem.variant.colorName}` : ''}</div>
+                            {hasMoreItems && <div className="text-xs text-[var(--text-muted)] mt-1">+{order.items.length - 1} more item(s)</div>}
                           </>
                         ) : (
-                          <span className="text-slate-500">No items</span>
+                          <span className="text-[var(--text-muted)]">No items</span>
                         )}
                       </td>
                       <td className="py-3 pr-4 font-semibold">{formatCurrency(order.grandTotal)}</td>
@@ -440,7 +451,7 @@ export default function CustomerOrdersPage() {
                       <td className="py-3">
                         <button
                           type="button"
-                          className="text-blue-600 hover:underline text-sm"
+                          className="text-[var(--primary)] hover:underline text-sm"
                           onClick={() => {
                             setSelected(order)
                             setEditStatus(order.status)
@@ -464,21 +475,21 @@ export default function CustomerOrdersPage() {
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
           <div className="card max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-bold text-slate-900 mb-2">Order detail</h3>
-            <p className="text-sm text-slate-600 mb-4">
-              {selected.orderNumber} · {selected.customer.name}
+            <h3 className="text-lg font-bold text-[var(--text-primary)] mb-2">Order detail</h3>
+            <p className="text-sm text-[var(--text-secondary)] mb-4">
+              {selected.orderNumber} · {selected.customer?.name ?? selected.customerName ?? 'Guest'}
             </p>
 
-            <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 mb-2">Items</p>
+            <div className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-2">Items</p>
               <div className="space-y-2">
                 {selected.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between text-sm">
                     <div>
-                      <p className="font-medium text-slate-800">{item.variant.product.name}</p>
-                      <p className="text-xs text-slate-500">{item.variant.sku} {item.variant.colorName ? `· ${item.variant.colorName}` : ''}</p>
+                      <p className="font-medium text-[var(--text-primary)]">{item.variant.product.name}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{item.variant.sku} {item.variant.colorName ? `· ${item.variant.colorName}` : ''}</p>
                     </div>
-                    <p className="text-slate-700">{item.quantity} {item.variant.product.unit}</p>
+                    <p className="text-[var(--text-secondary)]">{item.quantity} {item.saleUnit}</p>
                   </div>
                 ))}
               </div>
@@ -486,15 +497,15 @@ export default function CustomerOrdersPage() {
 
             <div className="mb-6 grid gap-4 md:grid-cols-2">
               <div>
-                <label htmlFor="edit-status" className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                <label htmlFor="edit-status" className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Status</label>
                 <select
                   id="edit-status"
                   aria-label="Order status"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                  className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as CustomerOrderStatus)}
                 >
-                  {ALL_STATUSES.map((status) => (
+                  {Array.from(new Set([selected.status, ...NEXT_STATUSES[selected.status]])).map((status) => (
                     <option key={status} value={status}>
                       {status}
                     </option>
@@ -503,12 +514,12 @@ export default function CustomerOrdersPage() {
               </div>
 
               <div>
-                <label htmlFor="unit-price" className="block text-sm font-medium text-slate-700 mb-1">Unit price override (optional)</label>
+                <label htmlFor="unit-price" className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Unit price override (optional)</label>
                 <input
                   id="unit-price"
                   type="number"
                   step="0.01"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                  className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                   placeholder="Used during fulfill"
                   value={editQuote}
                   onChange={(e) => setEditQuote(e.target.value)}
@@ -516,17 +527,17 @@ export default function CustomerOrdersPage() {
               </div>
             </div>
 
-            {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(selected.status) && (
-              <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500 mb-3">Fulfill order</p>
+            {!['DELIVERED', 'CANCELLED'].includes(selected.status) && (
+              <div className="mb-6 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)] mb-3">Fulfill order</p>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label htmlFor="fulfill-location" className="block text-sm font-medium text-slate-700 mb-1">Location</label>
+                    <label htmlFor="fulfill-location" className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Location</label>
                     <select
                       id="fulfill-location"
                       aria-label="Fulfillment location"
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                      className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                       value={fulfillLocationId}
                       onChange={(e) => setFulfillLocationId(e.target.value)}
                     >
@@ -540,11 +551,11 @@ export default function CustomerOrdersPage() {
                   </div>
 
                   <div>
-                    <label htmlFor="payment-mode" className="block text-sm font-medium text-slate-700 mb-1">Payment mode</label>
+                    <label htmlFor="payment-mode" className="block text-sm font-medium text-[var(--text-secondary)] mb-1">Payment mode</label>
                     <select
                       id="payment-mode"
                       aria-label="Payment mode"
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                      className="w-full rounded-lg border border-[var(--border)] px-3 py-2"
                       value={fulfillPaymentMode}
                       onChange={(e) => setFulfillPaymentMode(e.target.value)}
                     >
@@ -563,7 +574,7 @@ export default function CustomerOrdersPage() {
               <button type="button" className="btn-secondary" onClick={() => setSelected(null)}>
                 Close
               </button>
-              {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(selected.status) && (
+              {!['DELIVERED', 'CANCELLED'].includes(selected.status) && (
                 <button type="button" className="btn-secondary" disabled={fulfilling || saving} onClick={() => void fulfillOrder()}>
                   {fulfilling ? 'Fulfilling...' : 'Fulfill & Post Sale'}
                 </button>

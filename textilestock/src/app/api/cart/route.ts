@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/get-auth-user'
 import * as cartService from '@/services/cart.service'
-import { addToCartSchema, updateCartItemSchema, removeFromCartSchema } from '@/lib/validation'
+import { addToCartSchema } from '@/lib/validation'
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,18 +10,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    // No hardcoded fallback: when the client does not pin a rate, the cart uses
-    // the configured VAT rate. Defaulting to 18 here silently overrode the
-    // setting on every request.
-    const { searchParams } = new URL(request.url)
-    const taxRateParam = searchParams.get('taxRate')
-    const taxRate = taxRateParam !== null ? Number(taxRateParam) : undefined
-    const validTaxRate =
-      taxRate !== undefined && Number.isFinite(taxRate) && taxRate >= 0 && taxRate <= 100
-        ? taxRate
-        : undefined
-
-    const cart = await cartService.getCartWithTotals(user.id, validTaxRate)
+    // Always resolve VAT server-side from AppSetting (ignore client taxRate overrides)
+    const cart = await cartService.getCartWithTotals(user.id)
 
     return NextResponse.json({
       success: true,
@@ -46,7 +36,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Only customers can add to cart
     if (user.role !== 'CUSTOMER') {
       return NextResponse.json(
         { success: false, error: 'Only customers can use shopping cart' },
@@ -69,15 +58,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { variantId, quantity } = validation.data
-    const taxRate = body.taxRate || 18
 
-    const cart = await cartService.addToCart({
+    const cartWithTotals = await cartService.addToCart({
       customerId: user.id,
       variantId,
       quantity,
     })
-
-    const cartWithTotals = await cartService.getCartWithTotals(user.id, taxRate)
 
     return NextResponse.json({
       success: true,
@@ -91,7 +77,7 @@ export async function POST(request: NextRequest) {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to add item to cart',
       },
-      { status: 500 }
+      { status: 400 }
     )
   }
 }

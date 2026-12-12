@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { auth } from '@/lib/auth'
 import { getMobileUser } from '@/lib/get-mobile-user'
+import { prisma } from '@/lib/db'
 
 export interface UnifiedSessionUser {
   id: string
@@ -12,14 +13,31 @@ export interface UnifiedSessionUser {
 
 /**
  * Resolve authenticated staff user from either NextAuth web session or mobile Bearer JWT.
+ * Verifies account active status and loads live custom permissions for mobile JWT tokens.
  */
 export async function getApiUser(request: NextRequest): Promise<UnifiedSessionUser | null> {
   const mobileUser = await getMobileUser(request)
   if (mobileUser?.sub) {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: mobileUser.sub },
+      select: {
+        id: true,
+        role: true,
+        locationId: true,
+        isActive: true,
+        useCustomPermissions: true,
+        permissions: true,
+      },
+    })
+    if (!dbUser || !dbUser.isActive) {
+      return null
+    }
     return {
-      id: mobileUser.sub,
-      role: mobileUser.role ?? '',
-      locationId: mobileUser.locationId ?? null,
+      id: dbUser.id,
+      role: dbUser.role ?? '',
+      locationId: dbUser.locationId ?? null,
+      useCustomPermissions: dbUser.useCustomPermissions,
+      permissions: dbUser.permissions,
     }
   }
 

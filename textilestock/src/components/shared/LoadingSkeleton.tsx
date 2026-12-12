@@ -25,7 +25,7 @@ export function TableSkeleton({ rows = 5, columns = 4 }: { rows?: number; column
 export function CardSkeleton({ className = '' }: { className?: string }) {
   return (
     <div className={`animate-pulse ${className}`}>
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-[var(--surface)] rounded-lg shadow p-6">
         <div className="h-6 bg-slate-200 rounded w-1/3 mb-4"></div>
         <div className="space-y-3">
           <div className="h-4 bg-slate-200 rounded"></div>
@@ -39,7 +39,7 @@ export function CardSkeleton({ className = '' }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="animate-pulse bg-white rounded-lg shadow overflow-hidden">
+    <div className="animate-pulse bg-[var(--surface)] rounded-lg shadow overflow-hidden">
       <div className="h-48 bg-slate-200"></div>
       <div className="p-4">
         <div className="h-4 bg-slate-200 rounded w-3/4 mb-3"></div>

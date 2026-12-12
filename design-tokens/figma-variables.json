@@ -1,0 +1,63 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "system": "Madeena Kinetic Atelier Design System",
+    "version": "4.0.0",
+    "motionPersonality": "kinetic-atelier",
+    "platforms": ["nextjs-tailwind-v4", "flutter-material-3", "figma-variables"]
+  },
+  "color": {
+    "brand": {
+      "botanical": { "$type": "color", "$value": "#1E7B59", "$description": "Light mode primary action botanical emerald" },
+      "mintPulse": { "$type": "color", "$value": "#34D399", "$description": "Dark mode primary action mint pulse" },
+      "acidLime": { "$type": "color", "$value": "#D9F27E", "$description": "Light mode badge & kinetic highlight" },
+      "voltHighlight": { "$type": "color", "$value": "#B8E635", "$description": "Dark mode badge & kinetic highlight" }
+    },
+    "light": {
+      "bg": { "$type": "color", "$value": "#F7F6F0" },
+      "surface": { "$type": "color", "$value": "#FFFFFF" },
+      "surfaceRaised": { "$type": "color", "$value": "#FFFFFF" },
+      "surfaceMuted": { "$type": "color", "$value": "#EFECE3" },
+      "border": { "$type": "color", "$value": "#DCD8CC" },
+      "borderStrong": { "$type": "color", "$value": "#111111" },
+      "textPrimary": { "$type": "color", "$value": "#111111" },
+      "textSecondary": { "$type": "color", "$value": "#4A4A46" },
+      "textMuted": { "$type": "color", "$value": "#6E6E68" }
+    },
+    "dark": {
+      "bg": { "$type": "color", "$value": "#101110" },
+      "surface": { "$type": "color", "$value": "#181A18" },
+      "surfaceRaised": { "$type": "color", "$value": "#202320" },
+      "surfaceMuted": { "$type": "color", "$value": "#222522" },
+      "border": { "$type": "color", "$value": "#2A2D2A" },
+      "borderStrong": { "$type": "color", "$value": "#3E423E" },
+      "textPrimary": { "$type": "color", "$value": "#F5F5F0" },
+      "textSecondary": { "$type": "color", "$value": "#B8B8B0" },
+      "textMuted": { "$type": "color", "$value": "#85857E" }
+    },
+    "semantic": {
+      "positive": { "$type": "color", "$value": "#1E7B59" },
+      "warning": { "$type": "color", "$value": "#B45309" },
+      "negative": { "$type": "color", "$value": "#C8322B" },
+      "info": { "$type": "color", "$value": "#1E7B59" }
+    }
+  },
+  "typography": {
+    "fontDisplay": { "$type": "fontFamily", "$value": ["Space Grotesk", "system-ui", "sans-serif"] },
+    "fontBody": { "$type": "fontFamily", "$value": ["Plus Jakarta Sans", "system-ui", "sans-serif"] },
+    "fontMono": { "$type": "fontFamily", "$value": ["JetBrains Mono", "monospace"] }
+  },
+  "radius": {
+    "sm": { "$type": "dimension", "$value": "6px" },
+    "md": { "$type": "dimension", "$value": "12px" },
+    "lg": { "$type": "dimension", "$value": "16px" },
+    "xl": { "$type": "dimension", "$value": "20px" },
+    "pill": { "$type": "dimension", "$value": "9999px" }
+  },
+  "motion": {
+    "seed": { "$type": "string", "$value": "kinetic-atelier" },
+    "easeSnappy": { "$type": "cubicBezier", "$value": [0.22, 1, 0.36, 1] },
+    "durationFast": { "$type": "duration", "$value": "160ms" },
+    "durationFlip": { "$type": "duration", "$value": "520ms" }
+  }
+}

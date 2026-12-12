@@ -192,8 +192,8 @@ export default function SuppliersSettingsPage() {
             <Truck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Suppliers</h1>
-            <p className="text-sm text-slate-500">{suppliers.length} suppliers configured</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">Suppliers</h1>
+            <p className="text-sm text-[var(--text-muted)]">{suppliers.length} suppliers configured</p>
           </div>
         </div>
         <button onClick={() => setShowForm(true)} className="btn-primary flex items-center gap-2">
@@ -204,7 +204,7 @@ export default function SuppliersSettingsPage() {
 
       <div className="grid lg:grid-cols-2 gap-4">
         {loading ? (
-          [...Array(4)].map((_, index) => <div key={index} className="card h-40 bg-slate-100 animate-pulse" />)
+          [...Array(4)].map((_, index) => <div key={index} className="card h-40 bg-[var(--surface-muted)] animate-pulse" />)
         ) : suppliers.length === 0 ? (
           <div className="card lg:col-span-2 text-center py-12 text-slate-400">No suppliers yet</div>
         ) : (
@@ -213,7 +213,7 @@ export default function SuppliersSettingsPage() {
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <p className="font-semibold text-slate-900 truncate">{supplier.name}</p>
+                    <p className="font-semibold text-[var(--text-primary)] truncate">{supplier.name}</p>
                     {!supplier.isActive && (
                       <span className="badge badge-gray flex items-center gap-1 text-xs">
                         <EyeOff className="w-3 h-3" />
@@ -221,27 +221,27 @@ export default function SuppliersSettingsPage() {
                       </span>
                     )}
                   </div>
-                  {supplier.contact && <p className="text-sm text-slate-500">Contact: {supplier.contact}</p>}
+                  {supplier.contact && <p className="text-sm text-[var(--text-muted)]">Contact: {supplier.contact}</p>}
                 </div>
                 <span className={supplier.isActive ? 'badge badge-green' : 'badge badge-gray'}>
                   {supplier.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
 
-              <div className="space-y-1.5 text-sm text-slate-600">
+              <div className="space-y-1.5 text-sm text-[var(--text-secondary)]">
                 <p>📧 {supplier.email || '—'}</p>
                 <p>📱 {supplier.phone || '—'}</p>
                 <p>📍 {supplier.address || '—'}</p>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">
+              <div className="mt-4 pt-4 border-t border-[var(--border)] flex items-center justify-between">
+                <span className="text-xs text-[var(--text-muted)]">
                   Used in {supplier._count?.stockIns || 0} stock-in entries
                 </span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => openEdit(supplier)}
-                    className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                    className="p-2 text-[var(--primary)] hover:bg-blue-50 rounded-lg transition-colors"
                     title="Edit supplier"
                   >
                     <Pencil className="w-4 h-4" />
@@ -413,7 +413,7 @@ export default function SuppliersSettingsPage() {
                     onChange={(e) => setEditForm({ ...editForm, isActive: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-slate-700">Active (supplier is available for selection)</span>
+                  <span className="text-sm text-[var(--text-secondary)]">Active (supplier is available for selection)</span>
                 </label>
               </div>
               <div className="flex gap-3 pt-2">

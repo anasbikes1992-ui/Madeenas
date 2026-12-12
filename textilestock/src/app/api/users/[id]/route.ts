@@ -15,11 +15,30 @@ export async function PATCH(
   }
 
   const { id } = await params
+  const targetUser = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  })
+  if (!targetUser) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+
+  // Non-SUPER_ADMIN actors cannot modify ADMIN or SUPER_ADMIN accounts
+  if (actorRole !== 'SUPER_ADMIN' && ['SUPER_ADMIN', 'ADMIN'].includes(targetUser.role)) {
+    return NextResponse.json(
+      { error: 'Only Super Admins can modify Admin accounts' },
+      { status: 403 }
+    )
+  }
+
   const body = await request.json()
 
-  // ADMIN cannot promote to ADMIN/SUPER_ADMIN
-  if (actorRole === 'ADMIN' && body.role && ['SUPER_ADMIN', 'ADMIN'].includes(body.role)) {
+  // Non-SUPER_ADMIN actors cannot promote anyone to ADMIN or SUPER_ADMIN
+  if (actorRole !== 'SUPER_ADMIN' && body.role && ['SUPER_ADMIN', 'ADMIN'].includes(body.role)) {
     return NextResponse.json({ error: 'Admins cannot assign this role' }, { status: 403 })
+  }
+
+  // Prevent self-deactivation
+  if (id === session.user.id && body.isActive === false) {
+    return NextResponse.json({ error: 'Cannot deactivate your own account' }, { status: 400 })
   }
 
   const updated = await prisma.user.update({
@@ -28,9 +47,18 @@ export async function PATCH(
       ...(body.name && { name: body.name }),
       ...(body.role && { role: body.role }),
       ...(body.locationId !== undefined && { locationId: body.locationId || null }),
-      ...(body.isActive !== undefined && { isActive: body.isActive }),
+      ...(body.isActive !== undefined && { isActive: Boolean(body.isActive) }),
     },
-    select: { id: true, name: true, email: true, role: true, isActive: true, locationId: true, location: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      isActive: true,
+      locationId: true,
+      location: true,
+      createdAt: true,
+    },
   })
   return NextResponse.json(updated)
 }
@@ -48,12 +76,23 @@ export async function DELETE(
 
   const { id } = await params
 
-  // Prevent self-deletion
   if (id === session.user.id) {
     return NextResponse.json({ error: 'Cannot delete your own account' }, { status: 400 })
   }
 
-  // Deactivate instead of hard delete to preserve audit trail
+  const targetUser = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, role: true },
+  })
+  if (!targetUser) return NextResponse.json({ error: 'User not found' }, { status: 404 })
+
+  if (actorRole !== 'SUPER_ADMIN' && ['SUPER_ADMIN', 'ADMIN'].includes(targetUser.role)) {
+    return NextResponse.json(
+      { error: 'Only Super Admins can deactivate Admin accounts' },
+      { status: 403 }
+    )
+  }
+
   const updated = await prisma.user.update({
     where: { id },
     data: { isActive: false },

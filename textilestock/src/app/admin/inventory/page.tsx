@@ -57,7 +57,7 @@ export default function InventoryPage() {
     return (
       <div className="space-y-4 animate-pulse">
         <div className="h-8 bg-slate-200 dark:bg-navy-800 rounded w-48" />
-        <div className="card h-96 bg-slate-100 dark:bg-navy-800" />
+        <div className="card h-96 bg-[var(--surface-muted)] dark:bg-navy-800" />
       </div>
     )
   }
@@ -66,8 +66,8 @@ export default function InventoryPage() {
     <div className="space-y-6 fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Inventory Matrix</h1>
-          <p className="text-sm text-slate-500 dark:text-navy-300">Stock levels across all locations</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] dark:text-white">Inventory Matrix</h1>
+          <p className="text-sm text-[var(--text-muted)] dark:text-navy-300">Stock levels across all locations</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <div className="flex items-center gap-3 mr-2">
@@ -112,7 +112,7 @@ export default function InventoryPage() {
               <th className="w-[30%]">Product Variant / SKU</th>
               {warehouses.map(l => <th key={l.id} className="text-center">{l.name}</th>)}
               {shops.map(l => <th key={l.id} className="text-center">{l.name}</th>)}
-              <th className="text-center text-slate-800 dark:text-slate-200">Total</th>
+              <th className="text-center text-[var(--text-primary)] dark:text-slate-200">Total</th>
             </tr>
           </thead>
           <tbody>

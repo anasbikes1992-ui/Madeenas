@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Eye, EyeOff, UserPlus } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, UserPlus } from 'lucide-react'
+import ThemeToggle from '@/components/ThemeToggle'
 
 export default function CustomerSignupPage() {
   const router = useRouter()
@@ -19,7 +20,7 @@ export default function CustomerSignupPage() {
   const [isLoading, setIsLoading] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,21 +62,37 @@ export default function CustomerSignupPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-12 text-[var(--text-primary)]">
       <div className="w-full max-w-md fade-in">
-        {/* Branding */}
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-700 flex items-center justify-center text-white text-xl font-bold shadow-lg mx-auto mb-4">
-            M
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Create account</h1>
-          <p className="text-sm text-slate-500 mt-1">Join Madeena and start shopping</p>
+        <div className="mb-6 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Home
+          </Link>
+          <ThemeToggle />
         </div>
 
-        <div className="card">
-          <form onSubmit={e => void handleSubmit(e)} className="space-y-4">
+        <div className="mb-7 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[var(--primary)] font-display text-2xl font-bold text-[var(--primary-fg)] shadow-[var(--shadow-brutal-sm)]">
+            M
+          </div>
+          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+            Create buyer account
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Join Madeena Textiles and order directly online
+          </p>
+        </div>
+
+        <div className="atelier-card p-6 sm:p-7">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <div className="form-group">
-              <label htmlFor="name" className="label">Full Name</label>
+              <label htmlFor="name" className="label">
+                Full Name
+              </label>
               <input
                 id="name"
                 name="name"
@@ -84,14 +101,16 @@ export default function CustomerSignupPage() {
                 onChange={handleChange}
                 required
                 className="input"
-                placeholder="John Doe"
+                placeholder="Your full name"
                 autoComplete="name"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="form-group">
-                <label htmlFor="email" className="label">Email</label>
+                <label htmlFor="email" className="label">
+                  Email
+                </label>
                 <input
                   id="email"
                   name="email"
@@ -105,7 +124,9 @@ export default function CustomerSignupPage() {
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="phone" className="label">Phone</label>
+                <label htmlFor="phone" className="label">
+                  Phone
+                </label>
                 <input
                   id="phone"
                   name="phone"
@@ -121,7 +142,9 @@ export default function CustomerSignupPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="password" className="label">Password</label>
+              <label htmlFor="password" className="label">
+                Password
+              </label>
               <div className="relative">
                 <input
                   id="password"
@@ -137,28 +160,30 @@ export default function CustomerSignupPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(s => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   tabIndex={-1}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
             <div className="form-group">
-              <label htmlFor="confirmPassword" className="label">Confirm Password</label>
+              <label htmlFor="confirmPassword" className="label">
+                Confirm Password
+              </label>
               <input
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
                 minLength={7}
                 className="input"
-                placeholder="••••••••"
+                placeholder="Repeat password"
                 autoComplete="new-password"
               />
             </div>
@@ -166,27 +191,24 @@ export default function CustomerSignupPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="btn-primary w-full justify-center mt-2"
+              className="btn-primary mt-2 w-full justify-center py-3"
             >
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="h-4 w-4" />
               {isLoading ? 'Creating account…' : 'Create Account'}
             </button>
           </form>
 
-          <div className="mt-5 pt-5 border-t border-slate-100 text-center">
-            <p className="text-sm text-slate-600">
+          <div className="mt-5 border-t border-[var(--border)] pt-5 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
               Already have an account?{' '}
-              <Link href="/customer/login" className="font-semibold text-indigo-600 hover:text-indigo-700 transition-colors">
+              <Link
+                href="/customer/login"
+                className="font-semibold text-[var(--primary)] hover:underline"
+              >
                 Sign in
               </Link>
             </p>
           </div>
-        </div>
-
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">
-            ← Back to home
-          </Link>
         </div>
       </div>
     </div>

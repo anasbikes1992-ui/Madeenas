@@ -1,15 +1,14 @@
 'use client'
 
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
 import { useEffect, useState, useCallback } from 'react'
 import { toast } from 'sonner'
+import { motion } from 'framer-motion'
 import { formatCurrency } from '@/lib/tax'
 import { ProductCardSkeleton } from '@/components/shared/LoadingSkeleton'
 import { Pagination } from '@/components/shared/Pagination'
-import { Search, SlidersHorizontal, X, ShoppingCart, Package } from 'lucide-react'
+import { Search, SlidersHorizontal, X, ShoppingCart, Minus, Plus, Layers3 } from 'lucide-react'
 
-const RETAIL_MARKUP = 1.2
 const PAGE_LIMIT = 12
 
 interface Category {
@@ -21,167 +20,153 @@ interface Category {
   _count?: { products: number }
 }
 
-interface Product {
+interface VariantItem {
   id: string
+  variantId: string
+  productId: string
   name: string
   sku: string
-  costPrice: number
+  colorName: string
+  colorHex: string
   unit: string
+  retailPrice: number | null
+  totalStock: number
   description?: string | null
   category?: { name: string; color: string; icon?: string | null } | null
-  isActive: boolean
 }
 
-// ---------------------------------------------------------------------------
-// Product Detail Modal
-// ---------------------------------------------------------------------------
+function stockBadge(item: VariantItem) {
+  if (item.totalStock <= 0) return { label: 'Out of stock', cls: 'badge-danger' }
+  if (item.totalStock <= 10) return { label: 'Low stock', cls: 'badge-warning' }
+  return { label: 'In stock', cls: 'badge-success' }
+}
+
 function ProductModal({
-  product,
+  item,
   onClose,
   onAddToCart,
   adding,
 }: {
-  product: Product
+  item: VariantItem
   onClose: () => void
-  onAddToCart: (productId: string, qty: number) => Promise<void>
+  onAddToCart: (variantId: string, qty: number) => Promise<boolean>
   adding: boolean
 }) {
   const [qty, setQty] = useState(1)
-  const retailPrice = Number(product.costPrice) * RETAIL_MARKUP
-  const hasPrice = retailPrice > 0
+  const price = item.retailPrice ?? 0
+  const canBuy = price > 0 && item.totalStock > 0
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
-      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.name}
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" />
-
-      {/* Modal */}
-      <div
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
+      <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={onClose} />
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="surface-card relative w-full max-w-lg overflow-hidden"
       >
-        {/* Product image / hero */}
         <div
-          className="h-48 flex items-center justify-center relative"
-          style={{
-            background: product.category?.color
-              ? `linear-gradient(135deg, ${product.category.color}15, ${product.category.color}35)`
-              : 'linear-gradient(135deg, #f1f5f9, #e2e8f0)',
-          }}
+          className="relative flex h-44 flex-col items-center justify-center gap-2 border-b border-[var(--border)]"
+          style={{ background: `linear-gradient(135deg, ${item.colorHex}28, ${item.colorHex}78)` }}
         >
-          <span className="text-8xl select-none">{product.category?.icon ?? '🧵'}</span>
+          <div
+            className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#111111] shadow-[var(--shadow-brutal-sm)]"
+            style={{ backgroundColor: item.colorHex || '#1E7B59' }}
+          >
+            <Layers3 className="h-7 w-7 text-white drop-shadow-sm" />
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow-sm transition"
+            className="absolute top-3 right-3 h-10 w-10 rounded-full bg-[var(--surface)]/90 hover:bg-[var(--surface)] flex items-center justify-center shadow-sm"
             aria-label="Close"
           >
-            <X className="w-4 h-4 text-slate-600" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-6 space-y-4">
-          {/* Name + category */}
           <div>
-            {product.category && (
-              <span
-                className="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold mb-2"
-                style={{
-                  backgroundColor: `${product.category.color}20`,
-                  color: product.category.color,
-                }}
-              >
-                {product.category.icon ? `${product.category.icon} ` : ''}{product.category.name}
-              </span>
-            )}
-            <h2 className="text-xl font-bold text-slate-900">{product.name}</h2>
-            <p className="text-xs text-slate-400 font-mono mt-0.5">{product.sku}</p>
+            <h2 className="text-xl font-black">{item.name}</h2>
+            <p className="mt-1 flex items-center gap-2 text-sm text-[var(--text-muted)]">
+              <span className="h-3.5 w-3.5 rounded-full border border-[var(--border)]" style={{ background: item.colorHex }} />
+              {item.colorName} · <span className="font-mono text-xs">{item.sku}</span>
+            </p>
           </div>
 
-          {product.description && (
-            <p className="text-sm text-slate-600 leading-relaxed">{product.description}</p>
-          )}
+          {item.description && <p className="text-sm text-[var(--text-muted)] leading-relaxed">{item.description}</p>}
 
-          {/* Price */}
-          <div className="rounded-xl bg-slate-50 p-4 flex items-center justify-between">
-            {hasPrice ? (
-              <div>
-                <p className="text-2xl font-black text-indigo-700">{formatCurrency(retailPrice)}</p>
-                <p className="text-xs text-slate-500">per {product.unit} · incl. VAT</p>
-              </div>
+          <div className="rounded-xl bg-[var(--surface-muted)] p-4 flex items-center justify-between">
+            {price > 0 ? (
+              <>
+                <div>
+                  <p className="text-2xl font-black tabular-nums text-[var(--primary)]">{formatCurrency(price)}</p>
+                  <p className="text-xs text-[var(--text-muted)]">per {item.unit} · VAT added at checkout</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-[var(--text-muted)]">Line total</p>
+                  <p className="text-lg font-bold tabular-nums">{formatCurrency(price * qty)}</p>
+                </div>
+              </>
             ) : (
-              <div>
-                <p className="text-base font-semibold text-slate-500">Contact for price</p>
-                <p className="text-xs text-slate-400">per {product.unit}</p>
-              </div>
-            )}
-            {hasPrice && (
-              <div className="text-right">
-                <p className="text-xs text-slate-500 mb-1">Line total</p>
-                <p className="text-lg font-bold text-slate-900">{formatCurrency(retailPrice * qty)}</p>
-              </div>
+              <p className="text-sm font-semibold text-[var(--text-muted)]">Price on request — contact us to order.</p>
             )}
           </div>
 
-          {/* Quantity + add */}
-          {hasPrice ? (
+          {canBuy ? (
             <div className="flex items-center gap-3">
-              <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setQty(q => Math.max(1, q - 1))}
-                  disabled={qty <= 1}
-                  className="w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition text-lg font-bold"
-                  aria-label="Decrease quantity"
-                >
-                  −
+              <div className="flex items-center border border-[var(--border)] rounded-xl overflow-hidden">
+                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} className="w-12 h-12 flex items-center justify-center hover:bg-[var(--surface-muted)] disabled:opacity-40" aria-label="Decrease quantity">
+                  <Minus className="w-4 h-4" />
                 </button>
                 <input
                   type="number"
                   min={1}
                   value={qty}
-                  onChange={e => setQty(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-14 text-center border-x border-slate-300 h-10 text-sm font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                  onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-14 text-center h-12 bg-transparent text-sm font-bold tabular-nums focus:outline-none"
                   aria-label="Quantity"
                 />
-                <button
-                  type="button"
-                  onClick={() => setQty(q => q + 1)}
-                  className="w-10 h-10 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition text-lg font-bold"
-                  aria-label="Increase quantity"
-                >
-                  +
+                <button type="button" onClick={() => setQty((q) => q + 1)} className="w-12 h-12 flex items-center justify-center hover:bg-[var(--surface-muted)]" aria-label="Increase quantity">
+                  <Plus className="w-4 h-4" />
                 </button>
               </div>
               <button
                 type="button"
-                onClick={() => void onAddToCart(product.id, qty).then(onClose)}
+                onClick={() => void onAddToCart(item.variantId, qty).then((ok) => ok && onClose())}
                 disabled={adding}
-                className="btn-primary flex-1 flex items-center justify-center gap-2"
+                className="btn-primary flex-1 h-12 flex items-center justify-center gap-2"
               >
                 <ShoppingCart className="w-4 h-4" />
                 {adding ? 'Adding…' : `Add ${qty} to Cart`}
               </button>
             </div>
           ) : (
-            <p className="text-sm text-slate-500 italic">This product is currently price-on-request. Please contact us to place an order.</p>
+            <p className="text-sm text-[var(--text-muted)] italic">
+              {item.totalStock <= 0 ? 'Currently out of stock.' : 'This item cannot be ordered online yet.'}
+            </p>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }
 
-// ---------------------------------------------------------------------------
-// Main Page
-// ---------------------------------------------------------------------------
 export default function ProductsPage() {
   const { status } = useSession()
-  const router = useRouter()
 
-  const [products, setProducts] = useState<Product[]>([])
+  const [items, setItems] = useState<VariantItem[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -190,42 +175,33 @@ export default function ProductsPage() {
   const [search, setSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [addingToCart, setAddingToCart] = useState<string | null>(null)
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [selected, setSelected] = useState<VariantItem | null>(null)
 
   const totalPages = Math.ceil(total / PAGE_LIMIT)
 
   const loadProducts = useCallback(async () => {
     setLoading(true)
     try {
-      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_LIMIT) })
+      const params = new URLSearchParams({ flat: '1', page: String(page), limit: String(PAGE_LIMIT) })
       if (search) params.set('search', search)
-      if (selectedCategory) params.set('categoryId', selectedCategory)
-
-      const [productsRes, categoriesRes] = await Promise.all([
-        fetch(`/api/products?${params}`),
-        categories.length === 0 ? fetch('/api/categories/public') : Promise.resolve(null),
-      ])
-
-      const productsData = await productsRes.json()
-      setProducts(productsData.products || productsData.data || [])
-      setTotal(productsData.pagination?.total ?? productsData.total ?? 0)
-
-      if (categoriesRes) {
-        const catData = await categoriesRes.json()
-        setCategories(catData.categories || catData.data || [])
-      }
+      if (selectedCategory) params.set('category', selectedCategory)
+      const res = await fetch(`/api/gallery?${params}`)
+      if (!res.ok) throw new Error('bad response')
+      const data = await res.json()
+      setItems(data.products ?? [])
+      setTotal(data.total ?? 0)
+      setCategories(data.categories ?? [])
     } catch {
       toast.error('Failed to load products')
     } finally {
       setLoading(false)
     }
-  }, [page, search, selectedCategory, categories.length])
+  }, [page, search, selectedCategory])
 
   useEffect(() => {
     if (status === 'authenticated') void loadProducts()
   }, [status, loadProducts])
 
-  // Debounce search input → search state
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput)
@@ -234,26 +210,23 @@ export default function ProductsPage() {
     return () => clearTimeout(timer)
   }, [searchInput])
 
-  const handleCategoryChange = (catId: string) => {
-    setSelectedCategory(catId)
-    setPage(1)
-  }
-
-  const handleAddToCart = async (productId: string, quantity = 1) => {
-    setAddingToCart(productId)
+  const handleAddToCart = async (variantId: string, quantity = 1): Promise<boolean> => {
+    setAddingToCart(variantId)
     try {
       const res = await fetch('/api/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId, quantity }),
+        body: JSON.stringify({ variantId, quantity }),
       })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
         throw new Error(err.error || 'Failed to add to cart')
       }
-      toast.success('Added to cart!')
+      toast.success('Added to cart')
+      return true
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to add to cart')
+      return false
     } finally {
       setAddingToCart(null)
     }
@@ -261,8 +234,8 @@ export default function ProductsPage() {
 
   if (status === 'loading' || status === 'unauthenticated') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--border)] border-t-[var(--primary)]" />
       </div>
     )
   }
@@ -270,79 +243,72 @@ export default function ProductsPage() {
   return (
     <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Page header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Product Catalog</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="text-2xl font-black tracking-tight">Product Catalog</h1>
+            <p className="text-sm text-[var(--text-muted)] mt-0.5">
               {total > 0 ? `${total} products available` : 'Browse our collection'}
             </p>
           </div>
           <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
             <input
-              type="text"
-              placeholder="Search products…"
+              type="search"
+              placeholder="Search name or colour…"
               value={searchInput}
-              onChange={e => setSearchInput(e.target.value)}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="input pl-9"
+              aria-label="Search products"
             />
           </div>
         </div>
 
-        {/* Category filter chips */}
         {categories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <SlidersHorizontal className="w-4 h-4 text-slate-400 shrink-0" />
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+            <SlidersHorizontal className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             <button
-              onClick={() => handleCategoryChange('')}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
+              type="button"
+              onClick={() => { setSelectedCategory(''); setPage(1) }}
+              className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
                 !selectedCategory
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                  ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                  : 'bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
               }`}
             >
               All
             </button>
-            {categories.map(cat => (
+            {categories.map((cat) => (
               <button
+                type="button"
                 key={cat.id}
-                onClick={() => handleCategoryChange(cat.id)}
-                className={`shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all border ${
-                  selectedCategory === cat.id
-                    ? 'text-white border-transparent shadow-sm'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                onClick={() => { setSelectedCategory(cat.slug); setPage(1) }}
+                className={`shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${
+                  selectedCategory === cat.slug
+                    ? 'bg-[var(--primary)] text-white border-[var(--primary)]'
+                    : 'bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
                 }`}
-                style={
-                  selectedCategory === cat.id
-                    ? { backgroundColor: cat.color, borderColor: cat.color }
-                    : {}
-                }
               >
                 {cat.icon && <span className="text-xs">{cat.icon}</span>}
                 {cat.name}
-                <span className={`text-xs ${selectedCategory === cat.id ? 'opacity-75' : 'text-slate-400'}`}>
-                  ({cat._count?.products ?? 0})
-                </span>
+                <span className="text-xs opacity-70">({cat._count?.products ?? 0})</span>
               </button>
             ))}
           </div>
         )}
 
-        {/* Product grid */}
         {loading ? (
           <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {[...Array(PAGE_LIMIT)].map((_, i) => <ProductCardSkeleton key={i} />)}
           </div>
-        ) : products.length === 0 ? (
-          <div className="card text-center py-16">
-            <div className="text-5xl mb-4">🔍</div>
-            <h3 className="font-semibold text-slate-700 mb-1">No products found</h3>
-            <p className="text-sm text-slate-500">
+        ) : items.length === 0 ? (
+          <div className="surface-card text-center py-16">
+            <h3 className="font-bold mb-1">No products found</h3>
+            <p className="text-sm text-[var(--text-muted)]">
               {search || selectedCategory ? 'Try adjusting your search or filters.' : 'No products are available right now.'}
             </p>
             {(search || selectedCategory) && (
               <button
+                type="button"
                 onClick={() => { setSearchInput(''); setSearch(''); setSelectedCategory(''); setPage(1) }}
                 className="mt-4 btn-secondary"
               >
@@ -352,120 +318,79 @@ export default function ProductsPage() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {products.map(product => {
-              const retailPrice = Number(product.costPrice) * RETAIL_MARKUP
-              const hasPrice = retailPrice > 0
-              const isAdding = addingToCart === product.id
-
+            {items.map((item, index) => {
+              const price = item.retailPrice ?? 0
+              const badge = stockBadge(item)
+              const canBuy = price > 0 && item.totalStock > 0
               return (
-                <div key={product.id} className="card card-hover flex flex-col p-0 overflow-hidden group">
-                  {/* Clickable image area → opens detail modal */}
+                <motion.div
+                  key={item.variantId}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.32, delay: Math.min(index, 6) * 0.035, ease: [0.22, 1, 0.36, 1] }}
+                  className="surface-card flex flex-col overflow-hidden group hover:-translate-y-0.5 transition-transform"
+                >
                   <button
                     type="button"
-                    onClick={() => setSelectedProduct(product)}
-                    className="h-40 flex items-center justify-center text-5xl relative focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                    style={{
-                      background: product.category?.color
-                        ? `linear-gradient(135deg, ${product.category.color}15, ${product.category.color}30)`
-                        : 'linear-gradient(135deg, #f1f5f9, #e2e8f0)',
-                    }}
-                    aria-label={`View details for ${product.name}`}
+                    onClick={() => setSelected(item)}
+                    className="h-36 flex items-center justify-center text-5xl relative focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                    style={{ background: `linear-gradient(135deg, ${item.colorHex}33, ${item.colorHex}77)` }}
+                    aria-label={`View details for ${item.name} ${item.colorName}`}
                   >
-                    {product.category?.icon ?? '🧵'}
-                    <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-slate-900/10">
-                      <span className="bg-white text-xs font-semibold px-3 py-1 rounded-full shadow text-slate-700">View details</span>
-                    </span>
+                    <span aria-hidden>{item.category?.icon ?? '🧵'}</span>
                   </button>
 
                   <div className="p-4 flex flex-col flex-1 gap-2">
                     <div>
-                      {/* Clickable name → detail modal */}
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProduct(product)}
-                        className="text-left font-semibold text-slate-900 leading-snug line-clamp-2 hover:text-indigo-700 transition-colors focus:outline-none focus-visible:underline"
-                      >
-                        {product.name}
+                      <button type="button" onClick={() => setSelected(item)} className="text-left font-bold leading-snug line-clamp-2 hover:text-[var(--primary)] transition-colors">
+                        {item.name}
                       </button>
-                      <p className="text-xs text-slate-400 mt-0.5 font-mono">{product.sku}</p>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                        <span className="h-3 w-3 rounded-full border border-[var(--border)]" style={{ background: item.colorHex }} />
+                        {item.colorName}
+                      </p>
                     </div>
+                    <span className={`self-start ${badge.cls}`}>{badge.label}</span>
 
-                    {product.category && (
-                      <span
-                        className="self-start px-2.5 py-0.5 rounded-full text-xs font-medium"
-                        style={{
-                          backgroundColor: `${product.category.color}20`,
-                          color: product.category.color,
-                        }}
-                      >
-                        {product.category.icon ? `${product.category.icon} ` : ''}{product.category.name}
-                      </span>
-                    )}
-
-                    <div className="mt-auto pt-3 border-t border-slate-100">
-                      {/* Price */}
+                    <div className="mt-auto pt-3 border-t border-[var(--border)]">
                       <div className="mb-3">
-                        {hasPrice ? (
+                        {price > 0 ? (
                           <>
-                            <p className="text-base font-bold text-indigo-700">{formatCurrency(retailPrice)}</p>
-                            <p className="text-xs text-slate-400">per {product.unit}</p>
+                            <p className="text-base font-black tabular-nums text-[var(--primary)]">{formatCurrency(price)}</p>
+                            <p className="text-xs text-[var(--text-muted)]">per {item.unit}</p>
                           </>
                         ) : (
-                          <>
-                            <p className="text-sm font-medium text-slate-400">Contact for price</p>
-                            <p className="text-xs text-slate-400">per {product.unit}</p>
-                          </>
+                          <p className="text-sm font-medium text-[var(--text-muted)]">Contact for price</p>
                         )}
                       </div>
-
-                      {/* Quick add (qty=1) or open modal */}
-                      {hasPrice ? (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => void handleAddToCart(product.id, 1)}
-                            disabled={isAdding}
-                            className="btn-primary flex-1 py-1.5 text-xs flex items-center justify-center gap-1"
-                          >
-                            <ShoppingCart className="w-3 h-3" />
-                            {isAdding ? '…' : 'Add to Cart'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProduct(product)}
-                            className="btn-secondary py-1.5 px-2 text-xs"
-                            aria-label="Choose quantity"
-                            title="Choose quantity"
-                          >
-                            <Package className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ) : (
+                      {canBuy ? (
                         <button
                           type="button"
-                          onClick={() => setSelectedProduct(product)}
-                          className="btn-secondary w-full py-1.5 text-xs"
+                          onClick={() => void handleAddToCart(item.variantId, 1)}
+                          disabled={addingToCart === item.variantId}
+                          className="btn-primary w-full h-11 text-sm flex items-center justify-center gap-1.5"
                         >
+                          <ShoppingCart className="w-4 h-4" />
+                          {addingToCart === item.variantId ? 'Adding…' : 'Add to Cart'}
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => setSelected(item)} className="btn-secondary w-full h-11 text-sm">
                           View Details
                         </button>
                       )}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               )
             })}
           </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
           <Pagination
             page={page}
             totalPages={totalPages}
-            onPageChange={p => {
-              setPage(p)
-              window.scrollTo({ top: 0, behavior: 'smooth' })
-            }}
+            onPageChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
             total={total}
             limit={PAGE_LIMIT}
             className="pt-4"
@@ -473,13 +398,12 @@ export default function ProductsPage() {
         )}
       </div>
 
-      {/* Product detail modal */}
-      {selectedProduct && (
+      {selected && (
         <ProductModal
-          product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
+          item={selected}
+          onClose={() => setSelected(null)}
           onAddToCart={handleAddToCart}
-          adding={addingToCart === selectedProduct.id}
+          adding={addingToCart === selected.variantId}
         />
       )}
     </>

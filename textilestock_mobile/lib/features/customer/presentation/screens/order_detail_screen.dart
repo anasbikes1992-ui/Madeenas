@@ -16,7 +16,7 @@ class OrderDetailScreen extends StatefulWidget {
 }
 
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
-  late final OrdersRepository _ordersRepo;
+  OrdersRepository? _ordersRepo;
   CustomerOrder? _order;
   bool _loading = true;
   bool _cancelling = false;
@@ -31,7 +31,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _ordersRepo = OrdersRepository(AppScope.of(context));
+    _ordersRepo ??= OrdersRepository(AppScope.of(context));
     if (_loading && _order == null) {
       _loadOrder();
     }
@@ -43,7 +43,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       _error = null;
     });
     try {
-      final order = await _ordersRepo.getOrderById(widget.orderId);
+      final order = await _ordersRepo!.getOrderById(widget.orderId);
       if (!mounted) return;
       setState(() {
         _order = order;
@@ -84,7 +84,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     setState(() => _cancelling = true);
     try {
-      final updatedOrder = await _ordersRepo.cancelOrder(
+      final updatedOrder = await _ordersRepo!.cancelOrder(
         widget.orderId,
         'Customer requested cancellation',
       );
@@ -129,7 +129,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         title: Text(
           'Order Details',
@@ -157,6 +157,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ],
               ),
             )
+          : _order == null
+          ? const Center(child: Text('Order not found'))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -433,7 +435,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           style: GoogleFonts.outfit(
             fontSize: isTotal ? 20 : 14,
             fontWeight: FontWeight.bold,
-            color: isTotal ? const Color(0xFF0052FF) : Colors.black,
+            color: isTotal ? const Color(0xFF1E7B59) : Colors.black,
           ),
         ),
       ],

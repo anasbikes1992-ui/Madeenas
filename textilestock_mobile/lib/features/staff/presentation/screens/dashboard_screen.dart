@@ -85,7 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -116,7 +116,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               value: '${s['totalProducts'] ?? 0}',
               sub: 'active products',
               icon: Icons.inventory_2_outlined,
-              color: const Color(0xFF0052FF),
+              color: const Color(0xFF1E7B59),
             ),
             _StatCard(
               label: 'Low Stock',
@@ -159,7 +159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -286,7 +286,7 @@ class _StatCard extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF101110),
             ),
           ),
           Text(
@@ -338,7 +338,7 @@ class _WideCard extends StatelessWidget {
                   style: GoogleFonts.inter(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    color: const Color(0xFF0F172A),
+                    color: const Color(0xFF101110),
                   ),
                 ),
                 Text(

@@ -1,19 +1,37 @@
-/**
- * Enhanced Premium Gallery Component
- * Luxury textile showcase with sophisticated grid and animations
- */
-
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import Link from 'next/link'
+import { useState, useEffect, useMemo, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, X, Heart, Eye, ShoppingBag, Sparkles, Filter } from 'lucide-react'
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  Globe2,
+  Heart,
+  Layers3,
+  LogIn,
+  PackageCheck,
+  RotateCw,
+  Search,
+  Send,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
-import { parseImages, cn } from '@/lib/utils'
+import { parseImages } from '@/lib/utils'
 import { formatCurrency } from '@/lib/tax'
-import { GlassCard } from '@/components/ui/GlassCard'
-import { LuxuryButton } from '@/components/ui/LuxuryButton'
-import { pageTransition, staggerContainer, gridItem, fadeUp, modalBackdrop, modalContent } from '@/lib/animations'
+import {
+  resolveStorefrontLanguage,
+  STOREFRONT_LANGUAGES,
+  STOREFRONT_LANGUAGE_LABELS,
+  storefrontDictionary,
+  type StorefrontLanguage,
+} from '@/lib/i18n'
+import ThemeToggle from '@/components/ThemeToggle'
+import { KineticMarquee } from '@/components/atelier/KineticMarquee'
+import { BentoFlipCard } from '@/components/atelier/BentoFlipCard'
 
 type ProductItem = {
   id: string
@@ -26,7 +44,6 @@ type ProductItem = {
   description?: string | null
   images: string
   lowStockAt: number
-  /** Server-computed retail price; null means the item is not priced. */
   retailPrice?: number | null
   stocks?: Array<{ quantity: number }>
   category?: { id: string; name: string; color: string } | null
@@ -39,6 +56,24 @@ type CategoryItem = {
   color: string
 }
 
+type InquiryFormState = {
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  quantity: string
+  note: string
+}
+
+const INITIAL_INQUIRY: InquiryFormState = {
+  customerName: '',
+  customerEmail: '',
+  customerPhone: '',
+  quantity: '1',
+  note: '',
+}
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1]
+
 export default function EnhancedGallery() {
   const [products, setProducts] = useState<ProductItem[]>([])
   const [categories, setCategories] = useState<CategoryItem[]>([])
@@ -48,374 +83,721 @@ export default function EnhancedGallery() {
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null)
   const [favorites, setFavorites] = useState<Set<string>>(new Set())
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false)
+  const [language, setLanguage] = useState<StorefrontLanguage>('en')
+
+  // Direct inquiry state (merged from legacy StorefrontPage)
+  const [inquiryOpen, setInquiryOpen] = useState(false)
+  const [inquiryForm, setInquiryForm] = useState<InquiryFormState>(INITIAL_INQUIRY)
+  const [submittingInquiry, setSubmittingInquiry] = useState(false)
+  const [inquirySubmitted, setInquirySubmitted] = useState(false)
+
+  const copy = storefrontDictionary[language]
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem('madeena-storefront-lang')
+      setLanguage(resolveStorefrontLanguage(saved ?? navigator.language))
+    }
+  }, [])
+
+  function changeLanguage(next: StorefrontLanguage) {
+    setLanguage(next)
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('madeena-storefront-lang', next)
+    }
+  }
+
+  async function loadProducts() {
+    setLoading(true)
+    try {
+      const response = await fetch('/api/gallery')
+      const data = await response.json()
+      setProducts(data.products || [])
+      setCategories(data.categories || [])
+    } catch {
+      toast.error('Failed to load fabric catalog')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void loadProducts()
+  }, [])
 
   const filteredProducts = useMemo(() => {
     let result = products
 
     if (showFavoritesOnly) {
-      result = result.filter(p => favorites.has(p.id))
+      result = result.filter((p) => favorites.has(p.id))
     }
 
     if (selectedCategory) {
-      result = result.filter(p => p.category?.id === selectedCategory)
+      result = result.filter((p) => p.category?.id === selectedCategory)
     }
 
-    if (search) {
-      const searchLower = search.toLowerCase()
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(searchLower) ||
-        p.sku.toLowerCase().includes(searchLower) ||
-        p.design.toLowerCase().includes(searchLower)
+    if (search.trim()) {
+      const q = search.trim().toLowerCase()
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.design.toLowerCase().includes(q) ||
+          p.color.toLowerCase().includes(q)
       )
     }
 
     return result
   }, [products, selectedCategory, search, showFavoritesOnly, favorites])
 
-  async function loadProducts() {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams()
-      const response = await fetch(`/api/gallery?${params.toString()}`)
-      const data = await response.json()
-      setProducts(data.products || [])
-      setCategories(data.categories || [])
-    } catch {
-      toast.error('Failed to load products')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { void loadProducts() }, [])
-
   function toggleFavorite(productId: string) {
-    setFavorites(prev => {
+    setFavorites((prev) => {
       const next = new Set(prev)
       if (next.has(productId)) {
         next.delete(productId)
-        toast.success('Removed from favorites')
+        toast.success('Removed from saved swatches')
       } else {
         next.add(productId)
-        toast.success('Added to favorites')
+        toast.success('Saved to swatch list')
       }
       return next
     })
   }
 
-  function getStockStatus(product: ProductItem) {
+  function getStockInfo(product: ProductItem) {
     const total = (product.stocks || []).reduce((sum, item) => sum + item.quantity, 0)
-    if (total <= 0) return { label: 'Out of Stock', variant: 'rose' as const, available: false }
-    if (total <= product.lowStockAt) return { label: 'Low Stock', variant: 'saffron' as const, available: true }
-    return { label: 'In Stock', variant: 'emerald' as const, available: true }
+    if (total <= 0) {
+      return { label: 'Out of Stock', badge: 'badge-danger', total, available: false }
+    }
+    if (total <= product.lowStockAt) {
+      return { label: `Low · ${total} ${product.unit}`, badge: 'badge-warning', total, available: true }
+    }
+    return { label: `In Stock · ${total} ${product.unit}`, badge: 'badge-success', total, available: true }
   }
 
-  function estimatePrice(product: ProductItem) {
+  function formatPrice(product: ProductItem) {
     if (product.retailPrice == null) return 'Price on request'
     return formatCurrency(product.retailPrice)
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-base">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, ease: 'linear', repeat: Infinity }}
-          className="h-12 w-12 rounded-full border-4 border-primary border-t-transparent"
-        />
-      </div>
-    )
+  function openQuickView(product: ProductItem) {
+    setSelectedProduct(product)
+    setInquiryOpen(false)
+    setInquirySubmitted(false)
+    setInquiryForm(INITIAL_INQUIRY)
   }
 
+  async function submitInquiry(e: FormEvent) {
+    e.preventDefault()
+    if (!selectedProduct) return
+    setSubmittingInquiry(true)
+    try {
+      const res = await fetch('/api/customer-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: inquiryForm.customerName.trim(),
+          customerEmail: inquiryForm.customerEmail.trim() || undefined,
+          customerPhone: inquiryForm.customerPhone.trim(),
+          items: [
+            {
+              productId: selectedProduct.id,
+              quantity: Math.max(1, Number(inquiryForm.quantity) || 1),
+              colorPreference: selectedProduct.color,
+            },
+          ],
+          notes: inquiryForm.note.trim() || `Catalog inquiry for ${selectedProduct.sku}`,
+        }),
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.error || 'Could not submit inquiry')
+      }
+      setInquirySubmitted(true)
+      toast.success('Fabric inquiry submitted! Our team will contact you shortly.')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to submit inquiry')
+    } finally {
+      setSubmittingInquiry(false)
+    }
+  }
+
+  const marqueeTags = useMemo(() => {
+    const names = categories.map((c) => c.name.toUpperCase())
+    return names.length >= 3
+      ? [...names, 'LIVE BRANCH AVAILABILITY', 'WHOLESALE & RETAIL']
+      : ['PURE SILK', 'HANDLOOM COTTON', 'LINEN WEAVES', 'BRIDAL COLLECTION', 'LIVE STOCK SYNC']
+  }, [categories])
+
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={pageTransition}
-      className="min-h-screen bg-gradient-to-br from-surface-base via-surface-elevated to-surface-base"
-    >
-      {/* Header */}
-      <div className="border-b border-border-base bg-surface-card/50 backdrop-blur-xl">
-        <div className="container mx-auto px-6 py-8">
-          <div className="mb-6">
-            <div className="mb-2 flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-accent-saffron" />
-              <h1 className="font-heading text-4xl font-bold tracking-tight text-text-primary">
-                Textile Gallery
-              </h1>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
+      {/* Sticky Atelier Storefront Header */}
+      <header className="glass-nav sticky top-0 z-40">
+        <div className="atelier-container flex h-16 items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-ink)]"
+              aria-label="Back to home"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <Link href="/gallery" className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border-[1.5px] border-[var(--border-ink)] bg-[var(--primary)] font-display text-sm font-bold text-[var(--primary-fg)] shadow-[var(--shadow-brutal-sm)]">
+                M
+              </div>
+              <div className="hidden sm:block">
+                <p className="font-display text-sm font-bold leading-none">MADEENA ATELIER</p>
+                <p className="mt-0.5 font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  Live Fabric Catalog
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Language Switcher (EN / SI / TA) */}
+            <div
+              className="hidden items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:flex"
+              role="group"
+              aria-label="Storefront language"
+            >
+              <Globe2 className="ml-1.5 h-3.5 w-3.5 text-[var(--text-muted)]" />
+              {STOREFRONT_LANGUAGES.map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => changeLanguage(lang)}
+                  className={`rounded-lg px-2 py-1 font-mono text-[11px] font-bold uppercase transition-colors ${
+                    language === lang
+                      ? 'bg-[var(--highlight)] text-[#111111]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {STOREFRONT_LANGUAGE_LABELS[lang]}
+                </button>
+              ))}
             </div>
-            <p className="text-text-secondary">
-              Explore our premium collection of {products.length} exquisite fabrics
+
+            <ThemeToggle />
+
+            <Link href="/customer/login" className="btn-primary btn-sm">
+              <LogIn className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Customer Portal</span>
+              <span className="sm:hidden">Portal</span>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Editorial Storefront Hero */}
+      <section className="atelier-container pb-8 pt-10">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <span className="badge-lime">
+              <Sparkles className="h-3.5 w-3.5" />
+              {copy.brandTag}
+            </span>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.04] tracking-[-0.03em] sm:text-5xl">
+              {copy.heroTitle}
+            </h1>
+            <p className="mt-3 text-base leading-7 text-[var(--text-secondary)]">
+              {copy.heroBody}
             </p>
           </div>
 
-          {/* Search & Filters */}
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            {/* Search */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted" />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-xl border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+              <p className="font-mono text-2xl font-bold tabular-nums text-[var(--text-primary)]">
+                {products.length}
+              </p>
+              <p className="font-mono text-[11px] uppercase text-[var(--text-muted)]">
+                Live Fabrics
+              </p>
+            </div>
+            <div className="rounded-xl border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+              <p className="font-mono text-2xl font-bold tabular-nums text-[var(--primary)]">
+                {categories.length}
+              </p>
+              <p className="font-mono text-[11px] uppercase text-[var(--text-muted)]">
+                Collections
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Scroll-Velocity Category Ticker */}
+      <KineticMarquee items={marqueeTags} baseVelocity={-2.5} variant="lime" />
+
+      {/* Search & Filter Command Bar */}
+      <section className="atelier-container py-8">
+        <div className="rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[var(--surface)] p-4 shadow-[var(--shadow-brutal-sm)]">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
+                id="gallery-search"
+                name="search"
                 type="text"
-                placeholder="Search by name, SKU, or design..."
+                placeholder="Search by fabric name, SKU, color, or weave design..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-lg border border-border-base bg-surface-elevated/50 py-3 pl-12 pr-4 text-text-primary placeholder:text-text-muted focus:border-border-accent focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="input pl-10 pr-10"
               />
               {search && (
                 <button
+                  type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary"
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               )}
             </div>
 
-            {/* Favorites Toggle */}
-            <LuxuryButton
-              variant={showFavoritesOnly ? 'accent' : 'secondary'}
-              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+            <button
+              type="button"
+              onClick={() => setShowFavoritesOnly((prev) => !prev)}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-[1.5px] px-4 py-2 text-sm font-semibold transition-all ${
+                showFavoritesOnly
+                  ? 'border-[var(--border-ink)] bg-[var(--highlight)] text-[#111111]'
+                  : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-primary)] hover:border-[var(--border-ink)]'
+              }`}
             >
-              <Heart className={cn('h-4 w-4', showFavoritesOnly && 'fill-current')} />
-              Favorites ({favorites.size})
-            </LuxuryButton>
+              <Heart className={`h-4 w-4 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+              Saved ({favorites.size})
+            </button>
           </div>
 
           {/* Category Pills */}
-          <motion.div variants={staggerContainer} className="mt-6 flex flex-wrap gap-2">
-            <motion.button
-              variants={fadeUp}
+          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
               onClick={() => setSelectedCategory('')}
-              className={cn(
-                'rounded-full border px-4 py-2 text-sm font-medium transition-all',
-                !selectedCategory
-                  ? 'border-primary bg-primary text-white shadow-glow-indigo'
-                  : 'border-border-base bg-surface-elevated text-text-secondary hover:border-border-accent hover:text-text-primary'
-              )}
+              className={`min-h-9 rounded-lg border px-3.5 py-1.5 text-xs font-bold transition-all ${
+                selectedCategory === ''
+                  ? 'border-[var(--border-ink)] bg-[var(--primary)] text-[var(--primary-fg)]'
+                  : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border-ink)] hover:text-[var(--text-primary)]'
+              }`}
             >
-              All Categories
-            </motion.button>
+              All Fabrics ({products.length})
+            </button>
             {categories.map((cat) => (
-              <motion.button
+              <button
                 key={cat.id}
-                variants={fadeUp}
+                type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={cn(
-                  'rounded-full border px-4 py-2 text-sm font-medium transition-all',
+                className={`inline-flex min-h-9 items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-bold transition-all ${
                   selectedCategory === cat.id
-                    ? 'border-primary bg-primary text-white shadow-glow-indigo'
-                    : 'border-border-base bg-surface-elevated text-text-secondary hover:border-border-accent hover:text-text-primary'
-                )}
+                    ? 'border-[var(--border-ink)] bg-[var(--primary)] text-[var(--primary-fg)]'
+                    : 'border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border-ink)] hover:text-[var(--text-primary)]'
+                }`}
               >
+                <span
+                  className="h-2.5 w-2.5 rounded-full border border-black/20"
+                  style={{ backgroundColor: cat.color || '#1E7B59' }}
+                />
                 {cat.name}
-              </motion.button>
+              </button>
             ))}
-          </motion.div>
+          </div>
         </div>
-      </div>
 
-      {/* Products Grid */}
-      <div className="container mx-auto px-6 py-12">
-        <AnimatePresence mode="wait">
-          {filteredProducts.length === 0 ? (
-            <motion.div
-              key="empty"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="flex flex-col items-center justify-center py-20 text-center"
-            >
-              <div className="mb-4 rounded-full bg-surface-card p-6">
-                <Filter className="h-12 w-12 text-text-muted" />
+        {/* Product Grid */}
+        {loading ? (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[360px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+              >
+                <div className="shimmer-skeleton h-48 w-full" />
+                <div className="shimmer-skeleton mt-4 h-5 w-3/4" />
+                <div className="shimmer-skeleton mt-2 h-4 w-1/2" />
+                <div className="shimmer-skeleton mt-6 h-9 w-full" />
               </div>
-              <h3 className="mb-2 font-heading text-2xl font-bold text-text-primary">
-                No products found
-              </h3>
-              <p className="text-text-secondary">
-                Try adjusting your filters or search query
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="grid"
-              variants={staggerContainer}
-              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="mt-10 rounded-2xl border-[1.5px] border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
+            <Layers3 className="mx-auto h-10 w-10 text-[var(--text-muted)]" />
+            <h2 className="mt-4 font-display text-2xl font-bold">No matching fabrics found</h2>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              Try clearing your search query or switching to another fabric collection.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('')
+                setSelectedCategory('')
+                setShowFavoritesOnly(false)
+              }}
+              className="btn-primary mt-6"
             >
-              {filteredProducts.map((product) => {
-                const stockStatus = getStockStatus(product)
-                const imageUrls = parseImages(product.images)
-                const mainImage = imageUrls[0] || '/placeholder-fabric.jpg'
-                
-                return (
-                  <motion.div key={product.id} variants={gridItem}>
-                    <GlassCard
-                      padding="none"
-                      hover
-                      onClick={() => setSelectedProduct(product)}
-                      className="group overflow-hidden"
-                    >
-                      {/* Image */}
-                      <div className="relative aspect-square overflow-hidden bg-surface-elevated">
-                        <img
-                          src={mainImage}
-                          alt={product.name}
-                          className="h-full w-full object-cover transition-transform duration-slow group-hover:scale-110"
-                        />
-                        
-                        {/* Favorite Button */}
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredProducts.map((product) => {
+              const images = parseImages(product.images)
+              const mainImage = images[0]
+              const stock = getStockInfo(product)
+              const isFav = favorites.has(product.id)
+
+              return (
+                <BentoFlipCard
+                  key={product.id}
+                  minHeightClass="min-h-[370px]"
+                  ariaLabel={`${product.name} — hover or activate to view weave specs`}
+                  front={
+                    <article className="flex h-full flex-col overflow-hidden rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[var(--surface)] shadow-[var(--shadow-brutal-sm)]">
+                      {/* Swatch / Fabric Image */}
+                      <div className="relative h-52 w-full overflow-hidden border-b border-[var(--border)] bg-[var(--surface-muted)]">
+                        {mainImage ? (
+                          <img
+                            src={mainImage}
+                            alt={product.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div
+                            className="flex h-full w-full flex-col items-center justify-center gap-2"
+                            style={{
+                              background: `linear-gradient(135deg, ${product.colorHex || '#1E7B59'}30 0%, ${product.colorHex || '#1E7B59'}75 100%)`,
+                            }}
+                          >
+                            <div
+                              className="h-14 w-14 rounded-2xl border-2 border-[#111111] shadow-[var(--shadow-brutal-sm)]"
+                              style={{ backgroundColor: product.colorHex || '#1E7B59' }}
+                            />
+                            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                              {product.color}
+                            </span>
+                          </div>
+                        )}
+
+                        <span className={`absolute left-3 top-3 ${stock.badge}`}>
+                          {stock.label}
+                        </span>
+
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation()
                             toggleFavorite(product.id)
                           }}
-                          className="absolute right-3 top-3 rounded-full bg-surface-base/80 p-2 backdrop-blur-sm transition-all hover:bg-surface-card hover:scale-110"
+                          aria-label={isFav ? 'Remove from favorites' : 'Save swatch'}
+                          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-ink)] bg-[var(--surface)]/95 text-[var(--text-primary)] transition-transform hover:scale-105"
                         >
                           <Heart
-                            className={cn(
-                              'h-4 w-4 transition-colors',
-                              favorites.has(product.id)
-                                ? 'fill-semantic-error text-semantic-error'
-                                : 'text-text-secondary'
-                            )}
+                            className={`h-4 w-4 ${isFav ? 'fill-red-500 text-red-500' : ''}`}
                           />
                         </button>
+                      </div>
 
-                        {/* Stock Badge */}
-                        <div className="absolute bottom-3 left-3">
-                          <span className={cn(
-                            'inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-sm',
-                            stockStatus.variant === 'emerald' && 'border-semantic-success/30 bg-semantic-success/10 text-semantic-success',
-                            stockStatus.variant === 'saffron' && 'border-semantic-warning/30 bg-semantic-warning/10 text-semantic-warning',
-                            stockStatus.variant === 'rose' && 'border-semantic-error/30 bg-semantic-error/10 text-semantic-error'
-                          )}>
-                            {stockStatus.label}
+                      {/* Card Body */}
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
+                              {product.category?.name || 'Atelier'}
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--text-muted)]">
+                              <RotateCw className="h-3 w-3" /> Flip
+                            </span>
+                          </div>
+                          <h3 className="mt-1 line-clamp-1 font-display text-lg font-bold text-[var(--text-primary)]">
+                            {product.name}
+                          </h3>
+                          <p className="mt-1 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                            <span
+                              className="h-3 w-3 shrink-0 rounded-full border border-[var(--border-ink)]"
+                              style={{ backgroundColor: product.colorHex || '#1E7B59' }}
+                            />
+                            <span className="truncate">
+                              {[product.color, product.design].filter(Boolean).join(' · ') || 'Standard Weave'}
+                            </span>
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex items-end justify-between border-t border-[var(--border)] pt-3">
+                          <div>
+                            {product.retailPrice != null && product.unit ? (
+                              <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                                Per {product.unit}
+                              </p>
+                            ) : (
+                              <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                                Pricing
+                              </p>
+                            )}
+                            <p className="font-mono text-base font-bold tabular-nums text-[var(--text-primary)]">
+                              {formatPrice(product)}
+                            </p>
+                          </div>
+                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                            {product.sku}
                           </span>
                         </div>
                       </div>
+                    </article>
+                  }
+                  back={
+                    <div className="flex h-full flex-col justify-between rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[#111111] p-5 text-[#F5F5F0] shadow-[var(--shadow-brutal-sm)] dark:bg-[#1C1F1C]">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-[var(--highlight)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#111111]">
+                            {product.sku}
+                          </span>
+                          <span className="font-mono text-[11px] text-[var(--highlight)]">
+                            {stock.available ? 'AVAILABLE' : 'OUT'}
+                          </span>
+                        </div>
 
-                      {/* Content */}
-                      <div className="p-5">
-                        <h3 className="mb-1 font-heading text-lg font-bold text-text-primary line-clamp-1 group-hover:text-primary transition-colors">
+                        <h3 className="mt-3 font-display text-xl font-bold text-white">
                           {product.name}
                         </h3>
-                        <p className="mb-3 text-sm text-text-secondary line-clamp-1">
-                          {product.design} • {product.color}
+                        <p className="mt-2 line-clamp-3 text-xs leading-6 text-[#C4C4BC]">
+                          {product.description ||
+                            `${product.design} weave in ${product.color}. Available for wholesale bolts and retail meter orders.`}
                         </p>
-                        
-                        <div className="flex items-center justify-between">
-                          <span className="font-heading text-xl font-bold text-accent-saffron">
-                            {estimatePrice(product)}
-                          </span>
-                          <span className="text-xs text-text-muted">
-                            SKU: {product.sku}
-                          </span>
-                        </div>
-                      </div>
-                    </GlassCard>
-                  </motion.div>
-                )
-              })}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
 
-      {/* Product Detail Modal */}
+                        <dl className="mt-4 grid grid-cols-2 gap-2 font-mono text-xs">
+                          <div className="rounded-lg bg-white/10 p-2.5">
+                            <dt className="text-[10px] opacity-70">DESIGN</dt>
+                            <dd className="mt-0.5 truncate font-semibold text-white">
+                              {product.design}
+                            </dd>
+                          </div>
+                          <div className="rounded-lg bg-white/10 p-2.5">
+                            <dt className="text-[10px] opacity-70">STOCK</dt>
+                            <dd className="mt-0.5 font-semibold tabular-nums text-white">
+                              {stock.total} {product.unit}
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            openQuickView(product)
+                          }}
+                          className="btn-lime flex-1 py-2.5 text-xs"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Inspect &amp; Inquire
+                        </button>
+                      </div>
+                    </div>
+                  }
+                />
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Quick View + Direct Order Inquiry Modal */}
       <AnimatePresence>
         {selectedProduct && (
           <motion.div
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            variants={modalBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="modal-overlay"
             onClick={() => setSelectedProduct(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-surface-overlay p-4 backdrop-blur-md"
           >
             <motion.div
-              variants={modalContent}
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl max-h-[90vh] overflow-auto"
+              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-[1.5px] border-[var(--border-ink)] bg-[var(--surface)] text-[var(--text-primary)] shadow-[var(--shadow-lg)]"
             >
-              <GlassCard padding="lg" variant="glow">
-                <div className="grid gap-8 md:grid-cols-2">
-                  {/* Image Gallery */}
-                  <div className="space-y-4">
-                    {parseImages(selectedProduct.images).map((img, idx) => (
-                      <img
-                        key={idx}
-                        src={img}
-                        alt={`${selectedProduct.name} ${idx + 1}`}
-                        className="w-full rounded-lg"
+              <button
+                type="button"
+                onClick={() => setSelectedProduct(null)}
+                aria-label="Close modal"
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-ink)] bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="grid sm:grid-cols-2">
+                {/* Left Visual */}
+                <div className="relative min-h-[240px] border-b border-[var(--border)] bg-[var(--surface-muted)] sm:border-b-0 sm:border-r">
+                  {parseImages(selectedProduct.images)[0] ? (
+                    <img
+                      src={parseImages(selectedProduct.images)[0]}
+                      alt={selectedProduct.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 p-6"
+                      style={{
+                        background: `linear-gradient(135deg, ${selectedProduct.colorHex || '#1E7B59'}35, ${selectedProduct.colorHex || '#1E7B59'}80)`,
+                      }}
+                    >
+                      <div
+                        className="h-20 w-20 rounded-2xl border-2 border-[#111111] shadow-[var(--shadow-brutal)]"
+                        style={{ backgroundColor: selectedProduct.colorHex || '#1E7B59' }}
                       />
-                    ))}
-                  </div>
-
-                  {/* Details */}
-                  <div>
-                    <div className="mb-6">
-                      <h2 className="font-heading text-3xl font-bold text-text-primary mb-2">
-                        {selectedProduct.name}
-                      </h2>
-                      <p className="text-text-secondary">
-                        {selectedProduct.design} • {selectedProduct.color}
-                      </p>
+                      <span className="font-mono text-xs font-bold uppercase">
+                        {selectedProduct.color}
+                      </span>
                     </div>
-
-                    {selectedProduct.description && (
-                      <p className="mb-6 text-text-secondary">
-                        {selectedProduct.description}
-                      </p>
-                    )}
-
-                    <div className="mb-6 space-y-3">
-                      <div className="flex justify-between">
-                        <span className="text-text-secondary">SKU</span>
-                        <span className="font-medium text-text-primary">{selectedProduct.sku}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-secondary">Unit</span>
-                        <span className="font-medium text-text-primary">{selectedProduct.unit}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-secondary">Estimated Price</span>
-                        <span className="font-heading text-xl font-bold text-accent-saffron">
-                          {estimatePrice(selectedProduct)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <LuxuryButton variant="primary" className="flex-1">
-                        <ShoppingBag className="h-4 w-4" />
-                        Request Quote
-                      </LuxuryButton>
-                      <LuxuryButton
-                        variant="secondary"
-                        onClick={() => toggleFavorite(selectedProduct.id)}
-                      >
-                        <Heart
-                          className={cn(
-                            'h-4 w-4',
-                            favorites.has(selectedProduct.id) && 'fill-current text-semantic-error'
-                          )}
-                        />
-                      </LuxuryButton>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
-                {/* Close Button */}
-                <button
-                  onClick={() => setSelectedProduct(null)}
-                  className="absolute right-4 top-4 rounded-full bg-surface-elevated p-2 text-text-secondary transition-all hover:bg-surface-hover hover:text-text-primary"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </GlassCard>
+                {/* Right Details / Inquiry Form */}
+                <div className="p-6">
+                  {inquirySubmitted ? (
+                    <div className="flex h-full flex-col items-center justify-center py-6 text-center">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--positive-tint)] text-[var(--positive)]">
+                        <CheckCircle2 className="h-6 w-6" />
+                      </div>
+                      <h3 className="mt-4 font-display text-xl font-bold">Inquiry Sent</h3>
+                      <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                        We received your request for <strong>{selectedProduct.name}</strong>. Our
+                        sales desk will confirm stock &amp; pricing shortly.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProduct(null)}
+                        className="btn-primary mt-6 w-full"
+                      >
+                        Back to Catalog
+                      </button>
+                    </div>
+                  ) : inquiryOpen ? (
+                    <form onSubmit={submitInquiry} className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display text-lg font-bold">Request Fabric Quote</h3>
+                        <button
+                          type="button"
+                          onClick={() => setInquiryOpen(false)}
+                          className="text-xs font-semibold text-[var(--primary)] hover:underline"
+                        >
+                          ← Back
+                        </button>
+                      </div>
+                      <input
+                        required
+                        className="input"
+                        placeholder="Your full name *"
+                        value={inquiryForm.customerName}
+                        onChange={(e) =>
+                          setInquiryForm((f) => ({ ...f, customerName: e.target.value }))
+                        }
+                      />
+                      <input
+                        required
+                        className="input"
+                        placeholder="Phone / WhatsApp number *"
+                        value={inquiryForm.customerPhone}
+                        onChange={(e) =>
+                          setInquiryForm((f) => ({ ...f, customerPhone: e.target.value }))
+                        }
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="email"
+                          className="input"
+                          placeholder="Email (optional)"
+                          value={inquiryForm.customerEmail}
+                          onChange={(e) =>
+                            setInquiryForm((f) => ({ ...f, customerEmail: e.target.value }))
+                          }
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          className="input font-mono"
+                          placeholder={`Qty (${selectedProduct.unit})`}
+                          value={inquiryForm.quantity}
+                          onChange={(e) =>
+                            setInquiryForm((f) => ({ ...f, quantity: e.target.value }))
+                          }
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        className="input"
+                        placeholder="Color notes, delivery branch, or wholesale inquiry..."
+                        value={inquiryForm.note}
+                        onChange={(e) => setInquiryForm((f) => ({ ...f, note: e.target.value }))}
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingInquiry}
+                        className="btn-primary w-full"
+                      >
+                        <Send className="h-4 w-4" />
+                        {submittingInquiry ? 'Submitting...' : 'Submit Inquiry'}
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+                          {selectedProduct.category?.name || 'Atelier'} · {selectedProduct.sku}
+                        </span>
+                        <h2 className="mt-1 font-display text-2xl font-bold">
+                          {selectedProduct.name}
+                        </h2>
+                        <p className="mt-1 font-mono text-xl font-bold tabular-nums text-[var(--text-primary)]">
+                          {formatPrice(selectedProduct)}{' '}
+                          <span className="text-xs font-normal text-[var(--text-muted)]">
+                            / {selectedProduct.unit}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={getStockInfo(selectedProduct).badge}>
+                          <PackageCheck className="h-3.5 w-3.5" />
+                          {getStockInfo(selectedProduct).label}
+                        </span>
+                        <span className="badge-gray">Design: {selectedProduct.design}</span>
+                      </div>
+
+                      {selectedProduct.description && (
+                        <p className="text-sm leading-6 text-[var(--text-secondary)]">
+                          {selectedProduct.description}
+                        </p>
+                      )}
+
+                      <div className="space-y-2.5 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setInquiryOpen(true)}
+                          className="btn-primary w-full"
+                        >
+                          <ShoppingBag className="h-4 w-4" />
+                          Request Quote / Order
+                        </button>
+                        <Link href="/customer/products" className="btn-secondary w-full">
+                          Open in Customer Cart
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   )
 }

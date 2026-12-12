@@ -76,15 +76,15 @@ export default function NewProductPage() {
     <div className="space-y-6 fade-in max-w-5xl mx-auto">
       <div className="flex items-center gap-4">
         <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-          <ArrowLeft className="w-5 h-5 text-slate-600" />
+          <ArrowLeft className="w-5 h-5 text-[var(--text-secondary)]" />
         </button>
-        <h1 className="text-2xl font-bold text-slate-900">Add New Product</h1>
+        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Add New Product</h1>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
         {/* Master Section */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Product Details</h2>
+        <div className="bg-[var(--surface)] p-6 rounded-xl shadow-sm border border-[var(--border)] space-y-4">
+          <h2 className="text-lg font-semibold text-[var(--text-primary)] border-b pb-2">Product Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="label">Product Name *</label>
@@ -107,9 +107,9 @@ export default function NewProductPage() {
         </div>
 
         {/* Detail Section - Variants */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 space-y-4">
+        <div className="bg-[var(--surface)] p-6 rounded-xl shadow-sm border border-[var(--border)] space-y-4">
           <div className="flex items-center justify-between border-b pb-2">
-            <h2 className="text-lg font-semibold text-slate-800">Product Variants</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Product Variants</h2>
             <button 
               type="button" 
               onClick={() => append({
@@ -137,7 +137,7 @@ export default function NewProductPage() {
 
           <div className="space-y-6">
             {fields.map((field, index) => (
-              <div key={field.id} className="p-4 border rounded-lg bg-slate-50 relative group">
+              <div key={field.id} className="p-4 border rounded-lg bg-[var(--surface-muted)] relative group">
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                   {fields.length > 1 && (
                     <button type="button" onClick={() => remove(index)} className="p-1.5 text-red-500 hover:bg-red-50 rounded">
@@ -146,7 +146,7 @@ export default function NewProductPage() {
                   )}
                 </div>
                 
-                <h3 className="font-medium text-slate-700 mb-3">Variant #{index + 1}</h3>
+                <h3 className="font-medium text-[var(--text-secondary)] mb-3">Variant #{index + 1}</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div>

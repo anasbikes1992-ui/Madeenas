@@ -53,8 +53,8 @@ export default function NotificationsPage() {
     <div className="space-y-6 fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
-          <p className="text-sm text-slate-500">Track approvals, dispatches, finance review events, and user alerts</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Notifications</h1>
+          <p className="text-sm text-[var(--text-muted)]">Track approvals, dispatches, finance review events, and user alerts</p>
         </div>
 
         <div className="flex gap-2">
@@ -79,24 +79,24 @@ export default function NotificationsPage() {
       <div className="space-y-3">
         {loading ? (
           [...Array(5)].map((_, i) => (
-            <div key={i} className="card h-24 animate-pulse bg-slate-100" />
+            <div key={i} className="card h-24 animate-pulse bg-[var(--surface-muted)]" />
           ))
         ) : notifications.length === 0 ? (
           <div className="card text-center py-14">
             <div className="text-5xl mb-3">🔔</div>
-            <p className="text-slate-500">No notifications found for this filter.</p>
+            <p className="text-[var(--text-muted)]">No notifications found for this filter.</p>
           </div>
         ) : (
           notifications.map((n) => (
-            <div key={n.id} className={`card border ${n.isRead ? 'border-slate-100' : 'border-indigo-200 bg-indigo-50/40'}`}>
+            <div key={n.id} className={`card border ${n.isRead ? 'border-[var(--border)]' : 'border-[var(--primary)]/30 bg-indigo-50/40'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-slate-900">{n.title}</p>
+                    <p className="font-semibold text-[var(--text-primary)]">{n.title}</p>
                     <span className={TYPE_STYLES[n.type] || 'badge-gray'}>{n.type}</span>
                     {!n.isRead && <span className="badge-indigo">NEW</span>}
                   </div>
-                  <p className="text-sm text-slate-600">{n.message}</p>
+                  <p className="text-sm text-[var(--text-secondary)]">{n.message}</p>
                   <p className="text-xs text-slate-400">{formatDate(n.createdAt, { dateStyle: 'medium', timeStyle: 'short' } as any)}</p>
                 </div>
                 <div className="flex flex-col gap-2">

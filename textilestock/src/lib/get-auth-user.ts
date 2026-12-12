@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { auth } from './auth'
 import { verifyMobileToken } from './mobile-auth'
+import { prisma } from './db'
 
 export interface AuthUser {
   id: string
@@ -12,12 +13,9 @@ export interface AuthUser {
 /**
  * Resolves the authenticated user from either:
  * 1. A NextAuth session cookie (web users)
- * 2. A mobile JWT Bearer token (mobile app users)
- *
- * Returns null if neither is present or valid.
+ * 2. A mobile JWT Bearer token (mobile app users, verified against active DB user)
  */
 export async function getAuthUser(request: NextRequest): Promise<AuthUser | null> {
-  // 1. Try NextAuth session (web users via cookies)
   const session = await auth()
   if (session?.user?.id) {
     return {
@@ -28,7 +26,6 @@ export async function getAuthUser(request: NextRequest): Promise<AuthUser | null
     }
   }
 
-  // 2. Try mobile JWT Bearer token
   const authHeader = request.headers.get('authorization') || ''
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
   if (!token) return null
@@ -36,11 +33,16 @@ export async function getAuthUser(request: NextRequest): Promise<AuthUser | null
   try {
     const mobileUser = await verifyMobileToken(token)
     if (!mobileUser.sub) return null
+    const dbUser = await prisma.user.findUnique({
+      where: { id: mobileUser.sub },
+      select: { id: true, role: true, email: true, locationId: true, isActive: true },
+    })
+    if (!dbUser || !dbUser.isActive) return null
     return {
-      id: mobileUser.sub,
-      role: mobileUser.role ?? '',
-      email: mobileUser.email,
-      locationId: mobileUser.locationId,
+      id: dbUser.id,
+      role: dbUser.role ?? '',
+      email: dbUser.email,
+      locationId: dbUser.locationId,
     }
   } catch {
     return null

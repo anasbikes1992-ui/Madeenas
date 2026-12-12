@@ -3,17 +3,19 @@ import { useState, FormEvent, useEffect, Suspense } from 'react'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { getDashboardPath } from '@/lib/constants'
+import ThemeToggle from '@/components/ThemeToggle'
 
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Handle NextAuth error codes passed via query string
   useEffect(() => {
     const authError = searchParams.get('error')
     if (authError === 'Configuration') {
@@ -42,55 +44,76 @@ function LoginForm() {
         setError('Invalid email or password.')
       }
     } else if (result?.ok) {
-      // Get session to determine role-based redirect
       const session = await getSession()
-      const role = (session?.user as any)?.role || ''
+      const role = (session?.user as { role?: string })?.role || ''
       router.push(getDashboardPath(role))
       router.refresh()
     }
   }
 
   return (
-    <div className="rounded-[2rem] border border-slate-200/80 bg-white p-6 shadow-[0_24px_90px_rgba(15,23,42,0.08)] sm:p-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
+    <div className="atelier-card p-6 sm:p-8">
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-black text-slate-950">Sign in</h2>
-          <p className="mt-1 text-sm text-slate-500">Staff, customers, and management all sign in here.</p>
+          <span className="section-label">UNIFIED SIGN IN</span>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)]">
+            Access Madeena
+          </h2>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Staff, managers, finance, and customers all sign in here.
+          </p>
         </div>
-        <Link href="/gallery" className="text-sm font-semibold text-indigo-600 hover:underline">
-          Browse gallery →
+        <Link
+          href="/gallery"
+          className="shrink-0 font-mono text-xs font-bold text-[var(--primary)] hover:underline"
+        >
+          Catalog →
         </Link>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="form-group">
-          <label htmlFor="email" className="label">Email address</label>
+          <label htmlFor="email" className="label">
+            Email address
+          </label>
           <input
             id="email"
             type="email"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
             className="input"
-            placeholder="you@company.com"
+            placeholder="you@madeenatextiles.com"
           />
         </div>
         <div className="form-group">
-          <label htmlFor="password" className="label">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            className="input"
-            placeholder="••••••••"
-          />
+          <label htmlFor="password" className="label">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              className="input pr-11"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-xl border border-[var(--negative)]/30 bg-[var(--negative-tint)] px-4 py-3 text-sm font-medium text-[var(--negative)]">
             {error}
           </div>
         )}
@@ -100,93 +123,112 @@ function LoginForm() {
           className="btn-primary w-full justify-center py-3 text-base"
         >
           {loading ? (
-            <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-            </svg>
-          ) : 'Sign in'}
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          ) : (
+            <>
+              Sign in
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
         </button>
       </form>
-
-      {/*
-        The click-to-fill "demo accounts" panel is gone. It listed real
-        addresses — including the owner's — next to their plaintext passwords.
-        Although it was dev-gated and stripped from production builds, the
-        credentials still lived in source control, and any non-production
-        deployment handed out a working super-admin login.
-      */}
     </div>
   )
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.18),transparent_28%),linear-gradient(180deg,#0f172a_0%,#111827_38%,#f8fafc_38%,#ffffff_100%)] px-6 py-8 lg:px-10 lg:py-10">
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl gap-8 lg:grid-cols-[1fr_0.92fr] lg:items-center">
-        <section className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_55%,#312e81_100%)] p-8 text-white shadow-[0_30px_120px_rgba(15,23,42,0.3)] sm:p-10 lg:p-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(34,211,238,0.28),transparent_22%),radial-gradient(circle_at_18%_18%,rgba(255,255,255,0.12),transparent_18%)]" aria-hidden="true" />
-          <div className="relative flex h-full flex-col justify-between gap-10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-lg font-black">MT</div>
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-100">Nexus Inventory</p>
-                <p className="text-sm text-indigo-100">Secure staff, customer, and management access</p>
-              </div>
+    <div className="min-h-screen bg-[var(--bg)] px-4 py-8 text-[var(--text-primary)] sm:px-6 lg:px-10">
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        {/* Left Editorial Panel */}
+        <section className="relative overflow-hidden rounded-3xl border-[1.5px] border-[var(--border-ink)] bg-[#111111] p-8 text-[#F5F5F0] shadow-[var(--shadow-brutal-lg)] sm:p-10 lg:p-12 dark:bg-[#181A18]">
+          <div className="flex h-full flex-col justify-between gap-10">
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/" className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--highlight)] bg-[var(--primary)] font-display text-lg font-bold text-white">
+                  M
+                </div>
+                <div>
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.2em] text-white">
+                    Madeena Textiles
+                  </p>
+                  <p className="font-mono text-[11px] text-[#B8B8B0]">
+                    Kinetic Atelier Operations
+                  </p>
+                </div>
+              </Link>
+              <span className="rounded-full bg-[var(--highlight)] px-3 py-1 font-mono text-[11px] font-bold text-[#111111]">
+                ROLE-AWARE
+              </span>
             </div>
 
-            <div className="max-w-2xl space-y-5">
-              <p className="inline-flex rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-cyan-100">
-                Operational workspace
-              </p>
-              <h1 className="text-4xl font-black leading-[0.95] sm:text-5xl lg:text-6xl">
-                Sign in to manage sales, stock, customer requests, and finance in one place.
+            <div className="max-w-xl space-y-4">
+              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[var(--highlight)]">
+                <ShieldCheck className="h-4 w-4" />
+                Zero-Trust RBAC Workspace
+              </div>
+              <h1 className="font-display text-4xl font-bold leading-[1.02] tracking-tight text-white sm:text-5xl">
+                One sign-in for sales, stock, RFID, and finance.
               </h1>
-              <p className="max-w-xl text-base leading-8 text-indigo-100 sm:text-lg">
-                Customers land in the gallery. Staff and management land in the dashboard matching their role. One login form, role-aware routing.
+              <p className="text-base leading-7 text-[#B8B8B0]">
+                You are automatically routed to your role&apos;s workspace — from warehouse transfers
+                and counter POS to finance ledgers or the customer storefront.
               </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                ['POS', 'Fast checkout'],
-                ['Orders', 'Customer quotes'],
-                ['Inventory', 'Stock-safe moves'],
+                ['POS + 18% VAT', 'Instant receipts'],
+                ['2-Phase Transfers', 'Zero shrinkage'],
+                ['UHF RFID', 'Sub-second audits'],
               ].map(([title, body]) => (
-                <div key={title} className="rounded-2xl border border-white/10 bg-white/8 p-4 backdrop-blur">
-                  <p className="text-sm font-semibold text-white">{title}</p>
-                  <p className="mt-1 text-sm text-indigo-100">{body}</p>
+                <div
+                  key={title}
+                  className="rounded-xl border border-white/15 bg-white/5 p-4"
+                >
+                  <p className="font-mono text-xs font-bold text-[var(--highlight)]">{title}</p>
+                  <p className="mt-1 text-xs text-[#D4D4CC]">{body}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
+        {/* Right Auth Card */}
         <section className="flex items-center justify-center">
           <div className="w-full max-w-md">
-            <div className="mb-6 flex items-center justify-between gap-4 lg:hidden">
-              <Link href="/" className="text-sm font-semibold text-indigo-600 hover:underline">
-                ← Back to home
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--primary)]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to home
               </Link>
-              <Link href="/signup" className="text-sm font-semibold text-indigo-600 hover:underline">
-                New customer sign up
-              </Link>
+              <ThemeToggle />
             </div>
 
-            <Suspense fallback={<div>Loading login...</div>}>
+            <Suspense
+              fallback={
+                <div className="atelier-card p-8 text-center font-mono text-xs text-[var(--text-muted)]">
+                  Loading sign-in...
+                </div>
+              }
+            >
               <LoginForm />
             </Suspense>
 
-            <div className="mt-6 space-y-3 text-center text-sm text-slate-500">
+            <div className="mt-6 space-y-2.5 text-center text-sm text-[var(--text-secondary)]">
               <p>
-                Need the product catalog?{' '}
-                <Link href="/gallery" className="font-medium text-indigo-600 hover:underline">
-                  Open the gallery →
+                Want to browse fabrics first?{' '}
+                <Link href="/gallery" className="font-semibold text-[var(--primary)] hover:underline">
+                  Open the Atelier Catalog →
                 </Link>
               </p>
               <p>
-                New customer?{' '}
-                <Link href="/signup" className="font-medium text-indigo-600 hover:underline">
-                  Create an account →
+                New buyer?{' '}
+                <Link href="/signup" className="font-semibold text-[var(--primary)] hover:underline">
+                  Create a customer account →
                 </Link>
               </p>
             </div>

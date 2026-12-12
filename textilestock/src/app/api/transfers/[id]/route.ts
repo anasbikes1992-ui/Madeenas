@@ -19,6 +19,12 @@ export async function GET(
   const { id } = await params
   const user = await getApiUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (
+    !hasPermission(user.role, 'inventory.read', user) &&
+    !hasPermission(user.role, 'stock.request', user)
+  ) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
 
   const transfer = await prisma.stockTransfer.findUnique({
     where: { id },
@@ -103,8 +109,17 @@ export async function PATCH(
     }
 
     if (action === 'reject' || action === 'cancel') {
+      const canApprove = hasPermission(role, 'stock.approve', user)
+      const isPendingRequester =
+        existing.status === 'PENDING' && existing.requestedBy === user.id
+      if (!canApprove && !isPendingRequester) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      }
+      const allowedStatuses: Array<'PENDING' | 'APPROVED'> = canApprove
+        ? ['PENDING', 'APPROVED']
+        : ['PENDING']
       const cancelled = await prisma.stockTransfer.updateMany({
-        where: { id, status: { in: ['PENDING', 'APPROVED'] } },
+        where: { id, status: { in: allowedStatuses } },
         data: { status: 'CANCELLED' },
       })
       if (cancelled.count === 0) {

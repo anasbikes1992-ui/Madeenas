@@ -328,7 +328,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               items: [
                 if (warehouses.isNotEmpty)
                   const DropdownMenuItem<String>(
-                    value: null,
+                    value: '__hdr_warehouses__',
                     enabled: false,
                     child: Text(
                       '— Warehouses —',
@@ -343,7 +343,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 ),
                 if (shops.isNotEmpty)
                   const DropdownMenuItem<String>(
-                    value: null,
+                    value: '__hdr_shops__',
                     enabled: false,
                     child: Text(
                       '— Shops —',
@@ -504,6 +504,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                     );
 
                     return Container(
+                      key: ObjectKey(item),
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -533,8 +534,11 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                                 IconButton(
                                   onPressed: () => _removeItem(index),
                                   icon: const Icon(Icons.close, size: 20),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
+                                  tooltip: 'Remove item',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
                                 ),
                             ],
                           ),

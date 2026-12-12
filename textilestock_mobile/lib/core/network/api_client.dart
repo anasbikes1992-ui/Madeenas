@@ -52,20 +52,25 @@ class ApiClient {
           return handler.next(options);
         },
         onError: (error, handler) async {
-          // Seamless USB (127.0.0.1:3001) -> Wi-Fi LAN (192.168.8.130:3001) failover
-          // so physical device keeps working even if USB cable / adb reverse is unplugged.
+          // Optional local-dev USB (127.0.0.1:3001) -> LAN failover when explicitly
+          // configured via --dart-define=LAN_FALLBACK_HOST=<host:port>.
+          const lanFallbackHost = String.fromEnvironment(
+            'LAN_FALLBACK_HOST',
+            defaultValue: '',
+          );
           final isNetworkRefused =
               error.type == DioExceptionType.connectionError ||
               error.type == DioExceptionType.connectionTimeout;
           final alreadyRetried =
               error.requestOptions.extra['lan_failover_retried'] == true;
-          if (isNetworkRefused &&
+          if (lanFallbackHost.isNotEmpty &&
+              isNetworkRefused &&
               !alreadyRetried &&
               error.requestOptions.baseUrl.contains('127.0.0.1:3001')) {
             final retryOpts = error.requestOptions;
             retryOpts.baseUrl = retryOpts.baseUrl.replaceFirst(
               '127.0.0.1:3001',
-              '192.168.8.130:3001',
+              lanFallbackHost,
             );
             retryOpts.extra['lan_failover_retried'] = true;
             try {

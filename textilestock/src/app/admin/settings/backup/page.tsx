@@ -76,12 +76,12 @@ export default function BackupPage() {
     <div className="space-y-8 fade-in max-w-4xl">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Backup &amp; Data</h1>
-        <p className="text-sm text-slate-500 mt-1">Export a full database snapshot as a JSON backup file.</p>
+        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Backup &amp; Data</h1>
+        <p className="text-sm text-[var(--text-muted)] mt-1">Export a full database snapshot as a JSON backup file.</p>
       </div>
 
       {/* Backup Card */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <div className="bg-[var(--surface)] rounded-2xl shadow-sm border border-[var(--border)] overflow-hidden">
         <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-6 text-white">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
@@ -120,12 +120,12 @@ export default function BackupPage() {
                 {result.preview?.map((t) => {
                   const Icon = TABLE_ICONS[t.table] || Database
                   return (
-                    <div key={t.table} className="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div key={t.table} className="p-3 bg-[var(--surface-muted)] rounded-lg border border-[var(--border)]">
                       <div className="flex items-center gap-2 mb-1">
                         <Icon className="w-4 h-4 text-indigo-500" />
-                        <span className="text-xs font-medium text-slate-600 capitalize">{t.table}</span>
+                        <span className="text-xs font-medium text-[var(--text-secondary)] capitalize">{t.table}</span>
                       </div>
-                      <p className="text-xl font-bold text-slate-900">{t.rowCount.toLocaleString()}</p>
+                      <p className="text-xl font-bold text-[var(--text-primary)]">{t.rowCount.toLocaleString()}</p>
                       <p className="text-xs text-slate-400">records</p>
                     </div>
                   )
@@ -150,10 +150,10 @@ export default function BackupPage() {
             </div>
           ) : (
             <div className="text-center py-8">
-              <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 bg-[var(--primary-tint)] rounded-full flex items-center justify-center mx-auto mb-4">
                 <Database className="w-8 h-8 text-indigo-400" />
               </div>
-              <p className="text-slate-600 mb-2">No backup generated yet.</p>
+              <p className="text-[var(--text-secondary)] mb-2">No backup generated yet.</p>
               <p className="text-sm text-slate-400 mb-6">
                 Click the button below to create a full JSON snapshot of all your products, stock, sales, and customers.
               </p>
@@ -175,9 +175,9 @@ export default function BackupPage() {
 
       {/* Info cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
-          <h3 className="font-semibold text-slate-800 mb-2">📦 What's included</h3>
-          <ul className="space-y-1 text-sm text-slate-600">
+        <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 shadow-sm">
+          <h3 className="font-semibold text-[var(--text-primary)] mb-2">📦 What's included</h3>
+          <ul className="space-y-1 text-sm text-[var(--text-secondary)]">
             <li>✓ Products &amp; Variants</li>
             <li>✓ Stock levels (all locations)</li>
             <li>✓ Stock In records</li>
@@ -187,15 +187,15 @@ export default function BackupPage() {
             <li>✓ Users &amp; Locations</li>
           </ul>
         </div>
-        <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm">
-          <h3 className="font-semibold text-slate-800 mb-2">🔒 Automated Backups</h3>
-          <p className="text-sm text-slate-600">
+        <div className="bg-[var(--surface)] rounded-xl border border-[var(--border)] p-5 shadow-sm">
+          <h3 className="font-semibold text-[var(--text-primary)] mb-2">🔒 Automated Backups</h3>
+          <p className="text-sm text-[var(--text-secondary)]">
             Automated hourly backups are sent via email when configured.
             The backup is compressed and sent as a JSON attachment.
           </p>
-          <p className="text-sm text-slate-500 mt-3">
-            Configure <code className="bg-slate-100 px-1 rounded text-xs">BACKUP_ENABLED=true</code> and{' '}
-            <code className="bg-slate-100 px-1 rounded text-xs">BACKUP_EMAIL</code> in your environment to enable.
+          <p className="text-sm text-[var(--text-muted)] mt-3">
+            Configure <code className="bg-[var(--surface-muted)] px-1 rounded text-xs">BACKUP_ENABLED=true</code> and{' '}
+            <code className="bg-[var(--surface-muted)] px-1 rounded text-xs">BACKUP_EMAIL</code> in your environment to enable.
           </p>
         </div>
       </div>

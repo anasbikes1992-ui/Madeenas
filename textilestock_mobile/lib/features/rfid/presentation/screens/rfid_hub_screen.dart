@@ -5,8 +5,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../inventory/presentation/screens/scanner_screen.dart';
+import '../../data/nfc_reader_service.dart';
 import '../../data/rfid_reader_service.dart';
 import '../../data/rfid_repository.dart';
+
+enum _ReaderMode { mock, nfc, uhfBluetooth }
 
 class RfidHubScreen extends StatefulWidget {
   const RfidHubScreen({super.key});
@@ -17,7 +20,7 @@ class RfidHubScreen extends StatefulWidget {
 
 class _RfidHubScreenState extends State<RfidHubScreen> {
   RfidReaderService? _readerInstance;
-  bool _useMockReader = true;
+  _ReaderMode _readerMode = _ReaderMode.mock;
   bool _isScanning = false;
   bool _isConnected = false;
   int _powerDbm = 26;
@@ -40,15 +43,19 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   @override
   void initState() {
     super.initState();
-    _attachReader(useMock: true, updateUi: false);
+    _attachReader(_ReaderMode.mock, updateUi: false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitialData());
   }
 
-  Future<void> _attachReader({required bool useMock, bool updateUi = true}) async {
+  Future<void> _attachReader(_ReaderMode mode, {bool updateUi = true}) async {
     await _sub?.cancel();
     await _readerInstance?.disconnect();
 
-    final next = useMock ? MockRfidReaderService() : AndroidRfidReaderService();
+    final RfidReaderService next = switch (mode) {
+      _ReaderMode.mock => MockRfidReaderService(),
+      _ReaderMode.nfc => NfcRfidReaderService(),
+      _ReaderMode.uhfBluetooth => AndroidRfidReaderService(),
+    };
     _readerInstance = next;
     _sub = next.tagStream.listen((read) {
       if (!mounted) return;
@@ -63,11 +70,17 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       });
     });
 
-    _useMockReader = useMock;
+    _readerMode = mode;
     _isConnected = next.isConnected;
     _isScanning = next.isScanning;
     if (updateUi && mounted) {
-      setState(() {});
+      setState(() {
+        _statusMsg = switch (mode) {
+          _ReaderMode.mock => 'Pilot Simulator active',
+          _ReaderMode.nfc => 'Phone NFC mode selected — tap Connect & Scan',
+          _ReaderMode.uhfBluetooth => 'UHF Bluetooth Handheld mode selected',
+        };
+      });
     }
   }
 
@@ -310,19 +323,35 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       ),
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true) {
+      reasonCtrl.dispose();
+      newEpcCtrl.dispose();
+      return;
+    }
+    final trimmedReason = reasonCtrl.text.trim();
+    final trimmedNewEpc = newEpcCtrl.text.trim();
+    reasonCtrl.dispose();
+    newEpcCtrl.dispose();
+
+    if (action == 'replace' && trimmedNewEpc.isEmpty) {
+      if (mounted) {
+        setState(() => _statusMsg = 'Replacement EPC cannot be empty');
+      }
+      return;
+    }
+
     try {
       if (action == 'retire') {
         await _repo.retireTag(
           tagId: tagId,
           status: retireStatus,
-          reason: reasonCtrl.text.trim(),
+          reason: trimmedReason,
         );
       } else {
         await _repo.replaceTag(
           tagId: tagId,
-          newEpc: newEpcCtrl.text.trim(),
-          reason: reasonCtrl.text.trim(),
+          newEpc: trimmedNewEpc,
+          reason: trimmedReason,
         );
       }
       await _resolveDetectedEpcs();
@@ -521,10 +550,16 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   }
 
   Future<void> _flushOffline() async {
-    final flushed = await _repo.flushOfflineQueue();
-    await _refreshOfflineCount();
-    if (mounted) {
-      setState(() => _statusMsg = 'Synced $flushed queued offline operation(s)');
+    try {
+      final flushed = await _repo.flushOfflineQueue();
+      await _refreshOfflineCount();
+      if (mounted) {
+        setState(() => _statusMsg = 'Synced $flushed queued offline operation(s)');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _statusMsg = 'Offline sync failed: $e');
+      }
     }
   }
 
@@ -545,12 +580,12 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         body: Column(
           children: [
             Container(
-              color: const Color(0xFF1E3A5F),
+              color: const Color(0xFF101110),
               child: const TabBar(
                 isScrollable: true,
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.white60,
-                indicatorColor: Color(0xFF38BDF8),
+                indicatorColor: Color(0xFF1E7B59),
                 tabs: [
                   Tab(text: 'Scan & Tag'),
                   Tab(text: 'Transfer'),
@@ -601,7 +636,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             ElevatedButton.icon(
               onPressed: _toggleScan,
               style: ElevatedButton.styleFrom(
-                backgroundColor: _isScanning ? Colors.red.shade700 : const Color(0xFF0052FF),
+                backgroundColor: _isScanning ? Colors.red.shade700 : const Color(0xFF1E7B59),
                 foregroundColor: Colors.white,
               ),
               icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
@@ -801,7 +836,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         ElevatedButton.icon(
           onPressed: _submitStockAudit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0052FF),
+            backgroundColor: const Color(0xFF1E7B59),
             foregroundColor: Colors.white,
           ),
           icon: const Icon(Icons.fact_check),
@@ -815,14 +850,45 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        SwitchListTile(
-          title: const Text('Pilot Simulator Mode'),
-          subtitle: const Text(
-            'Use mock 30-tag UHF stream when hardware reader is not paired',
-          ),
-          value: _useMockReader,
-          onChanged: (v) => _attachReader(useMock: v),
+        Text(
+          'Hardware Reader Mode',
+          style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 8),
+        SegmentedButton<_ReaderMode>(
+          segments: const [
+            ButtonSegment(
+              value: _ReaderMode.nfc,
+              icon: Icon(Icons.nfc),
+              label: Text('Phone NFC'),
+            ),
+            ButtonSegment(
+              value: _ReaderMode.uhfBluetooth,
+              icon: Icon(Icons.bluetooth_connected),
+              label: Text('UHF Sled'),
+            ),
+            ButtonSegment(
+              value: _ReaderMode.mock,
+              icon: Icon(Icons.science_outlined),
+              label: Text('Simulator'),
+            ),
+          ],
+          selected: {_readerMode},
+          onSelectionChanged: (selection) => _attachReader(selection.first),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          switch (_readerMode) {
+            _ReaderMode.nfc =>
+              'Tap NTAG213/215/216 or ISO-14443 NFC fabric tags directly against your phone.',
+            _ReaderMode.uhfBluetooth =>
+              'Pair a Bluetooth UHF RFID handheld reader for bulk multi-tag rack sweeps.',
+            _ReaderMode.mock =>
+              'Use simulated 30-tag UHF stream for training & offline demos.',
+          },
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 16),
         ListTile(
           title: Text('TX Power: $_powerDbm dBm'),
           subtitle: Slider(

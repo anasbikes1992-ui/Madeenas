@@ -1,5 +1,5 @@
 name: madeena_tex
-description: "Nexus Inventory — stock management, POS, and customer catalogue app."
+description: "Madeena Textiles — Kinetic Atelier inventory, POS, RFID/NFC, and storefront app."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # of the product and file versions while build-number is used as the build suffix.
 # Keep in step with the shipped artifact. The v3.0.0 APK was built while this
 # said 1.0.0+1 — the real version was tracked nowhere in source.
-version: 3.1.0+4
+version: 4.0.0+5
 
 environment:
   sdk: ^3.11.3
@@ -54,6 +54,7 @@ dependencies:
   mobile_scanner: 7.2.0
   barcode_widget: ^2.0.4
   cached_network_image: ^3.4.1
+  nfc_manager: ^4.4.0
 
 dev_dependencies:
   flutter_test:

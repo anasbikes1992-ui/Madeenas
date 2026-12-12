@@ -12,6 +12,22 @@ class ScannerScreen extends StatefulWidget {
 
 class _ScannerScreenState extends State<ScannerScreen> {
   bool _isScanned = false;
+  late final MobileScannerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates,
+      facing: CameraFacing.back,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +36,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
       body: Stack(
         children: [
           MobileScanner(
-            controller: MobileScannerController(
-              detectionSpeed: DetectionSpeed.noDuplicates,
-              facing: CameraFacing.back,
-            ),
+            controller: _controller,
             onDetect: (capture) {
               if (_isScanned) return;
               final List<Barcode> barcodes = capture.barcodes;
@@ -79,7 +92,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
             width: 250,
             height: 250,
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFF0052FF), width: 4),
+              border: Border.all(color: const Color(0xFF1E7B59), width: 4),
               borderRadius: BorderRadius.circular(24),
             ),
           ),
@@ -146,7 +159,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                         Navigator.pop(context, code);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0052FF),
+                        backgroundColor: const Color(0xFF1E7B59),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(

@@ -1,42 +1,38 @@
-# Madeena — Textile Inventory, POS & UHF RFID Smart Stock Movement
+# Madeena Textiles — Kinetic Atelier Commerce, Inventory & RFID OS
 
-Unified monorepo for **Madeena Textiles** (Sri Lanka — LKR + 18% VAT), combining multi-location inventory, Point of Sale (POS), customer ordering, and **Bluetooth UHF RFID + Location QR smart stock movement**.
-
-## Repository Structure
-
-| Path | Description |
-|---|---|
-| [`textilestock/`](./textilestock) | **Next.js 16 + Prisma + PostgreSQL** web admin console, POS, customer storefront, and REST APIs (`/api/rfid/*`, `/api/transfers/*`, `/api/stock-audits/*`, `/api/mobile/*`, `/api/reports/tax`). |
-| [`textilestock_mobile/`](./textilestock_mobile) | **Flutter + Android (Kotlin)** staff & customer mobile app with 4-tab RFID Operations Center (`Scan & Tag`, `Transfer`, `Audit`, `Settings`), Bluetooth UHF native channels, optical barcode/QR scanner, and offline sync queue. |
-| [`Grabber_RFID_Smart_Stock_Movement_DIY_Blueprint.md`](./Grabber_RFID_Smart_Stock_Movement_DIY_Blueprint.md) | Hardware-agnostic UHF RFID pilot & warehouse-to-shop movement architecture blueprint. |
-| [`TEXTILE-DOCS/`](./TEXTILE-DOCS) | Product taxonomy, multi-channel sales strategy, and operational documentation. |
-
----
-
-## Core Architecture & Safety Invariants
-
-1. **Evidence vs. Inventory Ledger:** Raw UHF RFID reads (`RfidRawRead` inside `RfidScanSession`) are stored strictly as **audit evidence** and never silently mutate `Stock`.
-2. **Centralized `StockService` & Durable Idempotency:** All confirmed stock transfers (`IN_TRANSIT` → `RECEIVED` / `DISPUTED`), stock-ins, and manager-approved `StockAudit`s execute inside PostgreSQL transactions via `StockService` + `IdempotencyRecord` (`X-Idempotency-Key`) + mandatory `AuditLog`.
-3. **Standalone PostgreSQL Ready:** Runs cleanly on standalone PostgreSQL 15+ (no mandatory Supabase dependency; product uploads persist locally or via base64 fallback).
+Full-stack wholesale & retail textile platform unifying a multi-language fabric storefront, multi-branch warehouse inventory, 2-phase stock transfers, touch-first 18% VAT Point-of-Sale, customer credit ledgers, and UHF RFID stock audits across **Next.js 16** and **Flutter 3**.
 
 ---
 
 ## Quick Start
 
-### 1. Backend & Web (`textilestock`)
+### 1. Web Application (`textilestock/`)
 ```bash
 cd textilestock
-cp .env.example .env.local
 npm install
 npx prisma generate
-npx prisma db push
 npm run dev
 ```
 
-### 2. Mobile App (`textilestock_mobile`)
+### 2. Mobile Application (`textilestock_mobile/`)
 ```bash
 cd textilestock_mobile
 flutter pub get
-flutter analyze
-flutter run --dart-define=API_URL=http://10.0.2.2:3000/api
+flutter run
 ```
+
+---
+
+## A–Z Documentation Index
+
+| # | Guide | Topics Covered |
+|---|---|---|
+| **01** | [Architecture](docs/01-ARCHITECTURE.md) | Full-stack topology, monorepo layout, NextAuth + Mobile JWT security, CSP, rate limiting, audit logs |
+| **02** | [Design System (Kinetic Atelier v4.0)](docs/02-DESIGN-SYSTEM.md) | Raw Paper / Graphite / Botanical / Acid Lime palette, Space Grotesk + Plus Jakarta Sans + JetBrains Mono, `KineticMarquee`, `BentoFlipCard`, Figma & Flutter tokens |
+| **03** | [Web Routes, Pages & RBAC](docs/03-WEB-ROUTES-AND-PAGES.md) | Complete A–Z route directory (Public, Customer, Admin, Finance, legacy redirects) and 7-role RBAC matrix |
+| **04** | [Flutter Mobile App Guide](docs/04-MOBILE-APP-GUIDE.md) | BLoC auth, `AdminShell`, Touch POS, Barcode/QR scanner, 4-tab UHF RFID Hub with offline sync queue, APK builds |
+| **05** | [Business Logic & Finance Engine](docs/05-BUSINESS-LOGIC-AND-FINANCE.md) | Atomic stock guards, 2-phase transfers, unit conversions, 18% VAT engine, oldest-first credit ledger, returns |
+| **06** | [Database & API Reference](docs/06-DATABASE-AND-API-REFERENCE.md) | Prisma models, `/api/*` REST reference, `/api/mobile/*` JWT endpoints, OpenAPI docs |
+| **07** | [Operations, Deployment & Testing](docs/07-OPERATIONS-DEPLOYMENT-AND-TESTING.md) | Environment variables, Vitest unit & integration suites, Flutter checks, backup/restore CLI, deployment checklist |
+
+Quick design token spec: [DESIGN.md](DESIGN.md) · Figma variables: [design-tokens/figma-variables.json](design-tokens/figma-variables.json)

@@ -1,0 +1,154 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:nfc_manager/nfc_manager.dart';
+import 'package:nfc_manager/nfc_manager_android.dart';
+
+import 'rfid_reader_service.dart';
+
+/// Built-in Phone NFC tap-to-scan reader implementing [RfidReaderService].
+///
+/// Reads NTAG213/215/216 and ISO-14443/15693/18092 tags using the device's
+/// onboard NFC chip. If an NDEF text record is present, its payload is used as
+/// the EPC; otherwise the tag's hardware UID is emitted as `NFC-<HEX>`.
+class NfcRfidReaderService implements RfidReaderService {
+  final _controller = StreamController<RfidTagRead>.broadcast();
+  bool _connected = false;
+  bool _scanning = false;
+  int _power = 26;
+
+  @override
+  Stream<RfidTagRead> get tagStream => _controller.stream;
+
+  @override
+  bool get isConnected => _connected;
+
+  @override
+  bool get isScanning => _scanning;
+
+  @override
+  int get powerDbm => _power;
+
+  @override
+  String? get connectedAddress => _connected ? 'PHONE-NFC' : null;
+
+  @override
+  Future<List<PairedReaderDevice>> listPairedReaders() async {
+    final availability = await NfcManager.instance.checkAvailability();
+    if (availability == NfcAvailability.unsupported) {
+      return const [];
+    }
+    return [
+      PairedReaderDevice(
+        name: availability == NfcAvailability.enabled
+            ? 'Built-in Phone NFC (Ready)'
+            : 'Built-in Phone NFC (Disabled in Settings)',
+        address: 'PHONE-NFC',
+      ),
+    ];
+  }
+
+  @override
+  Future<void> connect(String address) async {
+    final availability = await NfcManager.instance.checkAvailability();
+    if (availability == NfcAvailability.unsupported) {
+      throw StateError('This device does not support NFC.');
+    }
+    if (availability == NfcAvailability.disabled) {
+      throw StateError('NFC is turned off. Enable NFC in device settings.');
+    }
+    _connected = true;
+  }
+
+  @override
+  Future<void> disconnect() async {
+    await stopInventory();
+    _connected = false;
+  }
+
+  @override
+  Future<void> startInventory() async {
+    if (!_connected) {
+      await connect('PHONE-NFC');
+    }
+    if (_scanning) return;
+    _scanning = true;
+
+    await NfcManager.instance.startSession(
+      pollingOptions: {
+        NfcPollingOption.iso14443,
+        NfcPollingOption.iso15693,
+        NfcPollingOption.iso18092,
+      },
+      alertMessageIos: 'Hold fabric NFC tag near the top of your device',
+      invalidateAfterFirstReadIos: false,
+      onDiscovered: (NfcTag tag) {
+        final epc = _extractTagIdentifier(tag);
+        if (epc != null && epc.isNotEmpty) {
+          _controller.add(
+            RfidTagRead(
+              epc: epc,
+              rssi: -35,
+              timestamp: DateTime.now(),
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  @override
+  Future<void> stopInventory() async {
+    if (!_scanning) return;
+    _scanning = false;
+    try {
+      await NfcManager.instance.stopSession();
+    } catch (_) {
+      // Ignore if session was already invalidated by OS.
+    }
+  }
+
+  @override
+  Future<void> setPower(int dbm) async {
+    _power = dbm.clamp(5, 30);
+  }
+
+  String? _extractTagIdentifier(NfcTag tag) {
+    // 1. Prefer NDEF text record if present (allows pre-encoded Madeena SKUs/EPCs)
+    try {
+      final ndef = NdefAndroid.from(tag);
+      final cached = ndef?.cachedNdefMessage;
+      if (cached != null) {
+        for (final record in cached.records) {
+          if (record.payload.isNotEmpty) {
+            // Well-known Text record: first byte encodes language length in lower 6 bits
+            final isText = record.type.length == 1 && record.type.first == 0x54;
+            final bytes = isText && record.payload.length > 1
+                ? record.payload.sublist(1 + (record.payload.first & 0x3F))
+                : record.payload;
+            final decoded = utf8.decode(bytes, allowMalformed: true).trim();
+            if (decoded.isNotEmpty) {
+              return decoded.toUpperCase();
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Fall back to hardware UID below.
+    }
+
+    // 2. Fallback to Android NFC hardware UID -> `NFC-<HEX>`
+    try {
+      final androidTag = NfcTagAndroid.from(tag);
+      if (androidTag != null && androidTag.id.isNotEmpty) {
+        final hex = androidTag.id
+            .map((b) => b.toRadixString(16).padLeft(2, '0'))
+            .join()
+            .toUpperCase();
+        return 'NFC-$hex';
+      }
+    } catch (_) {
+      // Ignore non-Android tag objects.
+    }
+    return null;
+  }
+}

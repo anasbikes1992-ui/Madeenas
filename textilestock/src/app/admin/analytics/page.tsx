@@ -168,10 +168,10 @@ export default function AnalyticsPage() {
           <div className="h-12 bg-navy-200 rounded-lg w-1/3"></div>
           <div className="grid grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="h-32 bg-navy-100 rounded-lg"></div>
+              <div key={i} className="h-32 bg-[var(--surface-muted)] rounded-lg"></div>
             ))}
           </div>
-          <div className="h-96 bg-navy-100 rounded-lg"></div>
+          <div className="h-96 bg-[var(--surface-muted)] rounded-lg"></div>
         </div>
       </div>
     )
@@ -181,7 +181,7 @@ export default function AnalyticsPage() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-white via-slate-50 to-navy-50 p-8">
         <div className="text-center py-12">
-          <p className="text-navy-600">Failed to load analytics</p>
+          <p className="text-[var(--text-secondary)]">Failed to load analytics</p>
         </div>
       </div>
     )
@@ -193,10 +193,10 @@ export default function AnalyticsPage() {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-heading font-bold text-navy-900 mb-2">
+            <h1 className="text-4xl font-heading font-bold text-[var(--text-primary)] mb-2">
               Business Analytics
             </h1>
-            <p className="text-navy-600">
+            <p className="text-[var(--text-secondary)]">
               Comprehensive insights and performance metrics
             </p>
           </div>
@@ -227,10 +227,10 @@ export default function AnalyticsPage() {
           <PremiumCard hover glow>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm font-medium text-navy-600 mb-1">
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">
                   Revenue
                 </p>
-                <p className="text-3xl font-bold text-navy-900">
+                <p className="text-3xl font-bold text-[var(--text-primary)]">
                   {formatCurrency(metrics.revenue.total)}
                 </p>
               </div>
@@ -249,7 +249,7 @@ export default function AnalyticsPage() {
               <span className="font-semibold">
                 {Math.abs(metrics.revenue.growthRate).toFixed(1)}%
               </span>
-              <span className="text-navy-500">vs previous period</span>
+              <span className="text-[var(--text-muted)]">vs previous period</span>
             </div>
           </PremiumCard>
 
@@ -257,16 +257,16 @@ export default function AnalyticsPage() {
           <PremiumCard hover glow>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm font-medium text-navy-600 mb-1">
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">
                   Net Profit
                 </p>
-                <p className="text-3xl font-bold text-gold-600">
+                <p className="text-3xl font-bold text-[var(--primary)]">
                   {formatCurrency(metrics.profit.netProfit)}
                 </p>
               </div>
               <div className="text-4xl">📊</div>
             </div>
-            <div className="flex items-center gap-2 text-sm text-navy-600">
+            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <span className="font-semibold">
                 {metrics.profit.netMargin.toFixed(1)}% margin
               </span>
@@ -277,10 +277,10 @@ export default function AnalyticsPage() {
           <PremiumCard hover glow>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm font-medium text-navy-600 mb-1">
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">
                   Customers
                 </p>
-                <p className="text-3xl font-bold text-navy-900">
+                <p className="text-3xl font-bold text-[var(--text-primary)]">
                   {metrics.customers.totalCustomers}
                 </p>
               </div>
@@ -289,7 +289,7 @@ export default function AnalyticsPage() {
             <div className="flex items-center gap-2 text-sm text-green-600">
               <span className="text-2xl">+</span>
               <span className="font-semibold">{metrics.customers.newCustomers}</span>
-              <span className="text-navy-500">new customers</span>
+              <span className="text-[var(--text-muted)]">new customers</span>
             </div>
           </PremiumCard>
 
@@ -297,16 +297,16 @@ export default function AnalyticsPage() {
           <PremiumCard hover glow>
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm font-medium text-navy-600 mb-1">
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">
                   Inventory Value
                 </p>
-                <p className="text-3xl font-bold text-navy-900">
+                <p className="text-3xl font-bold text-[var(--text-primary)]">
                   {formatCurrency(metrics.inventory.totalValue)}
                 </p>
               </div>
               <div className="text-4xl">📦</div>
             </div>
-            <div className="flex items-center gap-2 text-sm text-navy-600">
+            <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <span className="font-semibold">
                 {metrics.inventory.turnoverRate.toFixed(1)}x turnover
               </span>
@@ -318,7 +318,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Cash Flow Chart */}
           <PremiumCard>
-            <h3 className="text-xl font-heading font-semibold text-navy-900 mb-6">
+            <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               Cash Flow Analysis
             </h3>
             <ResponsiveContainer width="100%" height={300}>
@@ -373,7 +373,7 @@ export default function AnalyticsPage() {
 
           {/* Profit Breakdown */}
           <PremiumCard>
-            <h3 className="text-xl font-heading font-semibold text-navy-900 mb-6">
+            <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               Profit Breakdown
             </h3>
             <ResponsiveContainer width="100%" height={300}>
@@ -412,14 +412,14 @@ export default function AnalyticsPage() {
             </ResponsiveContainer>
             <div className="grid grid-cols-2 gap-4 mt-6">
               <div>
-                <p className="text-sm text-navy-600 mb-1">Gross Margin</p>
-                <p className="text-2xl font-bold text-navy-900">
+                <p className="text-sm text-[var(--text-secondary)] mb-1">Gross Margin</p>
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {metrics.profit.grossMargin.toFixed(1)}%
                 </p>
               </div>
               <div>
-                <p className="text-sm text-navy-600 mb-1">Net Margin</p>
-                <p className="text-2xl font-bold text-gold-600">
+                <p className="text-sm text-[var(--text-secondary)] mb-1">Net Margin</p>
+                <p className="text-2xl font-bold text-[var(--primary)]">
                   {metrics.profit.netMargin.toFixed(1)}%
                 </p>
               </div>
@@ -431,14 +431,14 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* Top Products */}
           <PremiumCard>
-            <h3 className="text-xl font-heading font-semibold text-navy-900 mb-6">
+            <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               Top Selling Products
             </h3>
             <div className="space-y-4">
               {metrics.topProducts.slice(0, 5).map((product, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-4 bg-navy-50 rounded-lg"
+                  className="flex items-center justify-between p-4 bg-[var(--surface-muted)] rounded-lg"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -448,15 +448,15 @@ export default function AnalyticsPage() {
                       {idx + 1}
                     </div>
                     <div>
-                      <p className="font-medium text-navy-900">
+                      <p className="font-medium text-[var(--text-primary)]">
                         {product.productName}
                       </p>
-                      <p className="text-sm text-navy-600">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         {product.unitsSold} units sold
                       </p>
                     </div>
                   </div>
-                  <p className="text-gold-600 font-semibold">
+                  <p className="text-[var(--primary)] font-semibold">
                     {formatCurrency(product.revenue)}
                   </p>
                 </div>
@@ -466,29 +466,29 @@ export default function AnalyticsPage() {
 
           {/* Top Customers */}
           <PremiumCard>
-            <h3 className="text-xl font-heading font-semibold text-navy-900 mb-6">
+            <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               Top Customers
             </h3>
             <div className="space-y-4">
               {metrics.topCustomers.slice(0, 5).map((customer, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-4 bg-gold-50 rounded-lg"
+                  className="flex items-center justify-between p-4 bg-[var(--primary-tint)] rounded-lg"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-gold-500 flex items-center justify-center text-white font-bold">
                       {idx + 1}
                     </div>
                     <div>
-                      <p className="font-medium text-navy-900">
+                      <p className="font-medium text-[var(--text-primary)]">
                         {customer.customerName}
                       </p>
-                      <p className="text-sm text-navy-600">
+                      <p className="text-sm text-[var(--text-secondary)]">
                         {customer.orderCount} orders
                       </p>
                     </div>
                   </div>
-                  <p className="text-gold-600 font-semibold">
+                  <p className="text-[var(--primary)] font-semibold">
                     {formatCurrency(customer.totalSpent)}
                   </p>
                 </div>
@@ -500,7 +500,7 @@ export default function AnalyticsPage() {
         {/* Stock Alerts */}
         {metrics.predictions.stockAlerts.length > 0 && (
           <PremiumCard className="mb-8">
-            <h3 className="text-xl font-heading font-semibold text-navy-900 mb-6">
+            <h3 className="text-xl font-heading font-semibold text-[var(--text-primary)] mb-6">
               ⚠️ Stock Alerts
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -515,10 +515,10 @@ export default function AnalyticsPage() {
                       : 'bg-yellow-50 border-yellow-500'
                   }`}
                 >
-                  <p className="font-medium text-navy-900 mb-1">
+                  <p className="font-medium text-[var(--text-primary)] mb-1">
                     {alert.productName}
                   </p>
-                  <p className="text-sm text-navy-600">
+                  <p className="text-sm text-[var(--text-secondary)]">
                     Stock: {alert.currentStock} units
                   </p>
                   <span
@@ -541,25 +541,25 @@ export default function AnalyticsPage() {
         {/* Additional Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <PremiumCard>
-            <h4 className="text-sm font-medium text-navy-600 mb-3">
+            <h4 className="text-sm font-medium text-[var(--text-secondary)] mb-3">
               Customer Metrics
             </h4>
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-navy-500">Repeat Rate</p>
-                <p className="text-2xl font-bold text-navy-900">
+                <p className="text-xs text-[var(--text-muted)]">Repeat Rate</p>
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {metrics.customers.repeatCustomerRate.toFixed(1)}%
                 </p>
               </div>
               <div>
-                <p className="text-xs text-navy-500">Avg Order Value</p>
-                <p className="text-xl font-semibold text-gold-600">
+                <p className="text-xs text-[var(--text-muted)]">Avg Order Value</p>
+                <p className="text-xl font-semibold text-[var(--primary)]">
                   {formatCurrencyFull(metrics.customers.avgOrderValue)}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-navy-500">Lifetime Value</p>
-                <p className="text-xl font-semibold text-navy-700">
+                <p className="text-xs text-[var(--text-muted)]">Lifetime Value</p>
+                <p className="text-xl font-semibold text-[var(--text-secondary)]">
                   {formatCurrencyFull(metrics.customers.avgLifetimeValue)}
                 </p>
               </div>
@@ -567,25 +567,25 @@ export default function AnalyticsPage() {
           </PremiumCard>
 
           <PremiumCard>
-            <h4 className="text-sm font-medium text-navy-600 mb-3">
+            <h4 className="text-sm font-medium text-[var(--text-secondary)] mb-3">
               Inventory Health
             </h4>
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-navy-500">Turnover Rate</p>
-                <p className="text-2xl font-bold text-navy-900">
+                <p className="text-xs text-[var(--text-muted)]">Turnover Rate</p>
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {metrics.inventory.turnoverRate.toFixed(1)}x
                 </p>
               </div>
               <div>
-                <p className="text-xs text-navy-500">Stockouts</p>
+                <p className="text-xs text-[var(--text-muted)]">Stockouts</p>
                 <p className="text-xl font-semibold text-red-600">
                   {metrics.inventory.stockouts}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-navy-500">Dead Stock Value</p>
-                <p className="text-xl font-semibold text-navy-700">
+                <p className="text-xs text-[var(--text-muted)]">Dead Stock Value</p>
+                <p className="text-xl font-semibold text-[var(--text-secondary)]">
                   {formatCurrency(metrics.inventory.deadStock.reduce((sum, item) => sum + item.estimatedValue, 0))}
                 </p>
               </div>
@@ -593,18 +593,18 @@ export default function AnalyticsPage() {
           </PremiumCard>
 
           <PremiumCard>
-            <h4 className="text-sm font-medium text-navy-600 mb-3">
+            <h4 className="text-sm font-medium text-[var(--text-secondary)] mb-3">
               Sales Performance
             </h4>
             <div className="space-y-3">
               <div>
-                <p className="text-xs text-navy-500">Total Orders</p>
-                <p className="text-2xl font-bold text-navy-900">
+                <p className="text-xs text-[var(--text-muted)]">Total Orders</p>
+                <p className="text-2xl font-bold text-[var(--text-primary)]">
                   {metrics.sales.totalOrders}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-navy-500">Conversion Rate</p>
+                <p className="text-xs text-[var(--text-muted)]">Conversion Rate</p>
                 <p className="text-xl font-semibold text-green-600">
                   {metrics.sales.conversionRate.toFixed(1)}%
                 </p>

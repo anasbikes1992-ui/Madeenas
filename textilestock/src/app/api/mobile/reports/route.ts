@@ -27,21 +27,23 @@ export async function GET(request: NextRequest) {
     prisma.sale.aggregate({
       _sum: { grandTotal: true },
       _count: { id: true },
-      where: { createdAt: { gte: monthStart } },
+      where: { deletedAt: null, createdAt: { gte: monthStart } },
     }),
     prisma.sale.aggregate({
       _sum: { grandTotal: true },
       _count: { id: true },
-      where: { createdAt: { gte: lastMonthStart, lte: lastMonthEnd } },
+      where: { deletedAt: null, createdAt: { gte: lastMonthStart, lte: lastMonthEnd } },
     }),
     prisma.saleItem.groupBy({
       by: ['variantId'],
+      where: { sale: { deletedAt: null } },
       _sum: { saleQty: true, subTotal: true },
       orderBy: { _sum: { subTotal: 'desc' } },
       take: 5,
     }),
     prisma.sale.groupBy({
       by: ['locationId'],
+      where: { deletedAt: null },
       _sum: { grandTotal: true },
       _count: { id: true },
       orderBy: { _sum: { grandTotal: 'desc' } },

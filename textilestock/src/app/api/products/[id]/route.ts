@@ -1,13 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { auth } from '@/lib/auth'
+import { getApiUser } from '@/lib/api-auth'
 import { logActivity } from '@/lib/audit'
 import { productUpdateSchema } from '@/lib/validations'
 import { hasPermission } from '@/lib/permissions'
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!hasPermission(user.role, 'products.read', user)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  const isCustomer = user.role === 'CUSTOMER'
+
   const product = await prisma.product.findUnique({
     where: { id },
     include: {
@@ -15,23 +26,49 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       variants: {
         include: {
           stocks: { include: { location: true } },
-          stockIns: { orderBy: { createdAt: 'desc' }, take: 10, include: { user: true, location: true } },
-          transferItems: { orderBy: { transfer: { createdAt: 'desc' } }, take: 10, include: { transfer: { include: { fromLocation: true, toLocation: true } } } },
-        }
-      }
+          ...(isCustomer
+            ? {}
+            : {
+                stockIns: {
+                  orderBy: { createdAt: 'desc' },
+                  take: 10,
+                  include: { user: { select: { id: true, name: true } }, location: true },
+                },
+                transferItems: {
+                  orderBy: { transfer: { createdAt: 'desc' } },
+                  take: 10,
+                  include: {
+                    transfer: { include: { fromLocation: true, toLocation: true } },
+                  },
+                },
+              }),
+        },
+      },
     },
   })
   if (!product) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  if (isCustomer) {
+    return NextResponse.json({
+      ...product,
+      variants: product.variants.map(({ costPrice: _costPrice, ...rest }) => rest),
+    })
+  }
+
   return NextResponse.json(product)
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!hasPermission(session.user.role as string, 'products.update', session?.user)) {
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!hasPermission(user.role, 'products.update', user)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
+
   const body = await request.json()
   const parsed = productUpdateSchema.safeParse(body)
   if (!parsed.success) {
@@ -40,22 +77,22 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       { status: 400 }
     )
   }
+
   const d = parsed.data
   const data: Prisma.ProductUpdateInput = {}
   if (d.name !== undefined) data.name = d.name
   if (d.categoryId !== undefined) data.category = { connect: { id: d.categoryId } }
   if (d.description !== undefined) data.description = d.description
-  if (d.images !== undefined) data.images = d.images // String[] in new schema
+  if (d.images !== undefined) data.images = d.images
   if (d.isActive !== undefined) data.isActive = d.isActive
 
-  // Handle variants if provided
-  const rawBody = await request.clone().json().catch(() => ({}));
-  const variants = rawBody.variants;
-  
+  // Read variants directly from the already-parsed JSON body
+  const variants = body?.variants
+
   if (variants && Array.isArray(variants)) {
     data.variants = {
       deleteMany: {
-        id: { notIn: variants.filter((v: any) => v.id).map((v: any) => v.id) }
+        id: { notIn: variants.filter((v: any) => v.id).map((v: any) => v.id) },
       },
       upsert: variants.map((v: any) => ({
         where: { id: v.id || 'new' },
@@ -88,9 +125,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
           costPrice: v.costPrice ? Number(v.costPrice) : null,
           salePrice: v.salePrice ? Number(v.salePrice) : null,
           lowStockAt: Number(v.lowStockAt) || 10,
-        }
-      }))
-    };
+        },
+      })),
+    }
   }
 
   if (Object.keys(data).length === 0) {
@@ -104,32 +141,34 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   })
 
   await logActivity({
-    userId: session.user.id,
+    userId: user.id,
     action: 'UPDATE',
     entity: 'Product',
     entityId: product.id,
-    details: `Updated product details for: ${product.name}`
+    details: `Updated product details for: ${product.name}`,
   })
 
   return NextResponse.json(product)
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const session = await auth()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const role = session.user.role as string
-  if (!['SUPER_ADMIN', 'ADMIN'].includes(role)) {
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  const user = await getApiUser(request)
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!['SUPER_ADMIN', 'ADMIN'].includes(user.role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   const product = await prisma.product.update({ where: { id }, data: { isActive: false } })
 
   await logActivity({
-    userId: session.user.id,
+    userId: user.id,
     action: 'ARCHIVE',
     entity: 'Product',
     entityId: id,
-    details: `Archived product: ${product.name}`
+    details: `Archived product: ${product.name}`,
   })
 
   return NextResponse.json({ success: true })

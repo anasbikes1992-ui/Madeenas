@@ -16,7 +16,7 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  late final CartRepository _cartRepo;
+  CartRepository? _cartRepo;
   Cart? _cart;
   bool _loading = true;
   String? _error;
@@ -29,7 +29,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _cartRepo = CartRepository(AppScope.of(context));
+    _cartRepo ??= CartRepository(AppScope.of(context));
     if (_loading && _cart == null) {
       _loadCart();
     }
@@ -41,7 +41,7 @@ class _CartScreenState extends State<CartScreen> {
       _error = null;
     });
     try {
-      final cart = await _cartRepo.getCart();
+      final cart = await _cartRepo!.getCart();
       if (!mounted) return;
       setState(() {
         _cart = cart;
@@ -57,9 +57,12 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _updateQuantity(String itemId, int newQuantity) async {
-    if (newQuantity <= 0) return;
+    if (newQuantity <= 0) {
+      await _removeItem(itemId);
+      return;
+    }
     try {
-      final cart = await _cartRepo.updateCartItem(
+      final cart = await _cartRepo!.updateCartItem(
         itemId: itemId,
         quantity: newQuantity,
       );
@@ -75,7 +78,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _removeItem(String itemId) async {
     try {
-      final cart = await _cartRepo.removeFromCart(itemId);
+      final cart = await _cartRepo!.removeFromCart(itemId);
       if (!mounted) return;
       setState(() => _cart = cart);
       ScaffoldMessenger.of(
@@ -112,7 +115,7 @@ class _CartScreenState extends State<CartScreen> {
     if (confirm != true) return;
 
     try {
-      final cart = await _cartRepo.clearCart();
+      final cart = await _cartRepo!.clearCart();
       if (!mounted) return;
       setState(() => _cart = cart);
       ScaffoldMessenger.of(
@@ -137,7 +140,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         title: Text(
           'Shopping Cart',
@@ -258,7 +261,7 @@ class _CartScreenState extends State<CartScreen> {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF0052FF),
+                          color: Color(0xFF1E7B59),
                         ),
                       ),
                     ],
@@ -278,12 +281,14 @@ class _CartScreenState extends State<CartScreen> {
                 Row(
                   children: [
                     IconButton(
-                      onPressed: item.quantity > 1
-                          ? () => _updateQuantity(item.id, item.quantity - 1)
-                          : null,
+                      onPressed: () => _updateQuantity(item.id, item.quantity - 1),
                       icon: const Icon(Icons.remove_circle_outline),
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
                       style: IconButton.styleFrom(
-                        foregroundColor: const Color(0xFF0052FF),
+                        foregroundColor: const Color(0xFF1E7B59),
                       ),
                     ),
                     Container(
@@ -308,7 +313,7 @@ class _CartScreenState extends State<CartScreen> {
                           _updateQuantity(item.id, item.quantity + 1),
                       icon: const Icon(Icons.add_circle_outline),
                       style: IconButton.styleFrom(
-                        foregroundColor: const Color(0xFF0052FF),
+                        foregroundColor: const Color(0xFF1E7B59),
                       ),
                     ),
                   ],
@@ -362,7 +367,7 @@ class _CartScreenState extends State<CartScreen> {
               child: ElevatedButton(
                 onPressed: _goToCheckout,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0052FF),
+                  backgroundColor: const Color(0xFF1E7B59),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -401,7 +406,7 @@ class _CartScreenState extends State<CartScreen> {
           style: GoogleFonts.outfit(
             fontSize: isTotal ? 22 : 16,
             fontWeight: FontWeight.bold,
-            color: isTotal ? const Color(0xFF0052FF) : Colors.black,
+            color: isTotal ? const Color(0xFF1E7B59) : Colors.black,
           ),
         ),
       ],

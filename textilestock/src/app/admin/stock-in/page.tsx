@@ -174,8 +174,8 @@ export default function StockInPage() {
     <div className="space-y-6 fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Stock In — Goods Receipt</h1>
-          <p className="text-sm text-slate-500">{entries.length} entries recorded</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Stock In — Goods Receipt</h1>
+          <p className="text-sm text-[var(--text-muted)]">{entries.length} entries recorded</p>
         </div>
         <button onClick={() => setShowForm(true)} className="btn-primary">⬇️ Record Stock In</button>
       </div>
@@ -197,19 +197,19 @@ export default function StockInPage() {
           <tbody>
             {loading ? (
               [...Array(5)].map((_, i) => (
-                <tr key={i}>{[...Array(8)].map((_, j) => <td key={j}><div className="h-4 bg-slate-100 rounded animate-pulse" /></td>)}</tr>
+                <tr key={i}>{[...Array(8)].map((_, j) => <td key={j}><div className="h-4 bg-[var(--surface-muted)] rounded animate-pulse" /></td>)}</tr>
               ))
             ) : entries.length === 0 ? (
-              <tr><td colSpan={8} className="text-center py-12 text-slate-400">No stock entries yet. <button onClick={() => setShowForm(true)} className="text-indigo-600 underline">Record first entry</button></td></tr>
+              <tr><td colSpan={8} className="text-center py-12 text-slate-400">No stock entries yet. <button onClick={() => setShowForm(true)} className="text-[var(--primary)] underline">Record first entry</button></td></tr>
             ) : entries.map((e: any) => (
               <tr key={e.id}>
                 <td>
-                  <div className="font-medium text-slate-900">{e.variant?.product?.name || 'Unknown Product'}</div>
-                  <div className="text-xs text-slate-500">{e.variant?.sku} | {e.variant?.colorName}</div>
+                  <div className="font-medium text-[var(--text-primary)]">{e.variant?.product?.name || 'Unknown Product'}</div>
+                  <div className="text-xs text-[var(--text-muted)]">{e.variant?.sku} | {e.variant?.colorName}</div>
                 </td>
                 <td>{e.location?.name}</td>
-                <td><span className="font-medium">{e.receivedQty}</span> <span className="text-xs text-slate-500">{e.receivedUnit}</span></td>
-                <td><span className="text-green-600 font-bold">+{e.quantityAddedToStock}</span> <span className="text-xs text-slate-500">{e.variant?.stockUnitLabel}</span></td>
+                <td><span className="font-medium">{e.receivedQty}</span> <span className="text-xs text-[var(--text-muted)]">{e.receivedUnit}</span></td>
+                <td><span className="text-green-600 font-bold">+{e.quantityAddedToStock}</span> <span className="text-xs text-[var(--text-muted)]">{e.variant?.stockUnitLabel}</span></td>
                 <td>{e.batchNumber || '-'}</td>
                 <td>{e.costPrice ? formatCurrency(e.costPrice) : '-'}</td>
                 <td>{e.supplier?.name || '-'}</td>
@@ -222,14 +222,14 @@ export default function StockInPage() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl my-auto animate-in fade-in zoom-in duration-200">
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h2 className="text-xl font-bold text-slate-900">Record Stock Receipt</h2>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-xl w-full max-w-5xl my-auto animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between p-6 border-b border-[var(--border)]">
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">Record Stock Receipt</h2>
               <button onClick={() => setShowForm(false)} className="text-slate-400 hover:text-slate-600">✕</button>
             </div>
             
             <form onSubmit={handleSave} className="p-6">
-              {toast && <div className="mb-6 p-4 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-medium border border-indigo-100">{toast}</div>}
+              {toast && <div className="mb-6 p-4 bg-[var(--primary-tint)] text-[var(--primary)] rounded-xl text-sm font-medium border border-indigo-100">{toast}</div>}
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div>
@@ -258,13 +258,13 @@ export default function StockInPage() {
 
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-slate-800">Received Items</h3>
-                  <button type="button" onClick={addItem} className="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg">+ Add Row</button>
+                  <h3 className="font-semibold text-[var(--text-primary)]">Received Items</h3>
+                  <button type="button" onClick={addItem} className="text-sm font-medium text-[var(--primary)] hover:text-indigo-700 bg-[var(--primary-tint)] px-3 py-1.5 rounded-lg">+ Add Row</button>
                 </div>
                 
-                <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <div className="border border-[var(--border)] rounded-xl overflow-hidden">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <thead className="bg-[var(--surface-muted)] border-b border-[var(--border)] text-[var(--text-secondary)]">
                       <tr>
                         <th className="p-3 font-medium w-1/3">Product Variant *</th>
                         <th className="p-3 font-medium">Received Qty *</th>
@@ -275,7 +275,7 @@ export default function StockInPage() {
                         <th className="p-3 font-medium w-10"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--border)]">
                       {items.map((item, i) => {
                         const variant = variants.find(v => v.id === item.variantId)
                         const stockAdded = (Number(item.receivedQty) || 0) * (Number(item.conversionFactor) || 0)
@@ -334,7 +334,7 @@ export default function StockInPage() {
                                 required={!!item.variantId}
                               />
                             </td>
-                            <td className="p-2 text-slate-600 font-medium">
+                            <td className="p-2 text-[var(--text-secondary)] font-medium">
                               {stockAdded > 0 ? `+${stockAdded} ${variant?.stockUnitLabel || ''}` : '-'}
                             </td>
                             <td className="p-2">
@@ -363,7 +363,7 @@ export default function StockInPage() {
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 flex justify-end gap-3">
+              <div className="mt-8 pt-6 border-t border-[var(--border)] flex justify-end gap-3">
                 <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancel</button>
                 <button type="submit" disabled={saving} className="btn-primary min-w-[140px]">
                   {saving ? 'Saving...' : 'Save Stock Receipt'}

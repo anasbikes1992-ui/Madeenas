@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF0052FF)),
+          borderSide: const BorderSide(color: Color(0xFF1E7B59)),
         ),
       ),
     );
@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F172A),
+        backgroundColor: const Color(0xFF101110),
         body: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             final bool isLoading = state is AuthLoading;
@@ -224,7 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: isLoading ? null : () => _handleLogin(),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0052FF),
+                              backgroundColor: const Color(0xFF1E7B59),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -297,7 +297,7 @@ class _ModeChip extends StatelessWidget {
         margin: const EdgeInsets.all(4),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF0052FF) : Colors.transparent,
+          color: selected ? const Color(0xFF1E7B59) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Center(

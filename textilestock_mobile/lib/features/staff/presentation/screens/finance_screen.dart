@@ -96,7 +96,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -116,7 +116,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 label: 'Transactions',
                 value: '$salesCount',
                 icon: Icons.receipt_long_outlined,
-                color: const Color(0xFF0052FF),
+                color: const Color(0xFF1E7B59),
               ),
             ),
           ],
@@ -184,7 +184,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -334,7 +334,7 @@ class _MetricCard extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF0F172A),
+              color: const Color(0xFF101110),
             ),
           ),
           Text(

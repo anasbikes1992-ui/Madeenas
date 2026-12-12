@@ -20,18 +20,18 @@ export function VATBreakdown({
   return (
     <div className={`space-y-2 ${className}`}>
       {showTitle && (
-        <h3 className="text-sm font-semibold text-slate-700">Order Summary</h3>
+        <h3 className="text-sm font-semibold text-[var(--text-secondary)]">Order Summary</h3>
       )}
       <div className="space-y-1 text-sm">
-        <div className="flex justify-between text-slate-600">
+        <div className="flex justify-between text-[var(--text-secondary)]">
           <span>Subtotal</span>
           <span>{formatCurrency(subTotal)}</span>
         </div>
-        <div className="flex justify-between text-slate-600">
+        <div className="flex justify-between text-[var(--text-secondary)]">
           <span>VAT ({formatTaxRate(taxRate)})</span>
           <span>{formatCurrency(taxAmount)}</span>
         </div>
-        <div className="flex justify-between text-base font-semibold text-slate-900 pt-2 border-t border-slate-200">
+        <div className="flex justify-between text-base font-semibold text-[var(--text-primary)] pt-2 border-t border-[var(--border)]">
           <span>Grand Total</span>
           <span>{formatCurrency(grandTotal)}</span>
         </div>
@@ -57,18 +57,18 @@ export function VATBreakdownTable({
 }: VATBreakdownTableProps) {
   return (
     <table className={`w-full text-sm ${className}`}>
-      <tbody className="divide-y divide-slate-200">
+      <tbody className="divide-y divide-[var(--border)]">
         <tr>
-          <td className="py-2 text-slate-600">Subtotal (before tax)</td>
+          <td className="py-2 text-[var(--text-secondary)]">Subtotal (before tax)</td>
           <td className="py-2 text-right font-medium">{formatCurrency(subTotal)}</td>
         </tr>
         <tr>
-          <td className="py-2 text-slate-600">VAT ({formatTaxRate(taxRate)})</td>
+          <td className="py-2 text-[var(--text-secondary)]">VAT ({formatTaxRate(taxRate)})</td>
           <td className="py-2 text-right font-medium">{formatCurrency(taxAmount)}</td>
         </tr>
-        <tr className="bg-slate-50">
-          <td className="py-2 font-semibold text-slate-900">Grand Total</td>
-          <td className="py-2 text-right font-bold text-lg text-slate-900">
+        <tr className="bg-[var(--surface-muted)]">
+          <td className="py-2 font-semibold text-[var(--text-primary)]">Grand Total</td>
+          <td className="py-2 text-right font-bold text-lg text-[var(--text-primary)]">
             {formatCurrency(grandTotal)}
           </td>
         </tr>

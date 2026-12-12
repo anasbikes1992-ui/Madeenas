@@ -65,8 +65,8 @@ export default function SettingsPage() {
           <SettingsIcon className="w-6 h-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-          <p className="text-sm text-slate-500">Manage system configuration and master data</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Settings</h1>
+          <p className="text-sm text-[var(--text-muted)]">Manage system configuration and master data</p>
         </div>
       </div>
 
@@ -83,8 +83,8 @@ export default function SettingsPage() {
                 {setting.icon}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-semibold text-slate-900 mb-1">{setting.title}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed">{setting.description}</p>
+                <h3 className="font-semibold text-[var(--text-primary)] mb-1">{setting.title}</h3>
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{setting.description}</p>
               </div>
             </div>
           </Link>
@@ -92,12 +92,12 @@ export default function SettingsPage() {
       </div>
 
       {/* System Info Card */}
-      <div className="card bg-gradient-to-br from-slate-50 to-slate-100 border-slate-200">
+      <div className="card bg-gradient-to-br from-slate-50 to-slate-100 border-[var(--border)]">
         <div className="flex items-start gap-3">
-          <Shield className="w-5 h-5 text-slate-600 mt-0.5" />
+          <Shield className="w-5 h-5 text-[var(--text-secondary)] mt-0.5" />
           <div>
-            <h3 className="font-semibold text-slate-900 mb-1">System Administration</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <h3 className="font-semibold text-[var(--text-primary)] mb-1">System Administration</h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               Configure and manage core system settings. Changes here affect all users and locations. 
               Ensure proper authorization before making modifications.
             </p>

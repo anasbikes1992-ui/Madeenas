@@ -127,7 +127,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     icon: const Icon(Icons.done_all, size: 16),
                     label: const Text('Mark all read'),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF0052FF),
+                      foregroundColor: const Color(0xFF1E7B59),
                     ),
                   ),
                 ],
@@ -150,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     border: Border.all(
                       color: isRead
                           ? Colors.grey.shade200
-                          : const Color(0xFF0052FF).withValues(alpha: 0.3),
+                          : const Color(0xFF1E7B59).withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -181,7 +181,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     ? FontWeight.w500
                                     : FontWeight.w700,
                                 fontSize: 14,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF101110),
                               ),
                             ),
                             const SizedBox(height: 3),
@@ -210,7 +210,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           height: 8,
                           margin: const EdgeInsets.only(top: 4),
                           decoration: const BoxDecoration(
-                            color: Color(0xFF0052FF),
+                            color: Color(0xFF1E7B59),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -229,7 +229,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     'WARNING' || 'LOW_STOCK' => const Color(0xFFF59E0B),
     'ERROR' => const Color(0xFFEF4444),
     'SUCCESS' || 'STOCK_APPROVED' => const Color(0xFF10B981),
-    _ => const Color(0xFF0052FF),
+    _ => const Color(0xFF1E7B59),
   };
 
   IconData _typeIcon(String type) => switch (type) {

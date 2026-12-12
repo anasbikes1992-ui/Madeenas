@@ -15,12 +15,12 @@ interface OrderItem {
   quantity: number
   unitPrice: number
   subTotal: number
-  taxAmount: number
   total: number
-  product: {
-    name: string
+  saleUnit: string
+  variant: {
     sku: string
-    unit: string
+    colorName: string
+    product: { name: string }
   }
 }
 
@@ -34,11 +34,9 @@ interface Order {
   taxAmount: number
   grandTotal: number
   shippingAddress: string
-  billingAddress: string
-  phoneNumber: string
+  customerPhone: string
   note?: string
   approvedAt?: string
-  approvedBy?: { name: string }
   items: OrderItem[]
 }
 
@@ -123,14 +121,14 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
   const canCancel = order.status === 'PENDING'
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--surface-muted)]">
       <div className="max-w-5xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
+        <div className="bg-[var(--surface)] rounded-2xl shadow-lg p-8 mb-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 mb-2">{order.orderNumber}</h1>
-              <p className="text-slate-600">
+              <h1 className="text-3xl font-bold text-[var(--text-primary)] mb-2">{order.orderNumber}</h1>
+              <p className="text-[var(--text-secondary)]">
                 Placed on {new Date(order.createdAt).toLocaleDateString('en-US', {
                   year: 'numeric',
                   month: 'long',
@@ -156,78 +154,70 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
         <div className="grid lg:grid-cols-2 gap-8 mb-8">
           {/* Shipping Info */}
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Shipping Information</h2>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-lg p-8">
+            <h2 className="text-xl font-bold text-[var(--text-primary)] mb-4">Shipping Information</h2>
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-slate-600 font-medium mb-1">Address:</p>
-                <p className="text-slate-900">{order.shippingAddress}</p>
+                <p className="text-[var(--text-secondary)] font-medium mb-1">Address:</p>
+                <p className="text-[var(--text-primary)]">{order.shippingAddress}</p>
               </div>
               <div>
-                <p className="text-slate-600 font-medium mb-1">Phone:</p>
-                <p className="text-slate-900">{order.phoneNumber}</p>
+                <p className="text-[var(--text-secondary)] font-medium mb-1">Phone:</p>
+                <p className="text-[var(--text-primary)]">{order.customerPhone}</p>
               </div>
             </div>
           </div>
 
           {/* Billing Info */}
-          <div className="bg-white rounded-2xl shadow-lg p-8">
-            <h2 className="text-xl font-bold text-slate-900 mb-4">Billing Information</h2>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-lg p-8">
+            <h2 className="text-xl font-bold text-[var(--text-primary)] mb-4">Order Status</h2>
             <div className="space-y-3 text-sm">
-              <div>
-                <p className="text-slate-600 font-medium mb-1">Address:</p>
-                <p className="text-slate-900">{order.billingAddress}</p>
-              </div>
-              {order.approvedAt && order.approvedBy && (
+              {order.approvedAt ? (
                 <div>
-                  <p className="text-slate-600 font-medium mb-1">Approved by:</p>
-                  <p className="text-slate-900">
-                    {order.approvedBy.name} on {new Date(order.approvedAt).toLocaleDateString()}
-                  </p>
+                  <p className="text-[var(--text-secondary)] font-medium mb-1">Approved on:</p>
+                  <p className="text-[var(--text-primary)]">{new Date(order.approvedAt).toLocaleDateString()}</p>
                 </div>
+              ) : (
+                <p className="text-[var(--text-secondary)]">Awaiting review by our team.</p>
               )}
             </div>
           </div>
         </div>
 
         {/* Order Items */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
-          <h2 className="text-xl font-bold text-slate-900 mb-6">Order Items</h2>
+        <div className="bg-[var(--surface)] rounded-2xl shadow-lg p-8 mb-8">
+          <h2 className="text-xl font-bold text-[var(--text-primary)] mb-6">Order Items</h2>
 
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-slate-200">
-                <tr className="text-left text-sm text-slate-600">
+              <thead className="border-b border-[var(--border)]">
+                <tr className="text-left text-sm text-[var(--text-secondary)]">
                   <th className="pb-3">Product</th>
                   <th className="pb-3 text-right">Quantity</th>
                   <th className="pb-3 text-right">Unit Price</th>
                   <th className="pb-3 text-right">Subtotal</th>
-                  <th className="pb-3 text-right">Tax</th>
                   <th className="pb-3 text-right">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--border)]">
                 {order.items.map(item => (
                   <tr key={item.id} className="text-sm">
                     <td className="py-4">
                       <div>
-                        <p className="font-semibold text-slate-900">{item.product.name}</p>
-                        <p className="text-xs text-slate-500">{item.product.sku}</p>
+                        <p className="font-semibold text-[var(--text-primary)]">{item.variant.product.name}</p>
+                        <p className="text-xs text-[var(--text-muted)]">{item.variant.colorName} · {item.variant.sku}</p>
                       </div>
                     </td>
-                    <td className="py-4 text-right text-slate-900">
-                      {item.quantity} {item.product.unit}
+                    <td className="py-4 text-right text-[var(--text-primary)]">
+                      {item.quantity} {item.saleUnit}
                     </td>
-                    <td className="py-4 text-right text-slate-900">
+                    <td className="py-4 text-right text-[var(--text-primary)]">
                       {formatCurrency(item.unitPrice)}
                     </td>
-                    <td className="py-4 text-right text-slate-900">
+                    <td className="py-4 text-right text-[var(--text-primary)]">
                       {formatCurrency(item.subTotal)}
                     </td>
-                    <td className="py-4 text-right text-slate-600">
-                      {formatCurrency(item.taxAmount)}
-                    </td>
-                    <td className="py-4 text-right font-semibold text-slate-900">
+                    <td className="py-4 text-right font-semibold text-[var(--text-primary)]">
                       {formatCurrency(item.total)}
                     </td>
                   </tr>
@@ -238,8 +228,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         </div>
 
         {/* Order Summary */}
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <h2 className="text-xl font-bold text-slate-900 mb-6">Order Summary</h2>
+        <div className="bg-[var(--surface)] rounded-2xl shadow-lg p-8">
+          <h2 className="text-xl font-bold text-[var(--text-primary)] mb-6">Order Summary</h2>
 
           <VATBreakdownTable
             subTotal={order.subTotal}
@@ -249,9 +239,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
           />
 
           {order.note && (
-            <div className="mt-6 pt-6 border-t border-slate-200">
-              <p className="text-sm font-medium text-slate-700 mb-2">Order Notes:</p>
-              <p className="text-sm text-slate-600">{order.note}</p>
+            <div className="mt-6 pt-6 border-t border-[var(--border)]">
+              <p className="text-sm font-medium text-[var(--text-secondary)] mb-2">Order Notes:</p>
+              <p className="text-sm text-[var(--text-secondary)]">{order.note}</p>
             </div>
           )}
         </div>
@@ -259,7 +249,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         <div className="mt-8 text-center">
           <Link
             href="/customer/orders"
-            className="text-indigo-600 hover:text-indigo-700 font-semibold"
+            className="text-[var(--primary)] hover:text-indigo-700 font-semibold"
           >
             ← Back to Orders
           </Link>

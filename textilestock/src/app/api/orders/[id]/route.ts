@@ -23,8 +23,7 @@ export async function GET(
       )
     }
 
-    // Customers can only see their own orders
-    if (user.role === 'CUSTOMER' && order.customerId !== user.id) {
+    if (user.role === 'CUSTOMER' && !ordersService.isOrderOwnedByUser(order, user)) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },
         { status: 403 }
@@ -58,8 +57,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Only admin/staff can update order status
-    if (!['ADMIN', 'SUPER_ADMIN', 'STORE_KEEPER'].includes(user.role || '')) {
+    if (!['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'STORE_KEEPER'].includes(user.role || '')) {
       return NextResponse.json(
         { success: false, error: 'Forbidden' },
         { status: 403 }
@@ -84,7 +82,7 @@ export async function PATCH(
 
     const order = await ordersService.updateOrderStatus(
       id,
-      status as any,
+      status as import('@prisma/client').OrderStatus,
       user.id,
       note
     )
@@ -96,12 +94,8 @@ export async function PATCH(
     })
   } catch (error) {
     console.error('[Order PATCH Error]:', error)
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to update order',
-      },
-      { status: 500 }
-    )
+    const msg = error instanceof Error ? error.message : 'Failed to update order'
+    const status = msg.startsWith('Cannot transition') ? 409 : 500
+    return NextResponse.json({ success: false, error: msg }, { status })
   }
 }

@@ -15,7 +15,7 @@ interface Variant {
   colorName: string
   stockUnitLabel?: string
   productName: string
-  stock?: { quantity: number; locationId: string }[]
+  stocks?: { quantity: number | string; locationId: string }[]
 }
 
 interface TransferItem {
@@ -50,7 +50,7 @@ export default function NewTransferPage() {
       fetch('/api/locations').then(r => r.json()),
       fetch('/api/products?limit=500').then(r => r.json()),
     ]).then(([locs, prodData]) => {
-      setLocations(Array.isArray(locs) ? locs : [])
+      setLocations(Array.isArray(locs) ? locs : locs?.locations ?? [])
       const all: Variant[] = []
       ;(prodData.products || []).forEach((p: any) => {
         ;(p.variants || []).forEach((v: any) => {
@@ -72,9 +72,9 @@ export default function NewTransferPage() {
   function getAvailableStock(variantId: string): number | null {
     if (!variantId || !fromLocationId) return null
     const variant = variants.find(v => v.id === variantId)
-    if (!variant?.stock) return null
-    const s = variant.stock.find((s: any) => s.locationId === fromLocationId)
-    return s ? s.quantity : 0
+    if (!variant?.stocks) return null
+    const s = variant.stocks.find((s) => s.locationId === fromLocationId)
+    return s ? Number(s.quantity) : 0
   }
 
   function updateItem(index: number, patch: Partial<TransferItem>) {
@@ -163,7 +163,7 @@ export default function NewTransferPage() {
   const toastStyles = {
     success: 'bg-green-50 border-green-200 text-green-700',
     error: 'bg-red-50 border-red-200 text-red-700',
-    info: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+    info: 'bg-[var(--primary-tint)] border-[var(--primary)]/30 text-[var(--primary)]',
   }
 
   return (
@@ -178,8 +178,8 @@ export default function NewTransferPage() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">New Stock Transfer</h1>
-          <p className="text-sm text-slate-500">Move stock between locations</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">New Stock Transfer</h1>
+          <p className="text-sm text-[var(--text-muted)]">Move stock between locations</p>
         </div>
       </div>
 
@@ -192,7 +192,7 @@ export default function NewTransferPage() {
       )}
 
       {loadingData ? (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-12 text-center">
+        <div className="bg-[var(--surface)] rounded-2xl shadow-sm border border-[var(--border)] p-12 text-center">
           <div className="inline-flex flex-col items-center gap-3 text-slate-400">
             <Package className="h-10 w-10 animate-pulse opacity-40" />
             <p className="text-sm animate-pulse">Loading locations and products...</p>
@@ -201,9 +201,9 @@ export default function NewTransferPage() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Master Section */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/60">
-              <h2 className="font-semibold text-slate-800 text-sm uppercase tracking-wide">Transfer Details</h2>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-sm border border-[var(--border)] overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border)] bg-slate-50/60">
+              <h2 className="font-semibold text-[var(--text-primary)] text-sm uppercase tracking-wide">Transfer Details</h2>
             </div>
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* From Location */}
@@ -243,7 +243,7 @@ export default function NewTransferPage() {
               {/* Route Preview */}
               {fromLocationId && toLocationId && (
                 <div className="md:col-span-2">
-                  <div className="flex items-center gap-3 px-4 py-3 bg-indigo-50 border border-indigo-100 rounded-xl">
+                  <div className="flex items-center gap-3 px-4 py-3 bg-[var(--primary-tint)] border border-indigo-100 rounded-xl">
                     <span className="text-sm font-semibold text-indigo-800">
                       {locations.find(l => l.id === fromLocationId)?.name}
                     </span>
@@ -270,13 +270,13 @@ export default function NewTransferPage() {
           </div>
 
           {/* Detail Section — Items */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
-              <h2 className="font-semibold text-slate-800 text-sm uppercase tracking-wide">Transfer Items</h2>
+          <div className="bg-[var(--surface)] rounded-2xl shadow-sm border border-[var(--border)] overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border)] bg-slate-50/60 flex items-center justify-between">
+              <h2 className="font-semibold text-[var(--text-primary)] text-sm uppercase tracking-wide">Transfer Items</h2>
               <button
                 type="button"
                 onClick={addRow}
-                className="flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"
+                className="flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] hover:text-indigo-700 bg-[var(--primary-tint)] hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors"
               >
                 <Plus className="h-4 w-4" />
                 Add Row
@@ -285,7 +285,7 @@ export default function NewTransferPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 border-b border-slate-100 text-xs text-slate-500 uppercase tracking-wider">
+                <thead className="bg-[var(--surface-muted)] border-b border-[var(--border)] text-xs text-[var(--text-muted)] uppercase tracking-wider">
                   <tr>
                     <th className="px-4 py-3 font-medium w-1/2">Product Variant *</th>
                     <th className="px-4 py-3 font-medium">Qty to Transfer *</th>

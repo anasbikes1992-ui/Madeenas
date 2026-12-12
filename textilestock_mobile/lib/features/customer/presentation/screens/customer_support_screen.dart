@@ -7,18 +7,18 @@ class CustomerSupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         title: Text(
           'Help & Support',
           style: GoogleFonts.outfit(
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF0F172A)),
+        iconTheme: const IconThemeData(color: Color(0xFF101110)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -83,7 +83,7 @@ class CustomerSupportScreen extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: const Color(0xFFDCD8CC)),
             ),
             child: Text(
               'Tip: For faster support, include your order number when contacting our team.',
@@ -117,7 +117,7 @@ class _SupportTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFDCD8CC)),
       ),
       child: ListTile(
         leading: Container(
@@ -133,7 +133,7 @@ class _SupportTile extends StatelessWidget {
           title,
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         subtitle: Text(

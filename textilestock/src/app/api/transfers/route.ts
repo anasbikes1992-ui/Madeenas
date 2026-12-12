@@ -7,6 +7,12 @@ import { logActivity } from '@/lib/audit'
 export async function GET(request: NextRequest) {
   const user = await getApiUser(request)
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (
+    !hasPermission(user.role, 'inventory.read', user) &&
+    !hasPermission(user.role, 'stock.request', user)
+  ) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
 
   const { searchParams } = new URL(request.url)
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10))
@@ -53,8 +59,39 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  if (!body.fromLocationId || !body.toLocationId || !Array.isArray(body.items) || body.items.length === 0) {
+  if (
+    !body.fromLocationId ||
+    !body.toLocationId ||
+    !Array.isArray(body.items) ||
+    body.items.length === 0
+  ) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+  }
+
+  if (body.fromLocationId === body.toLocationId) {
+    return NextResponse.json(
+      { error: 'Source and destination locations must be different' },
+      { status: 400 }
+    )
+  }
+
+  const normalizedItems: Array<{ variantId: string; requestedQty: number }> = []
+  for (const item of body.items as Array<{
+    variantId?: string
+    productColorId?: string
+    productId?: string
+    quantityRequested?: number
+    quantity?: number
+  }>) {
+    const variantId = (item.variantId || item.productColorId || item.productId || '').trim()
+    const qty = Number(item.quantityRequested ?? item.quantity ?? 0)
+    if (!variantId || !(qty > 0 && Number.isFinite(qty))) {
+      return NextResponse.json(
+        { error: 'Each transfer line requires a valid variantId and positive quantity' },
+        { status: 400 }
+      )
+    }
+    normalizedItems.push({ variantId, requestedQty: qty })
   }
 
   const transferNo = `TRF-${Date.now()}`
@@ -66,10 +103,7 @@ export async function POST(request: NextRequest) {
       requestedBy: user.id,
       note: body.note ?? null,
       items: {
-        create: body.items.map((item: { variantId?: string; productColorId?: string; productId?: string; quantityRequested?: number; quantity?: number }) => ({
-          variantId: item.variantId || item.productColorId || item.productId || '',
-          requestedQty: Number(item.quantityRequested ?? item.quantity ?? 1),
-        })),
+        create: normalizedItems,
       },
     },
     include: {

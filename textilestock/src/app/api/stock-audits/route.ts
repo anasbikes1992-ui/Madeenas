@@ -77,6 +77,16 @@ export async function POST(request: NextRequest) {
   const detectedMap = new Map<string, number>()
 
   if (parsed.data.sessionId) {
+    const rfidSession = await prisma.rfidScanSession.findUnique({
+      where: { id: parsed.data.sessionId },
+      select: { id: true, locationId: true },
+    })
+    if (!rfidSession) {
+      return fail('RFID scan session not found', 404, 'NOT_FOUND')
+    }
+    if (rfidSession.locationId !== parsed.data.locationId) {
+      return fail('RFID scan session belongs to a different location', 400, 'LOCATION_MISMATCH')
+    }
     const rawReads = await prisma.rfidRawRead.findMany({
       where: { sessionId: parsed.data.sessionId },
       select: { epc: true },

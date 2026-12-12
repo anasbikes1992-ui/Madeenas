@@ -107,7 +107,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -191,7 +191,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -205,7 +205,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ?.toDouble() ??
               0;
           final qty =
-              ((p['totalSold'] as num?) ?? (sums['quantity'] as num?))
+              ((p['totalSold'] as num?) ??
+                      (sums['saleQty'] as num?) ??
+                      (sums['quantity'] as num?))
                   ?.toInt() ??
               0;
           return Container(
@@ -264,7 +266,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: const Color(0xFF0052FF),
+                    color: const Color(0xFF1E7B59),
                   ),
                 ),
               ],
@@ -277,10 +279,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Widget _buildSalesByLocation(List<dynamic> locations) {
     if (locations.isEmpty) return const SizedBox.shrink();
-    final total = locations.fold<double>(
-      0,
-      (sum, l) => sum + ((l as Map)['revenue'] as num? ?? 0).toDouble(),
-    );
+    double locRev(dynamic l) {
+      final map = l as Map<String, dynamic>;
+      final sums = map['_sum'] as Map<String, dynamic>? ?? {};
+      return ((map['revenue'] as num?) ?? (sums['grandTotal'] as num?))
+              ?.toDouble() ??
+          0;
+    }
+
+    final total = locations.fold<double>(0, (sum, l) => sum + locRev(l));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +297,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           style: GoogleFonts.outfit(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: const Color(0xFF101110),
           ),
         ),
         const SizedBox(height: 12),
@@ -335,7 +342,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
-                            color: const Color(0xFF0052FF),
+                            color: const Color(0xFF1E7B59),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -356,7 +363,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         minHeight: 6,
                         backgroundColor: Colors.grey.shade100,
                         valueColor: const AlwaysStoppedAnimation(
-                          Color(0xFF0052FF),
+                          Color(0xFF1E7B59),
                         ),
                       ),
                     ),
@@ -374,7 +381,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     0 => const Color(0xFFF59E0B),
     1 => const Color(0xFF94A3B8),
     2 => const Color(0xFFB45309),
-    _ => const Color(0xFF0052FF),
+    _ => const Color(0xFF1E7B59),
   };
 
   String _fmt(double val) {

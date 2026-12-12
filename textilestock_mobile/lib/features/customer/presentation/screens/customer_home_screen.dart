@@ -24,8 +24,8 @@ class CustomerHomeScreen extends StatefulWidget {
 }
 
 class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
-  late final CustomerCatalogRepository _repo;
-  late final CartRepository _cartRepo;
+  CustomerCatalogRepository? _repo;
+  CartRepository? _cartRepo;
   bool _loading = true;
   List<Product> _products = [];
   String? _error;
@@ -42,8 +42,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _repo = CustomerCatalogRepository(AppScope.of(context));
-    _cartRepo = CartRepository(AppScope.of(context));
+    _repo ??= CustomerCatalogRepository(AppScope.of(context));
+    _cartRepo ??= CartRepository(AppScope.of(context));
     if (_loading && _products.isEmpty) {
       _loadProducts();
       _loadCartCount();
@@ -56,7 +56,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       _error = null;
     });
     try {
-      final list = await _repo.fetchProducts();
+      final list = await _repo!.fetchProducts();
       if (!mounted) return;
       setState(() {
         _products = list;
@@ -73,7 +73,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
   Future<void> _loadCartCount() async {
     try {
-      final cart = await _cartRepo.getCart();
+      final cart = await _cartRepo!.getCart();
       if (!mounted) return;
       final map = <String, Map<String, dynamic>>{};
       for (final item in cart.items) {
@@ -94,7 +94,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     if (_cartUpdatesInFlight.contains(product.id)) return;
     _cartUpdatesInFlight.add(product.id);
     try {
-      await _cartRepo.addToCart(variantId: product.variantId, quantity: 1);
+      await _cartRepo!.addToCart(variantId: product.variantId, quantity: 1);
       if (!mounted) return;
       await _loadCartCount();
     } catch (e) {
@@ -117,7 +117,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     _cartUpdatesInFlight.add(product.id);
     try {
       final newQty = (entry['quantity'] as int) + 1;
-      await _cartRepo.updateCartItem(
+      await _cartRepo!.updateCartItem(
         itemId: entry['itemId'] as String,
         quantity: newQty,
       );
@@ -141,9 +141,9 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     try {
       final currentQty = entry['quantity'] as int;
       if (currentQty <= 1) {
-        await _cartRepo.removeFromCart(entry['itemId'] as String);
+        await _cartRepo!.removeFromCart(entry['itemId'] as String);
       } else {
-        await _cartRepo.updateCartItem(
+        await _cartRepo!.updateCartItem(
           itemId: entry['itemId'] as String,
           quantity: currentQty - 1,
         );
@@ -195,7 +195,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     final catalogCount = _products.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
+      backgroundColor: const Color(0xFF101110),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -303,7 +303,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                             style: GoogleFonts.outfit(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF101110),
                             ),
                           ),
                         ],
@@ -336,7 +336,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                             style: GoogleFonts.outfit(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF101110),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -395,7 +395,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                             ),
                                             child: const Icon(
                                               Icons.inventory_2_outlined,
-                                              color: Color(0xFF0052FF),
+                                              color: Color(0xFF1E7B59),
                                               size: 32,
                                             ),
                                           ),
