@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -79,7 +80,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         _statusMsg = switch (mode) {
           _ReaderMode.mock => 'Pilot Simulator active',
           _ReaderMode.nfc => 'Phone NFC mode selected — tap Connect & Scan',
-          _ReaderMode.uhfBluetooth => 'UHF Bluetooth Handheld mode selected',
+          _ReaderMode.uhfBluetooth =>
+            'UHF Bluetooth Handheld — hardware not yet integrated (no reader purchased; native bridge is a placeholder)',
         };
       });
     }
@@ -142,12 +144,16 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       return;
     }
 
-    await _reader.connect(devices.first.address);
-    if (mounted) {
-      setState(() {
-        _isConnected = _reader.isConnected;
-        _statusMsg = 'Connected: ${devices.first.name}';
-      });
+    try {
+      await _reader.connect(devices.first.address);
+      if (mounted) {
+        setState(() {
+          _isConnected = _reader.isConnected;
+          _statusMsg = 'Connected: ${devices.first.name}';
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = _readerErrorMessage(e));
     }
   }
 
@@ -164,8 +170,22 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     }
     if (!_reader.isConnected) return;
 
-    await _reader.startInventory();
-    if (mounted) setState(() => _isScanning = true);
+    try {
+      await _reader.startInventory();
+      if (mounted) setState(() => _isScanning = true);
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = _readerErrorMessage(e));
+    }
+  }
+
+  /// Surfaces a native PlatformException's message as-is (e.g. "UHF
+  /// Bluetooth hardware integration is not yet implemented"); falls back to
+  /// a generic message for anything else so a raw exception is never shown.
+  String _readerErrorMessage(Object e) {
+    if (e is PlatformException) {
+      return e.message ?? 'Reader error: ${e.code}';
+    }
+    return 'Reader error — see logs for details';
   }
 
   Future<void> _resolveDetectedEpcs() async {
@@ -964,7 +984,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             ButtonSegment(
               value: _ReaderMode.uhfBluetooth,
               icon: Icon(Icons.bluetooth_connected),
-              label: Text('UHF Sled'),
+              label: Text('UHF Sled (not integrated)'),
             ),
             ButtonSegment(
               value: _ReaderMode.mock,
@@ -980,7 +1000,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           _ReaderMode.nfc =>
             'Tap NTAG213/215/216 or ISO-14443 NFC fabric tags directly against your phone.',
           _ReaderMode.uhfBluetooth =>
-            'Pair a Bluetooth UHF RFID handheld reader for bulk multi-tag rack sweeps.',
+            'Bulk multi-tag rack sweeps via a Bluetooth UHF handheld reader. '
+                'Not yet available — no reader has been purchased and the '
+                'native bridge has no vendor SDK wired in. Connecting will '
+                'show a clear error rather than a fake scan.',
           _ReaderMode.mock =>
             'Use simulated 30-tag UHF stream for training & offline demos.',
         }, style: Theme.of(context).textTheme.bodySmall),
@@ -995,7 +1018,11 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             onChanged: (v) async {
               final dbm = v.round();
               setState(() => _powerDbm = dbm);
-              await _reader.setPower(dbm);
+              try {
+                await _reader.setPower(dbm);
+              } catch (e) {
+                if (mounted) setState(() => _statusMsg = _readerErrorMessage(e));
+              }
             },
           ),
         ),
