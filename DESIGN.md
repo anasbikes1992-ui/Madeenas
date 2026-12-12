@@ -24,7 +24,7 @@ Engineered across **Next.js 16 (Tailwind v4 + Framer Motion)** and **Figma W3C D
 
 ## 2. Token Architecture & Sources of Truth
 
-- **Figma W3C Variables:** [`design-tokens/figma-variables.json`](./design-tokens/figma-variables.json)
+- **Figma W3C Variables:** [`archive/design-tokens-figma-export/figma-variables.json`](./archive/design-tokens-figma-export/figma-variables.json) (moved during repo cleanup; `textilestock/design-tokens/theme.json` below is the live source Tailwind/CSS actually build from)
 - **Web Tokens & Tailwind:** [`textilestock/design-tokens/theme.json`](./textilestock/design-tokens/theme.json) + [`textilestock/tailwind.config.ts`](./textilestock/tailwind.config.ts)
 - **Web CSS Variables:** [`textilestock/src/app/globals.css`](./textilestock/src/app/globals.css)
 

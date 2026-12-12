@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -80,14 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Overview',
-          style: GoogleFonts.outfit(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
-          ),
-        ),
+        Text('Overview', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 2,
@@ -154,24 +147,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Recent Sales',
-          style: GoogleFonts.outfit(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
-          ),
-        ),
+        Text('Recent Sales', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
         ..._recentSales.map((sale) {
           final s = sale as Map<String, dynamic>;
+          final theme = Theme.of(context);
           return Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
             ),
             child: Row(
               children: [
@@ -179,12 +166,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.receipt_long,
-                    color: Color(0xFF10B981),
+                    color: AppColors.primary,
                     size: 20,
                   ),
                 ),
@@ -195,27 +182,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Text(
                         s['receiptNo'] as String? ?? '',
-                        style: GoogleFonts.inter(
+                        style: theme.textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
                         ),
                       ),
                       Text(
                         '${s['location']} · ${s['soldBy']}',
-                        style: GoogleFonts.inter(
-                          color: Colors.grey.shade600,
-                          fontSize: 12,
-                        ),
+                        style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
                 Text(
                   'Rs. ${_fmt(s['grandTotal'])}',
-                  style: GoogleFonts.outfit(
+                  style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: const Color(0xFF10B981),
+                    color: AppColors.primary,
                   ),
                 ),
               ],
@@ -254,19 +236,14 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.borderInk, width: 1.5),
+        boxShadow: AppShadows.brutalSmall,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,20 +260,9 @@ class _StatCard extends StatelessWidget {
           const Spacer(),
           Text(
             value,
-            style: GoogleFonts.outfit(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF101110),
-            ),
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
           ),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              color: Colors.grey.shade600,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text(label, style: theme.textTheme.labelMedium),
         ],
       ),
     );
@@ -318,6 +284,7 @@ class _WideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
@@ -335,19 +302,11 @@ class _WideCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                    color: const Color(0xFF101110),
                   ),
                 ),
-                Text(
-                  value,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                  ),
-                ),
+                Text(value, style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -371,12 +330,12 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+            Icon(Icons.error_outline, color: AppColors.error, size: 48),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(color: Colors.grey.shade700),
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
