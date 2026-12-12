@@ -676,7 +676,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               color: AppColors.textPrimary,
               child: const TabBar(
                 isScrollable: true,
-                labelColor: Colors.white,
+                labelColor: AppColors.textOnPrimary,
                 unselectedLabelColor: Colors.white60,
                 indicatorColor: Color(0xFF1E7B59),
                 tabs: [
@@ -735,7 +735,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                 backgroundColor: _isScanning
                     ? Colors.red.shade700
                     : const Color(0xFF1E7B59),
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textOnPrimary,
               ),
               icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
               label: Text(_isScanning ? 'Stop Scan' : 'Start RFID Scan'),
@@ -867,7 +867,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                     : _handleTransferAction,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade700,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.textOnPrimary,
                 ),
                 icon: const Icon(Icons.check_circle_outline),
                 label: Text(
@@ -956,7 +956,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           onPressed: _submitStockAudit,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF1E7B59),
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textOnPrimary,
           ),
           icon: const Icon(Icons.fact_check),
           label: Text('Submit Audit (${_detected.length} unique EPCs)'),
@@ -1021,7 +1021,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               try {
                 await _reader.setPower(dbm);
               } catch (e) {
-                if (mounted) setState(() => _statusMsg = _readerErrorMessage(e));
+                if (mounted)
+                  setState(() => _statusMsg = _readerErrorMessage(e));
               }
             },
           ),

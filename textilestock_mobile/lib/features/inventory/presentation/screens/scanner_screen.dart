@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class ScannerScreen extends StatefulWidget {
   final bool returnResult;
@@ -61,7 +62,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   CircleAvatar(
                     backgroundColor: Colors.black54,
                     child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        color: AppColors.textOnPrimary,
+                      ),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
@@ -70,7 +74,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                     style: GoogleFonts.spaceGrotesk(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppColors.textOnPrimary,
                     ),
                   ),
                   const SizedBox(width: 48),
@@ -100,7 +104,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           Text(
             'Align barcode or location QR within frame',
             style: GoogleFonts.plusJakartaSans(
-              color: Colors.white,
+              color: AppColors.textOnPrimary,
               fontSize: 16,
             ),
           ),
@@ -112,7 +116,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
   void _showResult(String code) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
@@ -165,7 +169,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1E7B59),
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppColors.textOnPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),

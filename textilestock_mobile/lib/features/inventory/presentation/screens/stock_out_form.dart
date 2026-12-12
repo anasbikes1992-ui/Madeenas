@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class _Location {
   final String id;
@@ -174,13 +175,13 @@ class _StockOutFormState extends State<StockOutForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: Text(
           'New Stock Request',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         foregroundColor: const Color(0xFF1E293B),
       ),
@@ -316,14 +317,14 @@ class _StockOutFormState extends State<StockOutForm> {
                               height: 24,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: AppColors.textOnPrimary,
                               ),
                             )
                           : Text(
                               'Submit Dispatch Request',
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppColors.textOnPrimary,
                               ),
                             ),
                     ),

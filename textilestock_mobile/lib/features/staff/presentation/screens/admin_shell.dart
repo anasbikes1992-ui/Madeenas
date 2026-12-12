@@ -198,18 +198,21 @@ class _AdminShellState extends State<AdminShell> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.textPrimary,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.darkBg,
+        foregroundColor: AppColors.textOnPrimary,
         title: Text(
           item.label,
           style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: AppColors.textOnPrimary,
+            ),
             tooltip: 'Notifications',
             onPressed: () => setState(() {
               final idx = _navItems.indexWhere(
@@ -236,7 +239,7 @@ class _AdminShellState extends State<AdminShell> {
 
   Drawer _buildDrawer(ThemeData theme) {
     return Drawer(
-      backgroundColor: AppColors.textPrimary,
+      backgroundColor: AppColors.darkBg,
       child: SafeArea(
         child: Column(
           children: [
@@ -254,7 +257,7 @@ class _AdminShellState extends State<AdminShell> {
                     ),
                     child: const Icon(
                       Icons.storefront,
-                      color: Colors.white,
+                      color: AppColors.textOnPrimary,
                       size: 22,
                     ),
                   ),
@@ -266,7 +269,7 @@ class _AdminShellState extends State<AdminShell> {
                         Text(
                           _userName,
                           style: GoogleFonts.spaceGrotesk(
-                            color: Colors.white,
+                            color: AppColors.textOnPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -338,7 +341,7 @@ class _AdminShellState extends State<AdminShell> {
                             navItem.label,
                             style: GoogleFonts.plusJakartaSans(
                               color: active
-                                  ? Colors.white
+                                  ? AppColors.textOnPrimary
                                   : Colors.blueGrey.shade300,
                               fontWeight: active
                                   ? FontWeight.w600

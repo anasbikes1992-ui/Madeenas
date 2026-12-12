@@ -94,7 +94,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
           'My Orders',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         foregroundColor: Colors.black,
         elevation: 0,
         actions: [

@@ -136,7 +136,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           'Order Details',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         foregroundColor: Colors.black,
         elevation: 0,
       ),

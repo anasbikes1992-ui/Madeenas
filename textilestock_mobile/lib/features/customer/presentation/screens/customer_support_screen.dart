@@ -10,7 +10,7 @@ class CustomerSupportScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text(
           'Help & Support',
@@ -42,7 +42,7 @@ class CustomerSupportScreen extends StatelessWidget {
                   style: GoogleFonts.spaceGrotesk(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: AppColors.textOnPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -51,7 +51,7 @@ class CustomerSupportScreen extends StatelessWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     height: 1.5,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: AppColors.textOnPrimary.withValues(alpha: 0.9),
                   ),
                 ),
               ],
@@ -82,7 +82,7 @@ class CustomerSupportScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFDCD8CC)),
             ),
@@ -116,7 +116,7 @@ class _SupportTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFDCD8CC)),
       ),

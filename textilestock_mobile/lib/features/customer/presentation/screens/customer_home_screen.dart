@@ -196,7 +196,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     final catalogCount = _products.length;
 
     return Scaffold(
-      backgroundColor: AppColors.textPrimary,
+      backgroundColor: AppColors.darkBg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -204,7 +204,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           'Products',
           style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
         actions: [
@@ -214,7 +214,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                 onPressed: _goToCart,
                 icon: const Icon(
                   Icons.shopping_cart_outlined,
-                  color: Colors.white,
+                  color: AppColors.textOnPrimary,
                 ),
                 tooltip: 'Cart',
               ),
@@ -235,7 +235,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                     child: Text(
                       '$_cartItemCount',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textOnPrimary,
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
                       ),
@@ -247,22 +247,31 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           ),
           IconButton(
             onPressed: _goToOrders,
-            icon: const Icon(Icons.receipt_long_outlined, color: Colors.white),
+            icon: const Icon(
+              Icons.receipt_long_outlined,
+              color: AppColors.textOnPrimary,
+            ),
             tooltip: 'My Orders',
           ),
           IconButton(
             onPressed: _goToSupport,
-            icon: const Icon(Icons.support_agent_outlined, color: Colors.white),
+            icon: const Icon(
+              Icons.support_agent_outlined,
+              color: AppColors.textOnPrimary,
+            ),
             tooltip: 'Help & Support',
           ),
           IconButton(
             onPressed: _goToProfile,
-            icon: const Icon(Icons.person_outline, color: Colors.white),
+            icon: const Icon(
+              Icons.person_outline,
+              color: AppColors.textOnPrimary,
+            ),
             tooltip: 'My Profile',
           ),
           IconButton(
             onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(Icons.logout, color: AppColors.textOnPrimary),
             tooltip: 'Logout',
           ),
         ],
@@ -270,7 +279,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       body: Container(
         margin: const EdgeInsets.only(top: 20),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
@@ -564,7 +573,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                                   backgroundColor: const Color(
                                                     0xFF0052FF,
                                                   ),
-                                                  foregroundColor: Colors.white,
+                                                  foregroundColor:
+                                                      AppColors.textOnPrimary,
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
                                                         BorderRadius.circular(

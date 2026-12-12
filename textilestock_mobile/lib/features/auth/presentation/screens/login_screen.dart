@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: AppColors.darkBg,
         body: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             final bool isLoading = state is AuthLoading;
@@ -229,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: isLoading ? null : () => _handleLogin(),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF1E7B59),
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.textOnPrimary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),

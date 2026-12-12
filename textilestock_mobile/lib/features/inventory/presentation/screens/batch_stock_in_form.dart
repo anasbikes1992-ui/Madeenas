@@ -269,7 +269,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
           'Batch Stock Receipt',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 0,
         foregroundColor: const Color(0xFF1E293B),
       ),
@@ -318,7 +318,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               initialValue: _locationId,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: AppColors.border!),
@@ -375,7 +375,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               controller: _batchNumberController,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface,
                 hintText: 'e.g. BATCH-2024-001',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -398,7 +398,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               initialValue: _supplierId,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: AppColors.border!),
@@ -434,7 +434,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               controller: _noteController,
               decoration: InputDecoration(
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface,
                 hintText: 'Optional notes...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -483,7 +483,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                         icon: const Icon(Icons.add, size: 16),
                         label: const Text('Add'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.surface,
                           foregroundColor: Colors.green,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(
@@ -509,7 +509,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: isDuplicate
@@ -655,7 +655,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               onPressed: _submitting ? null : _handleSubmit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textOnPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -667,7 +667,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: AppColors.textOnPrimary,
                         strokeWidth: 2,
                       ),
                     )

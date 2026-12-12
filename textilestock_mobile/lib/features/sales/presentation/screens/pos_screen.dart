@@ -201,7 +201,7 @@ class _POSScreenState extends State<POSScreen> {
           return Container(
             height: MediaQuery.of(context).size.height * 0.8,
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
             ),
             padding: const EdgeInsets.all(24),
@@ -488,7 +488,7 @@ class _POSScreenState extends State<POSScreen> {
                             height: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.textOnPrimary,
                             ),
                           )
                         : Text(
@@ -496,7 +496,7 @@ class _POSScreenState extends State<POSScreen> {
                             style: GoogleFonts.spaceGrotesk(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppColors.textOnPrimary,
                             ),
                           ),
                   ),
@@ -519,7 +519,7 @@ class _POSScreenState extends State<POSScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.textPrimary,
+      backgroundColor: AppColors.darkBg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -527,20 +527,20 @@ class _POSScreenState extends State<POSScreen> {
           'Textile POS',
           style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
         actions: [
           IconButton(
             onPressed: _loadCatalog,
-            icon: const Icon(Icons.refresh, color: Colors.white),
+            icon: const Icon(Icons.refresh, color: AppColors.textOnPrimary),
           ),
         ],
       ),
       body: Container(
         margin: const EdgeInsets.only(top: 20),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
@@ -678,7 +678,7 @@ class _POSScreenState extends State<POSScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: Colors.blueGrey.shade100,
@@ -753,11 +753,14 @@ class _POSScreenState extends State<POSScreen> {
           ? FloatingActionButton.extended(
               onPressed: _showCheckout,
               backgroundColor: AppColors.primary,
-              icon: const Icon(Icons.shopping_cart, color: Colors.white),
+              icon: const Icon(
+                Icons.shopping_cart,
+                color: AppColors.textOnPrimary,
+              ),
               label: Text(
                 'Checkout (${_cart.lineCount}) · Rs. ${_grandTotal.toStringAsFixed(0)}',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: AppColors.textOnPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               ),

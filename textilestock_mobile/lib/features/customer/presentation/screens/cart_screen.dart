@@ -147,7 +147,7 @@ class _CartScreenState extends State<CartScreen> {
           'Shopping Cart',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         foregroundColor: Colors.black,
         elevation: 0,
         actions: [
@@ -340,7 +340,7 @@ class _CartScreenState extends State<CartScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
@@ -370,7 +370,7 @@ class _CartScreenState extends State<CartScreen> {
                 onPressed: _goToCheckout,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E7B59),
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.textOnPrimary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),

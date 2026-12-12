@@ -12,7 +12,7 @@ class StaffHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.textPrimary,
+      backgroundColor: AppColors.darkBg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -20,13 +20,13 @@ class StaffHomeScreen extends StatelessWidget {
           'Staff Console',
           style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
         actions: [
           IconButton(
             onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: const Icon(Icons.logout, color: AppColors.textOnPrimary),
             tooltip: 'Logout',
           ),
         ],
@@ -35,7 +35,7 @@ class StaffHomeScreen extends StatelessWidget {
         margin: const EdgeInsets.only(top: 20),
         padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(

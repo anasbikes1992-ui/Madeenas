@@ -89,7 +89,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final lowCount = productsForView.where((p) => _stockValue(p) <= 0).length;
 
     return Scaffold(
-      backgroundColor: AppColors.textPrimary,
+      backgroundColor: AppColors.darkBg,
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
@@ -106,7 +106,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 'Inventory',
                 style: GoogleFonts.spaceGrotesk(
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.textOnPrimary,
                 ),
               ),
               actions: [
@@ -123,17 +123,26 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       setState(() => _searchQuery = scanned);
                     }
                   },
-                  icon: const Icon(Icons.qr_code_scanner, color: Colors.white),
+                  icon: const Icon(
+                    Icons.qr_code_scanner,
+                    color: AppColors.textOnPrimary,
+                  ),
                   tooltip: 'Scan SKU / Barcode',
                 ),
                 IconButton(
                   onPressed: _load,
-                  icon: const Icon(Icons.refresh, color: Colors.white),
+                  icon: const Icon(
+                    Icons.refresh,
+                    color: AppColors.textOnPrimary,
+                  ),
                   tooltip: 'Refresh',
                 ),
                 IconButton(
                   onPressed: () => Navigator.pushNamed(context, '/pos'),
-                  icon: const Icon(Icons.point_of_sale, color: Colors.white),
+                  icon: const Icon(
+                    Icons.point_of_sale,
+                    color: AppColors.textOnPrimary,
+                  ),
                   tooltip: 'Point of Sale',
                 ),
               ],
@@ -199,7 +208,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               )
             : null,
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 12,
@@ -217,7 +226,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
       return const SliverToBoxAdapter(
         child: SizedBox(
           height: 240,
-          child: Center(child: CircularProgressIndicator(color: Colors.white)),
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.textOnPrimary),
+          ),
         ),
       );
     }
@@ -404,7 +415,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             Text(
               'Inventory View',
               style: GoogleFonts.plusJakartaSans(
-                color: Colors.white,
+                color: AppColors.textOnPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -425,12 +436,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   },
                   label: Text(opt['label']!),
                   labelStyle: GoogleFonts.plusJakartaSans(
-                    color: selected ? Colors.white : Colors.blueGrey.shade700,
+                    color: selected
+                        ? AppColors.textOnPrimary
+                        : Colors.blueGrey.shade700,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
                   ),
                   selectedColor: const Color(0xFF1E7B59),
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surface,
                   side: BorderSide(
                     color: selected
                         ? const Color(0xFF1E7B59)
@@ -442,12 +455,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: selectedStillValid ? _selectedLocationId : null,
-              dropdownColor: Colors.white,
+              dropdownColor: AppColors.surface,
               decoration: InputDecoration(
                 hintText: 'Select location to see its inventory',
                 hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12),
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -536,7 +549,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             style: GoogleFonts.spaceGrotesk(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.textOnPrimary,
             ),
           ),
         ],
@@ -567,7 +580,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(

@@ -209,7 +209,7 @@ class _RequestList extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0xFFDCD8CC)),
               boxShadow: [
@@ -439,7 +439,7 @@ class _ActionRowState extends State<_ActionRow> {
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.textPrimary, // Slate 900 for dispatch
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textOnPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -467,7 +467,7 @@ class _ActionRowState extends State<_ActionRow> {
             backgroundColor: const Color(
               0xFF0052FF,
             ), // Electric Blue for receive
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textOnPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -653,7 +653,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                   children: [
                     const Icon(
                       Icons.info_outline,
-                      color: Colors.white,
+                      color: AppColors.textOnPrimary,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -662,7 +662,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                       style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.textOnPrimary,
                       ),
                     ),
                   ],
@@ -696,7 +696,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.surface,
                           foregroundColor: const Color(0xFF1E7B59),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -724,7 +724,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.surface,
                           foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
@@ -848,7 +848,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
               onPressed: _submitting ? null : _submit,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF1E7B59),
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textOnPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -858,7 +858,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: AppColors.textOnPrimary,
                         strokeWidth: 2,
                       ),
                     )
@@ -1183,7 +1183,7 @@ class _SendStockTabState extends State<_SendStockTab> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
@@ -1360,7 +1360,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),

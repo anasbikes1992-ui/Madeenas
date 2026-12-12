@@ -142,7 +142,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           'Checkout',
           style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         foregroundColor: Colors.black,
         elevation: 0,
       ),
@@ -219,7 +219,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         onPressed: _submitting ? null : _submitCheckout,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF1E7B59),
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.textOnPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -233,7 +233,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
                                   valueColor: AlwaysStoppedAnimation(
-                                    Colors.white,
+                                    AppColors.textOnPrimary,
                                   ),
                                 ),
                               )
@@ -278,7 +278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         hintText: hint,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surface,
       ),
       maxLines: maxLines,
       keyboardType: keyboardType,

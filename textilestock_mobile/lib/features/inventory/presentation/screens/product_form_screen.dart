@@ -208,12 +208,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
         backgroundColor: const Color(0xFF1A237E),
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textOnPrimary,
         title: Text(
           widget.isEditing ? 'Edit Product' : 'Add Product',
           style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: AppColors.textOnPrimary,
           ),
         ),
       ),
@@ -323,7 +323,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                               height: 22,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: AppColors.textOnPrimary,
                               ),
                             )
                           : Text(
@@ -332,7 +332,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                                   : 'Create Product',
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w600,
-                                color: Colors.white,
+                                color: AppColors.textOnPrimary,
                               ),
                             ),
                     ),
@@ -485,7 +485,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return InputDecoration(
       hintText: hint,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
