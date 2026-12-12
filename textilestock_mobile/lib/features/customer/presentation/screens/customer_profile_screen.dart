@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -26,12 +27,12 @@ class CustomerProfileScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           'My Profile',
-          style: GoogleFonts.outfit(
-            color: const Color(0xFF101110),
+          style: GoogleFonts.spaceGrotesk(
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF101110)),
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -43,7 +44,7 @@ class CustomerProfileScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF101110).withValues(alpha: 0.06),
+                  color: AppColors.textPrimary.withValues(alpha: 0.06),
                   blurRadius: 24,
                   offset: const Offset(0, 8),
                 ),
@@ -67,16 +68,16 @@ class CustomerProfileScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   name,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF101110),
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   email,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     color: const Color(0xFF64748B),
                   ),
@@ -127,10 +128,10 @@ class _ProfileInfoCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF101110),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -142,7 +143,7 @@ class _ProfileInfoCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       row.label,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         color: const Color(0xFF64748B),
                       ),
@@ -150,10 +151,10 @@ class _ProfileInfoCard extends StatelessWidget {
                   ),
                   Text(
                     row.value,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF101110),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ],

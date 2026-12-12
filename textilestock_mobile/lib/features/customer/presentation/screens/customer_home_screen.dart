@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -195,13 +196,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     final catalogCount = _products.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           'Products',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -291,7 +292,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                         children: [
                           Text(
                             'Available',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF2563EB),
@@ -300,10 +301,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '$catalogCount products',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101110),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -324,7 +325,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                         children: [
                           Text(
                             'Hello',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: Colors.blueGrey.shade600,
@@ -333,10 +334,10 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                           const SizedBox(height: 4),
                           Text(
                             user['name'] as String? ?? 'Customer',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101110),
+                              color: AppColors.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -407,10 +408,12 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                               children: [
                                                 Text(
                                                   p.name,
-                                                  style: GoogleFonts.outfit(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
+                                                  style:
+                                                      GoogleFonts.spaceGrotesk(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
                                                   maxLines: 2,
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -420,7 +423,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                                   'SKU: ${p.sku}',
                                                   style: TextStyle(
                                                     fontSize: 12,
-                                                    color: Colors.grey[600],
+                                                    color:
+                                                        AppColors.textSecondary,
                                                   ),
                                                 ),
                                               ],
@@ -441,7 +445,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                                 p.category,
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  color: Colors.grey[600],
+                                                  color:
+                                                      AppColors.textSecondary,
                                                 ),
                                               ),
                                               const SizedBox(height: 4),
@@ -451,7 +456,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                                     : _currencyFormat.format(
                                                         p.retailPrice,
                                                       ),
-                                                style: GoogleFonts.outfit(
+                                                style: GoogleFonts.spaceGrotesk(
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.bold,
                                                   color: const Color(
@@ -511,7 +516,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                                                       Text(
                                                         '$qty',
                                                         style:
-                                                            GoogleFonts.outfit(
+                                                            GoogleFonts.spaceGrotesk(
                                                               fontSize: 16,
                                                               fontWeight:
                                                                   FontWeight

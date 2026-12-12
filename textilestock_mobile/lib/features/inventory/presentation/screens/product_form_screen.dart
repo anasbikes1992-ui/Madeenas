@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -166,7 +167,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           content: Text(
             widget.isEditing ? 'Product updated.' : 'Product created.',
           ),
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: AppColors.primary,
         ),
       );
       Navigator.pop(context, true);
@@ -210,7 +211,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         foregroundColor: Colors.white,
         title: Text(
           widget.isEditing ? 'Edit Product' : 'Add Product',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -244,13 +245,17 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     label: 'SKU / Barcode *',
                     hint: 'TXT-XXXXXX',
                     suffixIcon: IconButton(
-                      icon: const Icon(Icons.qr_code_scanner, color: Color(0xFF1A237E)),
+                      icon: const Icon(
+                        Icons.qr_code_scanner,
+                        color: Color(0xFF1A237E),
+                      ),
                       tooltip: 'Scan Barcode',
                       onPressed: () async {
                         final code = await Navigator.push<String>(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const ScannerScreen(returnResult: true),
+                            builder: (_) =>
+                                const ScannerScreen(returnResult: true),
                           ),
                         );
                         if (code != null && code.isNotEmpty && mounted) {
@@ -325,7 +330,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                               widget.isEditing
                                   ? 'Update Product'
                                   : 'Create Product',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
@@ -354,7 +359,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         children: [
           Text(
             label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w600,
               fontSize: 13,
               color: const Color(0xFF334155),
@@ -381,7 +386,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         children: [
           Text(
             'Color (hex)',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w600,
               fontSize: 13,
               color: const Color(0xFF334155),
@@ -427,7 +432,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         children: [
           Text(
             'Category *',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w600,
               fontSize: 13,
               color: const Color(0xFF334155),
@@ -456,7 +461,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         children: [
           Text(
             'Unit',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontWeight: FontWeight.w600,
               fontSize: 13,
               color: const Color(0xFF334155),

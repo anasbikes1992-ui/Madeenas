@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class CustomerSupportScreen extends StatelessWidget {
@@ -13,12 +14,12 @@ class CustomerSupportScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           'Help & Support',
-          style: GoogleFonts.outfit(
-            color: const Color(0xFF101110),
+          style: GoogleFonts.spaceGrotesk(
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Color(0xFF101110)),
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
@@ -38,7 +39,7 @@ class CustomerSupportScreen extends StatelessWidget {
               children: [
                 Text(
                   'Need quick assistance?',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -47,7 +48,7 @@ class CustomerSupportScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   'Our textile support team can help with orders, returns, delivery, and account questions.',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     height: 1.5,
                     color: Colors.white.withValues(alpha: 0.9),
@@ -87,7 +88,7 @@ class CustomerSupportScreen extends StatelessWidget {
             ),
             child: Text(
               'Tip: For faster support, include your order number when contacting our team.',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 color: const Color(0xFF334155),
               ),
@@ -131,14 +132,14 @@ class _SupportTile extends StatelessWidget {
         ),
         title: Text(
           title,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 12,
             color: const Color(0xFF64748B),
           ),

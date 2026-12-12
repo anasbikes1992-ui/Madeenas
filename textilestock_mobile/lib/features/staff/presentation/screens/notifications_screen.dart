@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -74,11 +75,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+            const Icon(Icons.error_outline, color: AppColors.error, size: 48),
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: GoogleFonts.inter(color: Colors.grey.shade700),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
             ElevatedButton(onPressed: _load, child: const Text('Retry')),
           ],
@@ -93,12 +96,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Icon(
               Icons.notifications_none,
               size: 64,
-              color: Colors.grey.shade400,
+              color: AppColors.borderStrong,
             ),
             const SizedBox(height: 12),
             Text(
               'No notifications',
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -116,8 +121,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 children: [
                   Text(
                     '$_unreadCount unread',
-                    style: GoogleFonts.inter(
-                      color: Colors.grey.shade600,
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
@@ -149,7 +154,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isRead
-                          ? Colors.grey.shade200
+                          ? AppColors.border
                           : const Color(0xFF1E7B59).withValues(alpha: 0.3),
                     ),
                   ),
@@ -176,19 +181,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           children: [
                             Text(
                               n['title'] as String? ?? type,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontWeight: isRead
                                     ? FontWeight.w500
                                     : FontWeight.w700,
                                 fontSize: 14,
-                                color: const Color(0xFF101110),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               n['message'] as String? ?? '',
-                              style: GoogleFonts.inter(
-                                color: Colors.grey.shade600,
+                              style: GoogleFonts.plusJakartaSans(
+                                color: AppColors.textSecondary,
                                 fontSize: 13,
                               ),
                             ),
@@ -196,8 +201,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             if (n['createdAt'] != null)
                               Text(
                                 _fmtDate(n['createdAt'] as String),
-                                style: GoogleFonts.inter(
-                                  color: Colors.grey.shade400,
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: AppColors.borderStrong,
                                   fontSize: 11,
                                 ),
                               ),
@@ -228,7 +233,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Color _typeColor(String type) => switch (type) {
     'WARNING' || 'LOW_STOCK' => const Color(0xFFF59E0B),
     'ERROR' => const Color(0xFFEF4444),
-    'SUCCESS' || 'STOCK_APPROVED' => const Color(0xFF10B981),
+    'SUCCESS' || 'STOCK_APPROVED' => AppColors.primary,
     _ => const Color(0xFF1E7B59),
   };
 

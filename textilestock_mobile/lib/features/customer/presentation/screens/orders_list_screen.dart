@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -78,9 +79,9 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
       case 'CANCELLED':
         return Colors.red;
       case 'REFUNDED':
-        return Colors.grey;
+        return AppColors.textTertiary;
       default:
-        return Colors.grey;
+        return AppColors.textTertiary;
     }
   }
 
@@ -91,7 +92,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
       appBar: AppBar(
         title: Text(
           'My Orders',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -141,12 +142,12 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                   const Icon(
                     Icons.receipt_long_outlined,
                     size: 80,
-                    color: Colors.grey,
+                    color: AppColors.textTertiary,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     _statusFilter != null ? 'No orders found' : 'No orders yet',
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -207,7 +208,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                   Expanded(
                     child: Text(
                       order.orderNumber,
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -238,7 +239,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
               const SizedBox(height: 8),
               Text(
                 _dateFormat.format(order.createdAt),
-                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               Row(
@@ -246,11 +247,14 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                 children: [
                   Text(
                     '${order.items.length} ${order.items.length == 1 ? 'item' : 'items'}',
-                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   Text(
                     _currencyFormat.format(order.grandTotal),
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF1E7B59),

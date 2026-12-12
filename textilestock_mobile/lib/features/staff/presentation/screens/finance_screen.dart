@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -58,11 +59,13 @@ class _FinanceScreenState extends State<FinanceScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+            const Icon(Icons.error_outline, color: AppColors.error, size: 48),
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: GoogleFonts.inter(color: Colors.grey.shade700),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
             ElevatedButton(onPressed: _load, child: const Text('Retry')),
           ],
@@ -93,10 +96,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
       children: [
         Text(
           'This Month',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -107,7 +110,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                 label: 'Revenue',
                 value: 'Rs. ${_fmt(revenue)}',
                 icon: Icons.trending_up,
-                color: const Color(0xFF10B981),
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(width: 12),
@@ -142,14 +145,14 @@ class _FinanceScreenState extends State<FinanceScreen> {
                     children: [
                       Text(
                         '$pending Pending Reviews',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.spaceGrotesk(
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFF92400E),
                         ),
                       ),
                       Text(
                         'Finance reviews awaiting approval',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           color: const Color(0xFFB45309),
                           fontSize: 12,
                         ),
@@ -171,7 +174,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
           padding: const EdgeInsets.all(32),
           child: Text(
             'No recent reviews',
-            style: GoogleFonts.inter(color: Colors.grey.shade500),
+            style: GoogleFonts.plusJakartaSans(color: AppColors.textTertiary),
           ),
         ),
       );
@@ -181,10 +184,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
       children: [
         Text(
           'Recent Finance Reviews',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -202,7 +205,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
               0;
           final unit = product['unit'] as String? ?? '';
           final (statusColor, statusBg) = switch (status) {
-            'MATCHED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
+            'MATCHED' => (AppColors.primary, const Color(0xFFD1FAE5)),
             'DISCREPANCY' => (const Color(0xFFEF4444), const Color(0xFFFEE2E2)),
             _ => (const Color(0xFFF59E0B), const Color(0xFFFEF3C7)),
           };
@@ -212,7 +215,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -222,31 +225,31 @@ class _FinanceScreenState extends State<FinanceScreen> {
                     children: [
                       Text(
                         product['name'] as String? ?? 'Finance review',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
                       ),
                       Text(
                         'From: ${fromLocation['name'] ?? '-'} · Qty: $qty $unit',
-                        style: GoogleFonts.inter(
-                          color: Colors.grey.shade600,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
                       if (reviewer['name'] != null)
                         Text(
                           'By: ${reviewer['name']}',
-                          style: GoogleFonts.inter(
-                            color: Colors.grey.shade600,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
                         ),
                       if (review['notes'] != null)
                         Text(
                           review['notes'] as String,
-                          style: GoogleFonts.inter(
-                            color: Colors.grey.shade500,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textTertiary,
                             fontSize: 11,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -265,7 +268,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                   ),
                   child: Text(
                     status,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       color: statusColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 11,
@@ -307,7 +310,7 @@ class _MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade100),
+        border: Border.all(color: AppColors.surfaceMuted),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -331,15 +334,18 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             value,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF101110),
+              color: AppColors.textPrimary,
             ),
           ),
           Text(
             label,
-            style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade600),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

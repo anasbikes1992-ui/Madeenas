@@ -178,7 +178,7 @@ class _StockOutFormState extends State<StockOutForm> {
       appBar: AppBar(
         title: Text(
           'New Stock Request',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -321,7 +321,7 @@ class _StockOutFormState extends State<StockOutForm> {
                             )
                           : Text(
                               'Submit Dispatch Request',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
@@ -336,7 +336,7 @@ class _StockOutFormState extends State<StockOutForm> {
 
   Widget _buildLabel(String label) => Text(
     label,
-    style: GoogleFonts.inter(
+    style: GoogleFonts.plusJakartaSans(
       fontWeight: FontWeight.w600,
       color: const Color(0xFF475569),
     ),
@@ -346,7 +346,7 @@ class _StockOutFormState extends State<StockOutForm> {
       InputDecoration(
         hintText: hint,
         suffixText: suffix,
-        suffixStyle: GoogleFonts.inter(
+        suffixStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           color: Colors.blueGrey.shade500,
         ),
@@ -384,7 +384,7 @@ class _StockOutFormState extends State<StockOutForm> {
             children: [
               Text(
                 widget.productName,
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -392,7 +392,7 @@ class _StockOutFormState extends State<StockOutForm> {
               ),
               Text(
                 'SKU: ${widget.sku}',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: Colors.blueGrey.shade500,
                 ),

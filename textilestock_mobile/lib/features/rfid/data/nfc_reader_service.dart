@@ -85,11 +85,7 @@ class NfcRfidReaderService implements RfidReaderService {
         final epc = _extractTagIdentifier(tag);
         if (epc != null && epc.isNotEmpty) {
           _controller.add(
-            RfidTagRead(
-              epc: epc,
-              rssi: -35,
-              timestamp: DateTime.now(),
-            ),
+            RfidTagRead(epc: epc, rssi: -35, timestamp: DateTime.now()),
           );
         }
       },

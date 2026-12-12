@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -262,11 +263,11 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
     final shops = _locations.where((l) => l['type'] == 'SHOP').toList();
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppColors.surfaceMuted,
       appBar: AppBar(
         title: Text(
           'Batch Stock Receipt',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -307,7 +308,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
             // Destination Location
             Text(
               'Destination Location *',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -320,7 +321,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
+                  borderSide: BorderSide(color: AppColors.border!),
                 ),
               ),
               validator: (value) => value == null ? 'Required' : null,
@@ -364,7 +365,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
             // Batch Number
             Text(
               'Batch Number',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -378,7 +379,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 hintText: 'e.g. BATCH-2024-001',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
+                  borderSide: BorderSide(color: AppColors.border!),
                 ),
               ),
             ),
@@ -387,7 +388,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
             // Supplier
             Text(
               'Supplier',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -400,7 +401,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
+                  borderSide: BorderSide(color: AppColors.border!),
                 ),
               ),
               hint: const Text('No supplier'),
@@ -423,7 +424,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
             // Notes
             Text(
               'Notes',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -437,7 +438,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 hintText: 'Optional notes...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey[300]!),
+                  borderSide: BorderSide(color: AppColors.border!),
                 ),
               ),
               maxLines: 3,
@@ -448,9 +449,9 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey[300]!),
+                border: Border.all(color: AppColors.border!),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,7 +464,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                         children: [
                           Text(
                             'Product Lines',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
                             ),
@@ -472,7 +473,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                             'Filled: $_filledItemsCount/${_items.length}',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -513,7 +514,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                         border: Border.all(
                           color: isDuplicate
                               ? Colors.orange[300]!
-                              : Colors.grey[300]!,
+                              : AppColors.border!,
                           width: isDuplicate ? 2 : 1,
                         ),
                       ),
@@ -525,7 +526,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                             children: [
                               Text(
                                 'Item ${index + 1}',
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.spaceGrotesk(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
                                 ),
@@ -551,7 +552,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                               filled: true,
                               fillColor: isDuplicate
                                   ? Colors.orange[50]
-                                  : Colors.grey[50],
+                                  : AppColors.surfaceMuted,
                               hintText: 'Select product',
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
@@ -585,7 +586,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                                   initialValue: item.quantity,
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: Colors.grey[50],
+                                    fillColor: AppColors.surfaceMuted,
                                     hintText: 'Quantity',
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -609,7 +610,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                                   initialValue: item.costPrice,
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: Colors.grey[50],
+                                    fillColor: AppColors.surfaceMuted,
                                     hintText: 'Cost Price',
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -672,7 +673,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                     )
                   : Text(
                       '⬇️ Record Batch Receipt',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
@@ -108,7 +109,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _statusMsg = 'Offline mode — using local reader & queue');
+        setState(
+          () => _statusMsg = 'Offline mode — using local reader & queue',
+        );
       }
     }
   }
@@ -182,11 +185,15 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   Future<void> _scanLocationQr() async {
     final code = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const ScannerScreen(returnResult: true)),
+      MaterialPageRoute(
+        builder: (_) => const ScannerScreen(returnResult: true),
+      ),
     );
     if (code != null && mounted) {
       final match = _locations
-          .where((l) => (l['code'] as String?)?.toUpperCase() == code.toUpperCase())
+          .where(
+            (l) => (l['code'] as String?)?.toUpperCase() == code.toUpperCase(),
+          )
           .firstOrNull;
       setState(() {
         _locationCode = code;
@@ -202,7 +209,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       variants = await _repo.listVariants();
     } catch (_) {
       if (mounted) {
-        setState(() => _statusMsg = 'Connect to network to load SKUs for tagging');
+        setState(
+          () => _statusMsg = 'Connect to network to load SKUs for tagging',
+        );
       }
       return;
     }
@@ -222,7 +231,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('EPC: $epc', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+              Text(
+                'EPC: $epc',
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+              ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: selectedVariantId,
@@ -237,14 +249,21 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                     ),
                   );
                 }).toList(),
-                onChanged: (val) =>
-                    setDialogState(() => selectedVariantId = val ?? selectedVariantId),
+                onChanged: (val) => setDialogState(
+                  () => selectedVariantId = val ?? selectedVariantId,
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Assign')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Assign'),
+            ),
           ],
         ),
       ),
@@ -279,16 +298,26 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('EPC: $epc', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                Text(
+                  'EPC: $epc',
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: action,
                   decoration: const InputDecoration(labelText: 'Action'),
                   items: const [
-                    DropdownMenuItem(value: 'retire', child: Text('Retire / Lost / Damaged')),
-                    DropdownMenuItem(value: 'replace', child: Text('Replace with New EPC')),
+                    DropdownMenuItem(
+                      value: 'retire',
+                      child: Text('Retire / Lost / Damaged'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'replace',
+                      child: Text('Replace with New EPC'),
+                    ),
                   ],
-                  onChanged: (v) => setDialogState(() => action = v ?? 'retire'),
+                  onChanged: (v) =>
+                      setDialogState(() => action = v ?? 'retire'),
                 ),
                 const SizedBox(height: 8),
                 if (action == 'retire')
@@ -296,16 +325,25 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                     initialValue: retireStatus,
                     decoration: const InputDecoration(labelText: 'Tag Status'),
                     items: const [
-                      DropdownMenuItem(value: 'RETIRED', child: Text('RETIRED')),
+                      DropdownMenuItem(
+                        value: 'RETIRED',
+                        child: Text('RETIRED'),
+                      ),
                       DropdownMenuItem(value: 'LOST', child: Text('LOST')),
-                      DropdownMenuItem(value: 'DAMAGED', child: Text('DAMAGED')),
+                      DropdownMenuItem(
+                        value: 'DAMAGED',
+                        child: Text('DAMAGED'),
+                      ),
                     ],
-                    onChanged: (v) => setDialogState(() => retireStatus = v ?? 'RETIRED'),
+                    onChanged: (v) =>
+                        setDialogState(() => retireStatus = v ?? 'RETIRED'),
                   )
                 else
                   TextField(
                     controller: newEpcCtrl,
-                    decoration: const InputDecoration(labelText: 'New Replacement EPC'),
+                    decoration: const InputDecoration(
+                      labelText: 'New Replacement EPC',
+                    ),
                   ),
                 const SizedBox(height: 8),
                 TextField(
@@ -316,8 +354,14 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
@@ -378,7 +422,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       await _repo.ingestReads(
         sessionId: sessionId,
         reads: _detected.values
-            .map((t) => RfidTagRead(epc: t.epc, rssi: t.rssi, timestamp: t.lastSeen))
+            .map(
+              (t) =>
+                  RfidTagRead(epc: t.epc, rssi: t.rssi, timestamp: t.lastSeen),
+            )
             .toList(),
       );
       await _repo.closeSession(sessionId: sessionId, status: 'COMMITTED');
@@ -404,9 +451,15 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         );
       }
       try {
-        await _repo.dispatchTransfer(transferId: transferId, idempotencyKey: idemKey);
+        await _repo.dispatchTransfer(
+          transferId: transferId,
+          idempotencyKey: idemKey,
+        );
         if (mounted) {
-          setState(() => _statusMsg = 'Transfer ${transfer['transferNo']} dispatched (IN_TRANSIT)');
+          setState(
+            () => _statusMsg =
+                'Transfer ${transfer['transferNo']} dispatched (IN_TRANSIT)',
+          );
         }
         await _loadInitialData();
       } on DioException catch (e) {
@@ -427,7 +480,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       final tag = _resolvedTags[epc];
       if (tag != null && tag['status'] == 'ACTIVE') {
         final vId = tag['variantId'] as String?;
-        if (vId != null) detectedByVariant[vId] = (detectedByVariant[vId] ?? 0) + 1;
+        if (vId != null)
+          detectedByVariant[vId] = (detectedByVariant[vId] ?? 0) + 1;
       }
     }
 
@@ -435,19 +489,23 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     bool hasShortage = false;
     final receivedItems = items.map((item) {
       final vId = item['variantId'] as String;
-      final expected = ((item['dispatchedQty'] ?? item['requestedQty']) as num).toInt();
+      final expected = ((item['dispatchedQty'] ?? item['requestedQty']) as num)
+          .toInt();
       final scanned = detectedByVariant[vId] ?? 0;
       final received = scanned > expected ? expected : scanned;
       if (received < expected) hasShortage = true;
       return <String, dynamic>{
         'itemId': item['id'],
         'receivedQty': received,
-        if (received < expected) 'discrepancyNote': 'RFID arrival scan $received/$expected',
+        if (received < expected)
+          'discrepancyNote': 'RFID arrival scan $received/$expected',
       };
     }).toList();
 
     if (hasShortage && mounted) {
-      final ctrl = TextEditingController(text: 'Shortage detected during RFID receiving scan');
+      final ctrl = TextEditingController(
+        text: 'Shortage detected during RFID receiving scan',
+      );
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -461,12 +519,17 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: ctrl,
-                decoration: const InputDecoration(labelText: 'Discrepancy Reason'),
+                decoration: const InputDecoration(
+                  labelText: 'Discrepancy Reason',
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Confirm Discrepancy'),
@@ -527,7 +590,13 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         await _repo.ingestReads(
           sessionId: sessionId,
           reads: _detected.values
-              .map((t) => RfidTagRead(epc: t.epc, rssi: t.rssi, timestamp: t.lastSeen))
+              .map(
+                (t) => RfidTagRead(
+                  epc: t.epc,
+                  rssi: t.rssi,
+                  timestamp: t.lastSeen,
+                ),
+              )
               .toList(),
         );
       }
@@ -541,7 +610,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         setState(() {
           _detected.clear();
           _resolvedTags.clear();
-          _statusMsg = 'Submitted Audit ${audit['auditNo']} for manager approval';
+          _statusMsg =
+              'Submitted Audit ${audit['auditNo']} for manager approval';
         });
       }
     } catch (e) {
@@ -554,7 +624,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       final flushed = await _repo.flushOfflineQueue();
       await _refreshOfflineCount();
       if (mounted) {
-        setState(() => _statusMsg = 'Synced $flushed queued offline operation(s)');
+        setState(
+          () => _statusMsg = 'Synced $flushed queued offline operation(s)',
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -572,7 +644,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tags = _detected.values.toList()..sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
+    final tags = _detected.values.toList()
+      ..sort((a, b) => b.lastSeen.compareTo(a.lastSeen));
 
     return DefaultTabController(
       length: 4,
@@ -580,7 +653,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         body: Column(
           children: [
             Container(
-              color: const Color(0xFF101110),
+              color: AppColors.textPrimary,
               child: const TabBar(
                 isScrollable: true,
                 labelColor: Colors.white,
@@ -598,7 +671,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               Container(
                 width: double.infinity,
                 color: Colors.blue.shade50,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Text(
                   _statusMsg!,
                   style: TextStyle(fontSize: 12, color: Colors.blue.shade900),
@@ -636,7 +712,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             ElevatedButton.icon(
               onPressed: _toggleScan,
               style: ElevatedButton.styleFrom(
-                backgroundColor: _isScanning ? Colors.red.shade700 : const Color(0xFF1E7B59),
+                backgroundColor: _isScanning
+                    ? Colors.red.shade700
+                    : const Color(0xFF1E7B59),
                 foregroundColor: Colors.white,
               ),
               icon: Icon(_isScanning ? Icons.stop : Icons.sensors),
@@ -655,7 +733,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         const SizedBox(height: 12),
         Text(
           'Unique EPCs (${tags.length})',
-          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600),
+          style: GoogleFonts.spaceGrotesk(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 8),
         if (tags.isEmpty)
@@ -683,13 +764,20 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                   Icons.nfc,
                   color: resolved == null
                       ? Colors.orange
-                      : (isActive ? Colors.green : Colors.grey),
+                      : (isActive ? Colors.green : AppColors.textTertiary),
                 ),
                 title: Text(
-                  prodName != null ? '$prodName ($sku) [$tagStatus]' : 'Unassigned EPC',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  prodName != null
+                      ? '$prodName ($sku) [$tagStatus]'
+                      : 'Unassigned EPC',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                 ),
-                subtitle: Text('${t.epc}\nReads: ${t.count} · RSSI: ${t.rssi ?? "--"} dBm'),
+                subtitle: Text(
+                  '${t.epc}\nReads: ${t.count} · RSSI: ${t.rssi ?? "--"} dBm',
+                ),
                 isThreeLine: true,
                 trailing: resolved == null
                     ? TextButton(
@@ -697,7 +785,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                         child: const Text('Assign'),
                       )
                     : IconButton(
-                        icon: const Icon(Icons.edit_note, color: Color(0xFF1E3A5F)),
+                        icon: const Icon(
+                          Icons.edit_note,
+                          color: Color(0xFF1E3A5F),
+                        ),
                         tooltip: 'Retire / Replace Tag',
                         onPressed: () => _openManageTagDialog(resolved),
                       ),
@@ -732,8 +823,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           }).toList(),
           onChanged: (id) {
             setState(() {
-              _activeTransfer =
-                  id == null ? null : _transfers.where((t) => t['id'] == id).firstOrNull;
+              _activeTransfer = id == null
+                  ? null
+                  : _transfers.where((t) => t['id'] == id).firstOrNull;
             });
           },
         ),
@@ -750,7 +842,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: _activeTransfer == null ? null : _handleTransferAction,
+                onPressed: _activeTransfer == null
+                    ? null
+                    : _handleTransferAction,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green.shade700,
                   foregroundColor: Colors.white,
@@ -771,11 +865,14 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             final m = Map<String, dynamic>.from(item as Map);
             final vId = m['variantId'] as String;
             final sku = (m['variant'] as Map?)?['sku'] ?? vId;
-            final expected = ((m['dispatchedQty'] ?? m['requestedQty']) as num).toInt();
+            final expected = ((m['dispatchedQty'] ?? m['requestedQty']) as num)
+                .toInt();
             final scanned = _detected.keys
-                .where((epc) =>
-                    _resolvedTags[epc]?['variantId'] == vId &&
-                    _resolvedTags[epc]?['status'] == 'ACTIVE')
+                .where(
+                  (epc) =>
+                      _resolvedTags[epc]?['variantId'] == vId &&
+                      _resolvedTags[epc]?['status'] == 'ACTIVE',
+                )
                 .length;
             final ok = scanned >= expected;
             return Card(
@@ -805,10 +902,12 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
             border: OutlineInputBorder(),
           ),
           items: _locations
-              .map((l) => DropdownMenuItem(
-                    value: l['id'] as String,
-                    child: Text('${l['code']} · ${l['name']}'),
-                  ))
+              .map(
+                (l) => DropdownMenuItem(
+                  value: l['id'] as String,
+                  child: Text('${l['code']} · ${l['name']}'),
+                ),
+              )
               .toList(),
           onChanged: (v) => setState(() => _selectedLocationId = v),
         ),
@@ -877,17 +976,14 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           onSelectionChanged: (selection) => _attachReader(selection.first),
         ),
         const SizedBox(height: 8),
-        Text(
-          switch (_readerMode) {
-            _ReaderMode.nfc =>
-              'Tap NTAG213/215/216 or ISO-14443 NFC fabric tags directly against your phone.',
-            _ReaderMode.uhfBluetooth =>
-              'Pair a Bluetooth UHF RFID handheld reader for bulk multi-tag rack sweeps.',
-            _ReaderMode.mock =>
-              'Use simulated 30-tag UHF stream for training & offline demos.',
-          },
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(switch (_readerMode) {
+          _ReaderMode.nfc =>
+            'Tap NTAG213/215/216 or ISO-14443 NFC fabric tags directly against your phone.',
+          _ReaderMode.uhfBluetooth =>
+            'Pair a Bluetooth UHF RFID handheld reader for bulk multi-tag rack sweeps.',
+          _ReaderMode.mock =>
+            'Use simulated 30-tag UHF stream for training & offline demos.',
+        }, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 16),
         ListTile(
           title: Text('TX Power: $_powerDbm dBm'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -179,16 +180,12 @@ class _RequestList extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.assignment_outlined,
-              size: 64,
-              color: Colors.grey.shade300,
-            ),
+            Icon(Icons.assignment_outlined, size: 64, color: AppColors.border),
             const SizedBox(height: 12),
             Text(
               'No requests found',
-              style: GoogleFonts.outfit(
-                color: Colors.grey.shade500,
+              style: GoogleFonts.spaceGrotesk(
+                color: AppColors.textTertiary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -231,10 +228,10 @@ class _RequestList extends StatelessWidget {
                     Expanded(
                       child: Text(
                         product['name'] as String? ?? '-',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.spaceGrotesk(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
-                          color: const Color(0xFF101110),
+                          color: AppColors.textPrimary,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -247,8 +244,8 @@ class _RequestList extends StatelessWidget {
                   children: [
                     Text(
                       'SKU: ',
-                      style: GoogleFonts.outfit(
-                        color: Colors.grey.shade500,
+                      style: GoogleFonts.spaceGrotesk(
+                        color: AppColors.textTertiary,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -266,16 +263,16 @@ class _RequestList extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'From: ${fromLocation['name'] ?? '-'}',
-                  style: GoogleFonts.outfit(
-                    color: Colors.grey.shade600,
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 Text(
                   'To: ${(r['toLocation'] as Map<String, dynamic>?)?['name'] ?? '-'}',
-                  style: GoogleFonts.outfit(
-                    color: Colors.grey.shade600,
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                   ),
@@ -283,8 +280,8 @@ class _RequestList extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'By: ${reqBy['name'] ?? '-'}',
-                  style: GoogleFonts.outfit(
-                    color: Colors.grey.shade500,
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),
@@ -317,8 +314,8 @@ class _RequestList extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'Note: ${r['note']}',
-                          style: GoogleFonts.outfit(
-                            color: Colors.grey.shade500,
+                          style: GoogleFonts.spaceGrotesk(
+                            color: AppColors.textTertiary,
                             fontSize: 12,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -349,13 +346,13 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, bg) = switch (status) {
-      'APPROVED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
+      'APPROVED' => (AppColors.primary, const Color(0xFFD1FAE5)),
       'PENDING' => (const Color(0xFFF59E0B), const Color(0xFFFEF3C7)),
       'REJECTED' => (const Color(0xFFEF4444), const Color(0xFFFEE2E2)),
       'DISPATCHED' => (const Color(0xFF1E7B59), const Color(0xFFE4F5EE)),
       'IN_TRANSIT' => (const Color(0xFF1E7B59), const Color(0xFFE4F5EE)),
-      'RECEIVED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
-      _ => (Colors.grey.shade600, Colors.grey.shade100),
+      'RECEIVED' => (AppColors.primary, const Color(0xFFD1FAE5)),
+      _ => (AppColors.textSecondary, AppColors.surfaceMuted),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -411,7 +408,7 @@ class _ActionRowState extends State<_ActionRow> {
           content: Text(
             action == 'dispatch' ? 'Transfer dispatched' : 'Transfer received',
           ),
-          backgroundColor: const Color(0xFF10B981),
+          backgroundColor: AppColors.primary,
         ),
       );
     } catch (_) {
@@ -441,7 +438,7 @@ class _ActionRowState extends State<_ActionRow> {
         alignment: Alignment.centerRight,
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF101110), // Slate 900 for dispatch
+            backgroundColor: AppColors.textPrimary, // Slate 900 for dispatch
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -453,7 +450,7 @@ class _ActionRowState extends State<_ActionRow> {
           icon: const Icon(Icons.local_shipping_outlined, size: 16),
           label: Text(
             'Dispatch',
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
@@ -482,7 +479,7 @@ class _ActionRowState extends State<_ActionRow> {
           icon: const Icon(Icons.inventory_2_outlined, size: 16),
           label: Text(
             'Receive',
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
@@ -616,7 +613,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Request submitted successfully!'),
-          backgroundColor: Color(0xFF10B981),
+          backgroundColor: AppColors.primary,
         ),
       );
     } catch (_) {
@@ -662,7 +659,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                     const SizedBox(width: 8),
                     Text(
                       'Batch Operations',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
@@ -673,7 +670,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                 const SizedBox(height: 8),
                 Text(
                   'For multiple products, use batch forms below for faster processing',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
@@ -693,7 +690,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                         icon: const Icon(Icons.playlist_add, size: 18),
                         label: Text(
                           'Batch Request',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.spaceGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -721,14 +718,14 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                         icon: const Icon(Icons.inventory_outlined, size: 18),
                         label: Text(
                           'Batch Receipt',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.spaceGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF10B981),
+                          foregroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -745,10 +742,10 @@ class _NewRequestFormState extends State<_NewRequestForm> {
           // Single Item Form Header
           Text(
             'Single Item Request',
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF101110),
+              color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -867,7 +864,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
                     )
                   : Text(
                       'Submit Request',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -883,7 +880,7 @@ class _NewRequestFormState extends State<_NewRequestForm> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.plusJakartaSans(
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: const Color(0xFF374151),
@@ -894,14 +891,14 @@ class _NewRequestFormState extends State<_NewRequestForm> {
   InputDecoration _inputDecoration({String? hint}) => InputDecoration(
     hintText: hint,
     filled: true,
-    fillColor: Colors.grey.shade50,
+    fillColor: AppColors.surfaceMuted,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: Colors.grey.shade300),
+      borderSide: BorderSide(color: AppColors.border),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: Colors.grey.shade300),
+      borderSide: BorderSide(color: AppColors.border),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
@@ -1167,9 +1164,7 @@ class _SendStockTabState extends State<_SendStockTab> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: isError
-            ? const Color(0xFFEF4444)
-            : const Color(0xFF10B981),
+        backgroundColor: isError ? const Color(0xFFEF4444) : AppColors.primary,
       ),
     );
   }
@@ -1190,14 +1185,14 @@ class _SendStockTabState extends State<_SendStockTab> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Create Direct Send',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
@@ -1320,7 +1315,7 @@ class _SendStockTabState extends State<_SendStockTab> {
           const SizedBox(height: 14),
           Text(
             'Direct Send History',
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontWeight: FontWeight.w700,
               fontSize: 16,
             ),
@@ -1332,7 +1327,9 @@ class _SendStockTabState extends State<_SendStockTab> {
               child: Center(
                 child: Text(
                   'No direct sends yet',
-                  style: GoogleFonts.inter(color: Colors.grey.shade600),
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             )
@@ -1365,7 +1362,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1375,7 +1372,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                         Expanded(
                           child: Text(
                             '${product['name'] ?? '-'} (${product['sku'] ?? '-'})',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -1387,38 +1384,38 @@ class _SendStockTabState extends State<_SendStockTab> {
                     const SizedBox(height: 6),
                     Text(
                       'Transfer: ${row['transferNo'] ?? row['id']}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     Text(
                       'From: ${from['name'] ?? '-'}  ->  To: ${to['name'] ?? '-'}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     Text(
                       'Dispatched: $qty ${product['unit'] ?? ''}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
-                        color: Colors.grey.shade600,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                     if (row['quantityReceived'] != null)
                       Text(
                         'Received: ${row['quantityReceived']} ${product['unit'] ?? ''}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     if (row['discrepancyQty'] != null &&
                         (row['discrepancyQty'] as num) > 0)
                       Text(
                         'Discrepancy: ${row['discrepancyQty']} (${row['discrepancyReason'] ?? 'No reason'})',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: const Color(0xFFB45309),
                         ),

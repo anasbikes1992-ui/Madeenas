@@ -8,7 +8,7 @@ class RfidRepository {
   final OfflineSyncQueue offlineQueue;
 
   RfidRepository(this.apiClient, {OfflineSyncQueue? offlineQueue})
-      : offlineQueue = offlineQueue ?? OfflineSyncQueue();
+    : offlineQueue = offlineQueue ?? OfflineSyncQueue();
 
   static bool _isTransientNetworkError(DioException e) {
     final code = e.response?.statusCode;
@@ -24,7 +24,8 @@ class RfidRepository {
   Future<List<Map<String, dynamic>>> listLocations() async {
     final res = await apiClient.dio.get('/mobile/locations');
     final data = res.data['data'];
-    final list = (data is Map ? data['locations'] : data) as List<dynamic>? ?? [];
+    final list =
+        (data is Map ? data['locations'] : data) as List<dynamic>? ?? [];
     return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
@@ -44,7 +45,8 @@ class RfidRepository {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
     }
-    final products = (data is Map ? data['products'] : null) as List<dynamic>? ?? [];
+    final products =
+        (data is Map ? data['products'] : null) as List<dynamic>? ?? [];
     final flattened = <Map<String, dynamic>>[];
     for (final pRaw in products) {
       final p = Map<String, dynamic>.from(pRaw as Map);
@@ -77,7 +79,9 @@ class RfidRepository {
       data: {'epc': epc, 'variantId': variantId, 'note': ?note},
     );
     final data = Map<String, dynamic>.from(res.data['data'] as Map);
-    return data['tag'] is Map ? Map<String, dynamic>.from(data['tag'] as Map) : data;
+    return data['tag'] is Map
+        ? Map<String, dynamic>.from(data['tag'] as Map)
+        : data;
   }
 
   Future<Map<String, dynamic>> retireTag({
@@ -104,7 +108,10 @@ class RfidRepository {
     return Map<String, dynamic>.from(res.data['data'] as Map);
   }
 
-  Future<List<Map<String, dynamic>>> lookupTags({String? epc, List<String>? epcs}) async {
+  Future<List<Map<String, dynamic>>> lookupTags({
+    String? epc,
+    List<String>? epcs,
+  }) async {
     final res = await apiClient.dio.get(
       '/rfid/tags',
       queryParameters: {
@@ -169,14 +176,16 @@ class RfidRepository {
       return Map<String, dynamic>.from(res.data as Map);
     } on DioException catch (e) {
       if (_isTransientNetworkError(e)) {
-        await offlineQueue.enqueue(OfflineSyncJob(
-          clientUuid: idempotencyKey,
-          method: 'PATCH',
-          path: '/transfers/$transferId',
-          payload: payload,
-          idempotencyKey: idempotencyKey,
-          createdAt: DateTime.now(),
-        ));
+        await offlineQueue.enqueue(
+          OfflineSyncJob(
+            clientUuid: idempotencyKey,
+            method: 'PATCH',
+            path: '/transfers/$transferId',
+            payload: payload,
+            idempotencyKey: idempotencyKey,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
       rethrow;
     }
@@ -202,14 +211,16 @@ class RfidRepository {
       return Map<String, dynamic>.from(res.data as Map);
     } on DioException catch (e) {
       if (_isTransientNetworkError(e)) {
-        await offlineQueue.enqueue(OfflineSyncJob(
-          clientUuid: idempotencyKey,
-          method: 'PATCH',
-          path: '/transfers/$transferId',
-          payload: payload,
-          idempotencyKey: idempotencyKey,
-          createdAt: DateTime.now(),
-        ));
+        await offlineQueue.enqueue(
+          OfflineSyncJob(
+            clientUuid: idempotencyKey,
+            method: 'PATCH',
+            path: '/transfers/$transferId',
+            payload: payload,
+            idempotencyKey: idempotencyKey,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
       rethrow;
     }
@@ -222,13 +233,11 @@ class RfidRepository {
   }) async {
     final createRes = await apiClient.dio.post(
       '/stock-audits',
-      data: {
-        'locationId': locationId,
-        'sessionId': ?sessionId,
-        'note': ?note,
-      },
+      data: {'locationId': locationId, 'sessionId': ?sessionId, 'note': ?note},
     );
-    final audit = Map<String, dynamic>.from(createRes.data['data']['audit'] as Map);
+    final audit = Map<String, dynamic>.from(
+      createRes.data['data']['audit'] as Map,
+    );
     final submitRes = await apiClient.dio.patch(
       '/stock-audits/${audit['id']}',
       data: {'action': 'submit'},

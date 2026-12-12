@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -59,10 +60,12 @@ class _LoginScreenState extends State<LoginScreen> {
           : TextInputType.emailAddress,
       autocorrect: false,
       enableSuggestions: false,
-      style: GoogleFonts.inter(color: Colors.white),
+      style: GoogleFonts.plusJakartaSans(color: Colors.white),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.inter(color: Colors.blueGrey.shade300),
+        labelStyle: GoogleFonts.plusJakartaSans(
+          color: Colors.blueGrey.shade300,
+        ),
         prefixIcon: Icon(icon, color: Colors.blueGrey.shade300),
         suffixIcon: isPassword
             ? IconButton(
@@ -70,7 +73,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   _obscurePassword ? Icons.visibility_off : Icons.visibility,
                   color: Colors.blueGrey.shade300,
                 ),
-                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
               )
             : null,
         filled: true,
@@ -104,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF101110),
+        backgroundColor: AppColors.textPrimary,
         body: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             final bool isLoading = state is AuthLoading;
@@ -134,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 60),
                         Text(
                               'Nexus Inventory',
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.spaceGrotesk(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
@@ -147,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'Precision Management for Modern Textiles',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 16,
                             color: Colors.blueGrey.shade400,
                           ),
@@ -193,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           _selectedMode == AuthMode.staff
                               ? 'Staff can access Inventory and POS workflows.'
                               : 'Customers can browse catalog and submit order requests.',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 12,
                             color: Colors.blueGrey.shade400,
                           ),
@@ -242,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   )
                                 : Text(
                                     'Sign In',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -257,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           // v3.0.0 was the shipped build.
                           child: Text(
                             'v${AppConfigService.currentVersion()} — Proudly developed for Nexus',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               color: Colors.blueGrey.shade600,
                             ),
@@ -303,7 +307,7 @@ class _ModeChip extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: selected ? Colors.white : Colors.blueGrey.shade300,

@@ -67,7 +67,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   ),
                   Text(
                     'Scan Barcode / QR',
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -99,7 +99,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
           const SizedBox(height: 24),
           Text(
             'Align barcode or location QR within frame',
-            style: GoogleFonts.inter(color: Colors.white, fontSize: 16),
+            style: GoogleFonts.plusJakartaSans(
+              color: Colors.white,
+              fontSize: 16,
+            ),
           ),
         ],
       ),
@@ -123,7 +126,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
               const SizedBox(height: 16),
               Text(
                 'Code Detected',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -131,7 +134,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
               const SizedBox(height: 8),
               Text(
                 code,
-                style: GoogleFonts.inter(color: Colors.blueGrey.shade600),
+                style: GoogleFonts.plusJakartaSans(
+                  color: Colors.blueGrey.shade600,
+                ),
               ),
               const SizedBox(height: 32),
               Row(

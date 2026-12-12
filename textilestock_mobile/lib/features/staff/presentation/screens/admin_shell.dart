@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -177,11 +178,12 @@ class _AdminShellState extends State<AdminShell> {
               const SizedBox(height: 12),
               Text(
                 'No screens assigned for role $_role',
-                style: GoogleFonts.outfit(fontSize: 16),
+                style: GoogleFonts.spaceGrotesk(fontSize: 16),
               ),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
+                onPressed: () =>
+                    context.read<AuthBloc>().add(LogoutRequested()),
                 child: const Text('Logout'),
               ),
             ],
@@ -196,11 +198,11 @@ class _AdminShellState extends State<AdminShell> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF101110),
+        backgroundColor: AppColors.textPrimary,
         foregroundColor: Colors.white,
         title: Text(
           item.label,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
@@ -234,7 +236,7 @@ class _AdminShellState extends State<AdminShell> {
 
   Drawer _buildDrawer(ThemeData theme) {
     return Drawer(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       child: SafeArea(
         child: Column(
           children: [
@@ -263,7 +265,7 @@ class _AdminShellState extends State<AdminShell> {
                       children: [
                         Text(
                           _userName,
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.spaceGrotesk(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -272,7 +274,7 @@ class _AdminShellState extends State<AdminShell> {
                         ),
                         Text(
                           _roleLabel(_role),
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.blueGrey.shade400,
                             fontSize: 12,
                           ),
@@ -334,7 +336,7 @@ class _AdminShellState extends State<AdminShell> {
                           const SizedBox(width: 14),
                           Text(
                             navItem.label,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               color: active
                                   ? Colors.white
                                   : Colors.blueGrey.shade300,
@@ -354,11 +356,11 @@ class _AdminShellState extends State<AdminShell> {
             Divider(color: Colors.white.withValues(alpha: 0.1), height: 1),
             // Logout
             ListTile(
-              leading: const Icon(Icons.logout, color: Colors.redAccent),
+              leading: const Icon(Icons.logout, color: AppColors.error),
               title: Text(
                 'Logout',
-                style: GoogleFonts.inter(
-                  color: Colors.redAccent,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.error,
                   fontWeight: FontWeight.w500,
                 ),
               ),

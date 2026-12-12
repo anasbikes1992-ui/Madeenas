@@ -5,7 +5,11 @@ import 'app_colors.dart';
 /// Madeena Textiles — Kinetic Atelier Theme (Material 3 · v4.0)
 /// Display: Space Grotesk | Body/UI: Plus Jakarta Sans | Mono: JetBrains Mono
 class AppTheme {
-  static TextTheme _buildTextTheme(Color primary, Color secondary, Color muted) {
+  static TextTheme _buildTextTheme(
+    Color primary,
+    Color secondary,
+    Color muted,
+  ) {
     return TextTheme(
       displayLarge: GoogleFonts.spaceGrotesk(
         fontSize: 32,
@@ -205,7 +209,10 @@ class AppTheme {
           color: AppColors.textTertiary,
           fontSize: 14,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
@@ -213,8 +220,14 @@ class AppTheme {
         unselectedItemColor: AppColors.textTertiary,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+        selectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.highlight,
@@ -259,7 +272,8 @@ class AppTheme {
           return AppColors.borderStrong;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.primaryMuted;
+          if (states.contains(WidgetState.selected))
+            return AppColors.primaryMuted;
           return AppColors.surfaceMuted;
         }),
       ),
@@ -369,7 +383,10 @@ class AppTheme {
           color: AppColors.darkTextSecondary,
           fontSize: 14,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,

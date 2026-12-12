@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -139,7 +140,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       appBar: AppBar(
         title: Text(
           'Checkout',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -223,7 +224,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           elevation: 2,
-                          disabledBackgroundColor: Colors.grey,
+                          disabledBackgroundColor: AppColors.textTertiary,
                         ),
                         child: _submitting
                             ? const SizedBox(
@@ -238,7 +239,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               )
                             : Text(
                                 'Place Order',
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.spaceGrotesk(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -255,7 +256,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold),
+      style: GoogleFonts.spaceGrotesk(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 
@@ -295,7 +299,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           children: [
             Text(
               'Order Summary',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -328,15 +332,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-            color: isTotal ? Colors.black : Colors.grey[700],
+            color: isTotal ? Colors.black : AppColors.textSecondary,
           ),
         ),
         Text(
           isCount ? value.toString() : _currencyFormat.format(value),
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 22 : 16,
             fontWeight: FontWeight.bold,
             color: isTotal ? const Color(0xFF1E7B59) : Colors.black,

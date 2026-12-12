@@ -62,19 +62,11 @@ class AppColors {
 /// Neo-Brutalist Atelier shadow configurations
 class AppShadows {
   static List<BoxShadow> brutal = const [
-    BoxShadow(
-      color: AppColors.borderInk,
-      offset: Offset(3, 3),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: AppColors.borderInk, offset: Offset(3, 3), blurRadius: 0),
   ];
 
   static List<BoxShadow> brutalSmall = const [
-    BoxShadow(
-      color: AppColors.borderInk,
-      offset: Offset(2, 2),
-      blurRadius: 0,
-    ),
+    BoxShadow(color: AppColors.borderInk, offset: Offset(2, 2), blurRadius: 0),
   ];
 
   static List<BoxShadow> premium = [

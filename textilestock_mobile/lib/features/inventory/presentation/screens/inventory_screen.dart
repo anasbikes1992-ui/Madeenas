@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -88,7 +89,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final lowCount = productsForView.where((p) => _stockValue(p) <= 0).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       body: RefreshIndicator(
         onRefresh: _load,
         child: CustomScrollView(
@@ -103,7 +104,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               titleSpacing: 16,
               title: Text(
                 'Inventory',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                 ),
@@ -165,7 +166,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         icon: const Icon(Icons.add, color: Color(0xFF1A237E)),
         label: Text(
           'Add Product',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             color: const Color(0xFF1A237E),
             fontWeight: FontWeight.w700,
           ),
@@ -179,11 +180,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
       controller: _searchController,
       onChanged: (value) => setState(() => _searchQuery = value),
       textInputAction: TextInputAction.search,
-      style: GoogleFonts.inter(color: const Color(0xFF1E293B)),
+      style: GoogleFonts.plusJakartaSans(color: const Color(0xFF1E293B)),
       decoration: InputDecoration(
         isDense: true,
         hintText: 'Search by name, SKU or design…',
-        hintStyle: GoogleFonts.inter(
+        hintStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           color: Colors.blueGrey.shade400,
         ),
@@ -230,7 +231,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(color: Colors.white70),
+                style: GoogleFonts.plusJakartaSans(color: Colors.white70),
               ),
               const SizedBox(height: 16),
               FilledButton(onPressed: _load, child: const Text('Retry')),
@@ -257,7 +258,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ? 'No products match "$_searchQuery".'
                     : 'No products yet. Tap "Add Product" to create one.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(color: Colors.white70),
+                style: GoogleFonts.plusJakartaSans(color: Colors.white70),
               ),
             ],
           ),
@@ -324,7 +325,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Product removed.'),
-          backgroundColor: Color(0xFF10B981),
+          backgroundColor: AppColors.primary,
         ),
       );
       _load();
@@ -402,7 +403,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           children: [
             Text(
               'Inventory View',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
@@ -423,7 +424,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     });
                   },
                   label: Text(opt['label']!),
-                  labelStyle: GoogleFonts.inter(
+                  labelStyle: GoogleFonts.plusJakartaSans(
                     color: selected ? Colors.white : Colors.blueGrey.shade700,
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
@@ -444,7 +445,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               dropdownColor: Colors.white,
               decoration: InputDecoration(
                 hintText: 'Select location to see its inventory',
-                hintStyle: GoogleFonts.inter(fontSize: 12),
+                hintStyle: GoogleFonts.plusJakartaSans(fontSize: 12),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -524,7 +525,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 12,
               color: Colors.blueGrey.shade400,
             ),
@@ -532,7 +533,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           const SizedBox(height: 4),
           Text(
             value,
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -581,14 +582,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   children: [
                     Text(
                       p.name,
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF1E293B),
                       ),
                     ),
                     Text(
                       'SKU: ${p.sku}',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: Colors.blueGrey.shade500,
                       ),
@@ -601,7 +602,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 children: [
                   Text(
                     '${currentStock.toStringAsFixed(0)} ${p.unit}',
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFF1E293B),
                     ),
@@ -648,7 +649,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   icon: const Icon(Icons.output, size: 16),
                   label: Text(
                     'Request Stock Out',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),

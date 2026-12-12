@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -335,7 +336,7 @@ class _StockInFormState extends State<_StockInForm> {
                     )
                   : Text(
                       'Add Stock',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -351,7 +352,7 @@ class _StockInFormState extends State<_StockInForm> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Text(
       text,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.plusJakartaSans(
         fontSize: 13,
         fontWeight: FontWeight.w600,
         color: const Color(0xFF374151),
@@ -372,14 +373,14 @@ class _StockInFormState extends State<_StockInForm> {
       decoration: InputDecoration(
         hintText: hint,
         filled: true,
-        fillColor: Colors.grey.shade50,
+        fillColor: AppColors.surfaceMuted,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -412,14 +413,14 @@ class _StockInFormState extends State<_StockInForm> {
       onChanged: onChanged,
       decoration: InputDecoration(
         filled: true,
-        fillColor: Colors.grey.shade50,
+        fillColor: AppColors.surfaceMuted,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -450,11 +451,13 @@ class _StockInHistory extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.inbox_outlined, size: 64, color: Colors.grey.shade400),
+            Icon(Icons.inbox_outlined, size: 64, color: AppColors.borderStrong),
             const SizedBox(height: 12),
             Text(
               'No stock-in records yet',
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -476,7 +479,7 @@ class _StockInHistory extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -484,12 +487,12 @@ class _StockInHistory extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.add_box_outlined,
-                    color: Color(0xFF10B981),
+                    color: AppColors.primary,
                     size: 22,
                   ),
                 ),
@@ -500,7 +503,7 @@ class _StockInHistory extends StatelessWidget {
                     children: [
                       Text(
                         product['name'] as String? ?? '-',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
@@ -508,16 +511,16 @@ class _StockInHistory extends StatelessWidget {
                       ),
                       Text(
                         '${location['name'] ?? '-'} · ${user['name'] ?? '-'}',
-                        style: GoogleFonts.inter(
-                          color: Colors.grey.shade600,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.textSecondary,
                           fontSize: 12,
                         ),
                       ),
                       if (r['batchNumber'] != null)
                         Text(
                           'Batch: ${r['batchNumber']}',
-                          style: GoogleFonts.inter(
-                            color: Colors.grey.shade500,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textTertiary,
                             fontSize: 11,
                           ),
                         ),
@@ -533,13 +536,13 @@ class _StockInHistory extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         '+${r['quantity']}',
-                        style: GoogleFonts.outfit(
-                          color: const Color(0xFF10B981),
+                        style: GoogleFonts.spaceGrotesk(
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),

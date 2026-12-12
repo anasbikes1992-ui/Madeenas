@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
@@ -120,9 +121,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       case 'CANCELLED':
         return Colors.red;
       case 'REFUNDED':
-        return Colors.grey;
+        return AppColors.textTertiary;
       default:
-        return Colors.grey;
+        return AppColors.textTertiary;
     }
   }
 
@@ -133,7 +134,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       appBar: AppBar(
         title: Text(
           'Order Details',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -195,7 +196,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               )
                             : Text(
                                 'Cancel Order',
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.spaceGrotesk(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -225,7 +226,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 Expanded(
                   child: Text(
                     _order!.orderNumber,
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
@@ -256,7 +257,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             const SizedBox(height: 12),
             Text(
               'Placed on ${_dateFormat.format(_order!.createdAt)}',
-              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -275,7 +276,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           children: [
             Text(
               'Shipping Information',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -294,7 +295,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: Colors.grey[600]),
+        Icon(icon, size: 20, color: AppColors.textSecondary),
         const SizedBox(width: 12),
         Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
       ],
@@ -312,7 +313,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           children: [
             Text(
               'Order Items',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -348,14 +349,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'SKU: ${item.product.sku}',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ],
                 ),
               ),
               Text(
                 _currencyFormat.format(item.total),
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -365,7 +369,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           const SizedBox(height: 8),
           Text(
             '${item.quantity} ${item.product.unit} × ${_currencyFormat.format(item.unitPrice)}',
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -383,7 +387,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           children: [
             Text(
               'Order Summary',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -409,7 +413,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               const SizedBox(height: 4),
               Text(
                 _order!.note!,
-                style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ],
           ],
@@ -424,15 +428,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-            color: isTotal ? Colors.black : Colors.grey[700],
+            color: isTotal ? Colors.black : AppColors.textSecondary,
           ),
         ),
         Text(
           _currencyFormat.format(amount),
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 20 : 14,
             fontWeight: FontWeight.bold,
             color: isTotal ? const Color(0xFF1E7B59) : Colors.black,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -144,7 +145,7 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         title: Text(
           'Shopping Cart',
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -185,12 +186,12 @@ class _CartScreenState extends State<CartScreen> {
                   const Icon(
                     Icons.shopping_cart_outlined,
                     size: 80,
-                    color: Colors.grey,
+                    color: AppColors.textTertiary,
                   ),
                   const SizedBox(height: 16),
                   Text(
                     'Your cart is empty',
-                    style: GoogleFonts.outfit(
+                    style: GoogleFonts.spaceGrotesk(
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -242,7 +243,7 @@ class _CartScreenState extends State<CartScreen> {
                     children: [
                       Text(
                         item.product.name,
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.spaceGrotesk(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -252,7 +253,7 @@ class _CartScreenState extends State<CartScreen> {
                         'SKU: ${item.product.sku}',
                         style: const TextStyle(
                           fontSize: 12,
-                          color: Colors.grey,
+                          color: AppColors.textTertiary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -281,7 +282,8 @@ class _CartScreenState extends State<CartScreen> {
                 Row(
                   children: [
                     IconButton(
-                      onPressed: () => _updateQuantity(item.id, item.quantity - 1),
+                      onPressed: () =>
+                          _updateQuantity(item.id, item.quantity - 1),
                       icon: const Icon(Icons.remove_circle_outline),
                       constraints: const BoxConstraints(
                         minWidth: 48,
@@ -302,7 +304,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                       child: Text(
                         '${item.quantity}',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.spaceGrotesk(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -320,7 +322,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 Text(
                   _currencyFormat.format(item.lineTotal),
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -376,7 +378,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 child: Text(
                   'Proceed to Checkout',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -395,15 +397,15 @@ class _CartScreenState extends State<CartScreen> {
       children: [
         Text(
           label,
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w500,
-            color: isTotal ? Colors.black : Colors.grey[700],
+            color: isTotal ? Colors.black : AppColors.textSecondary,
           ),
         ),
         Text(
           _currencyFormat.format(amount),
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: isTotal ? 22 : 16,
             fontWeight: FontWeight.bold,
             color: isTotal ? const Color(0xFF1E7B59) : Colors.black,

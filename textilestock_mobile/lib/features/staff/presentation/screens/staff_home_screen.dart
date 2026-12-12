@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -11,13 +12,13 @@ class StaffHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           'Staff Console',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -42,16 +43,18 @@ class StaffHomeScreen extends StatelessWidget {
           children: [
             Text(
               'Welcome, Staff',
-              style: GoogleFonts.outfit(
+              style: GoogleFonts.spaceGrotesk(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF101110),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Choose where you want to work.',
-              style: GoogleFonts.inter(color: Colors.blueGrey.shade600),
+              style: GoogleFonts.plusJakartaSans(
+                color: Colors.blueGrey.shade600,
+              ),
             ),
             const SizedBox(height: 24),
             _ActionCard(
@@ -132,15 +135,15 @@ class _ActionCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF101110),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: Colors.blueGrey.shade600,
                     ),

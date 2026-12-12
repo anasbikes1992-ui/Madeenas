@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -131,12 +132,14 @@ class _OrderList extends StatelessWidget {
             Icon(
               Icons.shopping_bag_outlined,
               size: 64,
-              color: Colors.grey.shade400,
+              color: AppColors.borderStrong,
             ),
             const SizedBox(height: 12),
             Text(
               'No orders found',
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -174,7 +177,7 @@ class _OrderCard extends StatelessWidget {
       'CONFIRMED' ||
       'PROCESSING' ||
       'READY' => (const Color(0xFF1E7B59), const Color(0xFFDBEAFE)),
-      'DELIVERED' => (const Color(0xFF10B981), const Color(0xFFD1FAE5)),
+      'DELIVERED' => (AppColors.primary, const Color(0xFFD1FAE5)),
       'CANCELLED' => (const Color(0xFFEF4444), const Color(0xFFFEE2E2)),
       _ => (const Color(0xFFF59E0B), const Color(0xFFFEF3C7)),
     };
@@ -184,7 +187,7 @@ class _OrderCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -213,11 +216,17 @@ class _OrderCard extends StatelessWidget {
           ),
           title: Text(
             orderNo,
-            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
           subtitle: Text(
             customer['name'] as String? ?? 'Unknown Customer',
-            style: GoogleFonts.inter(color: Colors.grey.shade600, fontSize: 12),
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
           trailing: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -231,7 +240,7 @@ class _OrderCard extends StatelessWidget {
                 ),
                 child: Text(
                   status,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     color: statusColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 10,
@@ -241,16 +250,16 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'Rs. ${total.toStringAsFixed(0)}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: const Color(0xFF101110),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
           ),
           children: [
-            Divider(height: 1, color: Colors.grey.shade100),
+            Divider(height: 1, color: AppColors.surfaceMuted),
             const SizedBox(height: 10),
             ...items.map((item) {
               final it = item as Map<String, dynamic>;
@@ -262,20 +271,20 @@ class _OrderCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         product['name'] as String? ?? '-',
-                        style: GoogleFonts.inter(fontSize: 13),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
                       ),
                     ),
                     Text(
                       'x${it['quantity']}',
-                      style: GoogleFonts.inter(
-                        color: Colors.grey.shade600,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Text(
                       'Rs. ${(it['totalPrice'] as num?)?.toStringAsFixed(0) ?? '-'}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -288,8 +297,8 @@ class _OrderCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Note: ${o['notes']}',
-                style: GoogleFonts.inter(
-                  color: Colors.grey.shade500,
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppColors.textTertiary,
                   fontSize: 12,
                 ),
               ),
@@ -299,7 +308,7 @@ class _OrderCard extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: Text(
                 'Total: Rs. ${total.toStringAsFixed(0)}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   color: const Color(0xFF1E7B59),

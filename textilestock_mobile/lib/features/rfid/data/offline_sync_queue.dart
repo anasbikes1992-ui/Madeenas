@@ -19,22 +19,22 @@ class OfflineSyncJob {
   });
 
   Map<String, dynamic> toJson() => {
-        'clientUuid': clientUuid,
-        'method': method,
-        'path': path,
-        'payload': payload,
-        'idempotencyKey': idempotencyKey,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'clientUuid': clientUuid,
+    'method': method,
+    'path': path,
+    'payload': payload,
+    'idempotencyKey': idempotencyKey,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory OfflineSyncJob.fromJson(Map<String, dynamic> json) => OfflineSyncJob(
-        clientUuid: json['clientUuid'] as String,
-        method: json['method'] as String,
-        path: json['path'] as String,
-        payload: Map<String, dynamic>.from(json['payload'] as Map),
-        idempotencyKey: json['idempotencyKey'] as String,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    clientUuid: json['clientUuid'] as String,
+    method: json['method'] as String,
+    path: json['path'] as String,
+    payload: Map<String, dynamic>.from(json['payload'] as Map),
+    idempotencyKey: json['idempotencyKey'] as String,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }
 
 /// Persistent offline queue backed by SharedPreferences for warehouse/shop dead zones.
@@ -47,7 +47,9 @@ class OfflineSyncQueue {
     if (raw == null || raw.isEmpty) return [];
     final list = jsonDecode(raw) as List<dynamic>;
     return list
-        .map((e) => OfflineSyncJob.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) => OfflineSyncJob.fromJson(Map<String, dynamic>.from(e as Map)),
+        )
         .toList();
   }
 
@@ -55,19 +57,23 @@ class OfflineSyncQueue {
     final jobs = await loadAll();
     jobs.add(job);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_storageKey, jsonEncode(jobs.map((j) => j.toJson()).toList()));
+    await prefs.setString(
+      _storageKey,
+      jsonEncode(jobs.map((j) => j.toJson()).toList()),
+    );
   }
 
   Future<void> removeById(String clientUuid) async {
     final jobs = await loadAll();
     jobs.removeWhere((j) => j.clientUuid == clientUuid);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_storageKey, jsonEncode(jobs.map((j) => j.toJson()).toList()));
+    await prefs.setString(
+      _storageKey,
+      jsonEncode(jobs.map((j) => j.toJson()).toList()),
+    );
   }
 
-  Future<int> flush(
-    Future<void> Function(OfflineSyncJob job) executor,
-  ) async {
+  Future<int> flush(Future<void> Function(OfflineSyncJob job) executor) async {
     final jobs = await loadAll();
     int flushed = 0;
     for (final job in jobs) {

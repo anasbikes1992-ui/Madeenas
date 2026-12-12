@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -55,11 +56,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+            const Icon(Icons.error_outline, color: AppColors.error, size: 48),
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: GoogleFonts.inter(color: Colors.grey.shade700),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
             ElevatedButton(onPressed: _load, child: const Text('Retry')),
           ],
@@ -104,10 +107,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
       children: [
         Text(
           'Monthly Comparison',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -116,7 +119,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade100),
+            border: Border.all(color: AppColors.surfaceMuted),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -137,7 +140,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       highlight: true,
                     ),
                   ),
-                  Container(width: 1, height: 60, color: Colors.grey.shade200),
+                  Container(width: 1, height: 60, color: AppColors.border),
                   Expanded(
                     child: _PeriodCol(
                       label: 'Last Month',
@@ -150,7 +153,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               ),
               if (revChange != 0) ...[
                 const SizedBox(height: 12),
-                Divider(height: 1, color: Colors.grey.shade100),
+                Divider(height: 1, color: AppColors.surfaceMuted),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -158,15 +161,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     Icon(
                       revChange > 0 ? Icons.trending_up : Icons.trending_down,
                       color: revChange > 0
-                          ? const Color(0xFF10B981)
+                          ? AppColors.primary
                           : const Color(0xFFEF4444),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${revChange.abs().toStringAsFixed(1)}% vs last month',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         color: revChange > 0
-                            ? const Color(0xFF10B981)
+                            ? AppColors.primary
                             : const Color(0xFFEF4444),
                         fontWeight: FontWeight.w600,
                       ),
@@ -188,10 +191,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
       children: [
         Text(
           'Top 5 Products',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -216,7 +219,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               children: [
@@ -230,7 +233,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   child: Center(
                     child: Text(
                       '${i + 1}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         color: _rankColor(i),
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
@@ -245,7 +248,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     children: [
                       Text(
                         product['name'] as String? ?? '-',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -253,8 +256,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                       Text(
                         '$qty units sold',
-                        style: GoogleFonts.inter(
-                          color: Colors.grey.shade500,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppColors.textTertiary,
                           fontSize: 11,
                         ),
                       ),
@@ -263,7 +266,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 ),
                 Text(
                   'Rs. ${_fmt(revenue)}',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     color: const Color(0xFF1E7B59),
@@ -294,10 +297,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
       children: [
         Text(
           'Sales by Location',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF101110),
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: 12),
@@ -306,7 +309,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade100),
+            border: Border.all(color: AppColors.surfaceMuted),
           ),
           child: Column(
             children: locations.map((l) {
@@ -331,7 +334,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         Expanded(
                           child: Text(
                             locationName,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w500,
                               fontSize: 13,
                             ),
@@ -339,7 +342,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         Text(
                           'Rs. ${_fmt(rev)}',
-                          style: GoogleFonts.outfit(
+                          style: GoogleFonts.spaceGrotesk(
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
                             color: const Color(0xFF1E7B59),
@@ -348,8 +351,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         const SizedBox(width: 8),
                         Text(
                           '${(pct * 100).toStringAsFixed(0)}%',
-                          style: GoogleFonts.inter(
-                            color: Colors.grey.shade500,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.textTertiary,
                             fontSize: 12,
                           ),
                         ),
@@ -361,7 +364,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       child: LinearProgressIndicator(
                         value: pct.toDouble(),
                         minHeight: 6,
-                        backgroundColor: Colors.grey.shade100,
+                        backgroundColor: AppColors.surfaceMuted,
                         valueColor: const AlwaysStoppedAnimation(
                           Color(0xFF1E7B59),
                         ),
@@ -418,22 +421,26 @@ class _PeriodCol extends StatelessWidget {
         children: [
           Text(
             label,
-            style: GoogleFonts.inter(color: Colors.grey.shade500, fontSize: 12),
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textTertiary,
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             fmtRev(revenue),
-            style: GoogleFonts.outfit(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: highlight
-                  ? const Color(0xFF10B981)
-                  : const Color(0xFF64748B),
+              color: highlight ? AppColors.primary : const Color(0xFF64748B),
             ),
           ),
           Text(
             '$salesCount sales',
-            style: GoogleFonts.inter(color: Colors.grey.shade500, fontSize: 11),
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textTertiary,
+              fontSize: 11,
+            ),
           ),
         ],
       ),

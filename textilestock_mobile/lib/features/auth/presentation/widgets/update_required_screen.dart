@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Shown when the server reports this build is older than the minimum it
@@ -21,7 +22,7 @@ class UpdateRequiredScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -38,7 +39,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 Text(
                   'Update required',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -49,7 +50,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                   'This version of Madeena Tex is no longer supported. '
                   'Please install the latest version to continue.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     height: 1.5,
                     color: Colors.blueGrey.shade300,
@@ -67,7 +68,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                   ),
                   child: Text(
                     'Installed v$currentVersion  ·  Required v$minVersion',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: Colors.blueGrey.shade400,
                     ),

@@ -7,16 +7,9 @@ class RfidTagRead {
   final int? rssi;
   final DateTime timestamp;
 
-  const RfidTagRead({
-    required this.epc,
-    this.rssi,
-    required this.timestamp,
-  });
+  const RfidTagRead({required this.epc, this.rssi, required this.timestamp});
 
-  Map<String, dynamic> toJson() => {
-        'epc': epc,
-        if (rssi != null) 'rssi': rssi,
-      };
+  Map<String, dynamic> toJson() => {'epc': epc, if (rssi != null) 'rssi': rssi};
 }
 
 class PairedReaderDevice {
@@ -69,10 +62,12 @@ class AndroidRfidReaderService implements RfidReaderService {
     final res = await _cmd.invokeListMethod<dynamic>('listPairedReaders');
     return (res ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
-        .map((m) => PairedReaderDevice(
-              name: m['name'] as String? ?? 'Reader',
-              address: m['address'] as String? ?? '',
-            ))
+        .map(
+          (m) => PairedReaderDevice(
+            name: m['name'] as String? ?? 'Reader',
+            address: m['address'] as String? ?? '',
+          ),
+        )
         .toList();
   }
 
@@ -85,11 +80,13 @@ class AndroidRfidReaderService implements RfidReaderService {
       if (event is Map) {
         final epc = (event['epc'] as String? ?? '').trim().toUpperCase();
         if (epc.isNotEmpty) {
-          _controller.add(RfidTagRead(
-            epc: epc,
-            rssi: event['rssi'] as int?,
-            timestamp: DateTime.now(),
-          ));
+          _controller.add(
+            RfidTagRead(
+              epc: epc,
+              rssi: event['rssi'] as int?,
+              timestamp: DateTime.now(),
+            ),
+          );
         }
       }
     });
@@ -150,11 +147,11 @@ class MockRfidReaderService implements RfidReaderService {
 
   @override
   Future<List<PairedReaderDevice>> listPairedReaders() async => const [
-        PairedReaderDevice(
-          name: 'Mock UHF Handheld (Pilot Simulator)',
-          address: '00:11:22:33:44:55',
-        ),
-      ];
+    PairedReaderDevice(
+      name: 'Mock UHF Handheld (Pilot Simulator)',
+      address: '00:11:22:33:44:55',
+    ),
+  ];
 
   @override
   Future<void> connect(String address) async {
@@ -179,11 +176,13 @@ class MockRfidReaderService implements RfidReaderService {
     _timer = Timer.periodic(const Duration(milliseconds: 220), (_) {
       if (!_scanning) return;
       final epc = _sampleEpcs[_rng.nextInt(_sampleEpcs.length)];
-      _controller.add(RfidTagRead(
-        epc: epc,
-        rssi: -45 - _rng.nextInt(30),
-        timestamp: DateTime.now(),
-      ));
+      _controller.add(
+        RfidTagRead(
+          epc: epc,
+          rssi: -45 - _rng.nextInt(30),
+          timestamp: DateTime.now(),
+        ),
+      );
     });
   }
 

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -209,7 +210,7 @@ class _POSScreenState extends State<POSScreen> {
               children: [
                 Text(
                   'Checkout',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                   ),
@@ -242,7 +243,7 @@ class _POSScreenState extends State<POSScreen> {
                                 children: [
                                   Text(
                                     item.name,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
                                     ),
@@ -250,8 +251,8 @@ class _POSScreenState extends State<POSScreen> {
                                   ),
                                   Text(
                                     'Rs. ${price.toStringAsFixed(0)} each',
-                                    style: GoogleFonts.inter(
-                                      color: Colors.grey.shade500,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      color: AppColors.textTertiary,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -272,7 +273,7 @@ class _POSScreenState extends State<POSScreen> {
                                     width: 30,
                                     height: 30,
                                     decoration: BoxDecoration(
-                                      color: Colors.grey.shade200,
+                                      color: AppColors.border,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: const Icon(Icons.remove, size: 16),
@@ -283,7 +284,7 @@ class _POSScreenState extends State<POSScreen> {
                                   alignment: Alignment.center,
                                   child: Text(
                                     qty.toStringAsFixed(0),
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.spaceGrotesk(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 15,
                                     ),
@@ -335,7 +336,7 @@ class _POSScreenState extends State<POSScreen> {
                               width: 72,
                               child: Text(
                                 'Rs. ${line.toStringAsFixed(0)}',
-                                style: GoogleFonts.outfit(
+                                style: GoogleFonts.spaceGrotesk(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
                                 ),
@@ -353,10 +354,13 @@ class _POSScreenState extends State<POSScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Subtotal', style: GoogleFonts.outfit(fontSize: 14)),
+                    Text(
+                      'Subtotal',
+                      style: GoogleFonts.spaceGrotesk(fontSize: 14),
+                    ),
                     Text(
                       'Rs. ${_subTotal.toStringAsFixed(0)}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -372,11 +376,11 @@ class _POSScreenState extends State<POSScreen> {
                     // the displayed total — never what the customer was charged.
                     Text(
                       'VAT (${_taxRate.toStringAsFixed(_taxRate % 1 == 0 ? 0 : 1)}%)',
-                      style: GoogleFonts.outfit(fontSize: 14),
+                      style: GoogleFonts.spaceGrotesk(fontSize: 14),
                     ),
                     Text(
                       'Rs. ${_taxAmount.toStringAsFixed(0)}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -389,14 +393,14 @@ class _POSScreenState extends State<POSScreen> {
                   children: [
                     Text(
                       'Grand Total',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
                       'Rs. ${_grandTotal.toStringAsFixed(0)}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF1E7B59),
@@ -489,7 +493,7 @@ class _POSScreenState extends State<POSScreen> {
                           )
                         : Text(
                             'Complete Sale',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
@@ -515,13 +519,13 @@ class _POSScreenState extends State<POSScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF101110),
+      backgroundColor: AppColors.textPrimary,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           'Textile POS',
-          style: GoogleFonts.outfit(
+          style: GoogleFonts.spaceGrotesk(
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
@@ -558,7 +562,7 @@ class _POSScreenState extends State<POSScreen> {
                         children: [
                           Text(
                             'Products',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF2563EB),
@@ -567,10 +571,10 @@ class _POSScreenState extends State<POSScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${_products.length}',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101110),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -591,7 +595,7 @@ class _POSScreenState extends State<POSScreen> {
                         children: [
                           Text(
                             'Cart',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: Colors.blueGrey.shade600,
@@ -600,10 +604,10 @@ class _POSScreenState extends State<POSScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${_cart.lineCount} items',
-                            style: GoogleFonts.outfit(
+                            style: GoogleFonts.spaceGrotesk(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF101110),
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ],
@@ -634,7 +638,7 @@ class _POSScreenState extends State<POSScreen> {
                             Text(
                               _catalogError!,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 color: Colors.blueGrey.shade600,
                               ),
                             ),
@@ -652,7 +656,7 @@ class _POSScreenState extends State<POSScreen> {
                         child: Text(
                           'No products available.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             color: Colors.blueGrey.shade600,
                           ),
                         ),
@@ -707,7 +711,7 @@ class _POSScreenState extends State<POSScreen> {
                                   const Spacer(),
                                   Text(
                                     p.name,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF1E293B),
                                     ),
@@ -716,7 +720,7 @@ class _POSScreenState extends State<POSScreen> {
                                   ),
                                   Text(
                                     p.sku,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       color: Colors.blueGrey.shade500,
                                     ),
@@ -726,11 +730,11 @@ class _POSScreenState extends State<POSScreen> {
                                     p.isSellable
                                         ? 'Rs. ${p.salePrice!.toStringAsFixed(0)}'
                                         : 'No price set',
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.spaceGrotesk(
                                       fontWeight: FontWeight.bold,
                                       color: p.isSellable
                                           ? const Color(0xFF1E7B59)
-                                          : Colors.grey.shade500,
+                                          : AppColors.textTertiary,
                                       fontSize: p.isSellable ? 18 : 13,
                                     ),
                                   ),
@@ -748,7 +752,7 @@ class _POSScreenState extends State<POSScreen> {
       floatingActionButton: !_cart.isEmpty
           ? FloatingActionButton.extended(
               onPressed: _showCheckout,
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: AppColors.primary,
               icon: const Icon(Icons.shopping_cart, color: Colors.white),
               label: Text(
                 'Checkout (${_cart.lineCount}) · Rs. ${_grandTotal.toStringAsFixed(0)}',

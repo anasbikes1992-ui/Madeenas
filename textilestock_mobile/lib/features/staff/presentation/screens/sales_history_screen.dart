@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/di/app_scope.dart';
 
@@ -99,11 +100,13 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 48),
+            const Icon(Icons.error_outline, color: AppColors.error, size: 48),
             const SizedBox(height: 12),
             Text(
               _error!,
-              style: GoogleFonts.inter(color: Colors.grey.shade700),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -122,12 +125,14 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             Icon(
               Icons.receipt_long_outlined,
               size: 64,
-              color: Colors.grey.shade400,
+              color: AppColors.borderStrong,
             ),
             const SizedBox(height: 12),
             Text(
               'No sales records found',
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -180,7 +185,7 @@ class _SaleCardState extends State<_SaleCard> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -199,22 +204,28 @@ class _SaleCardState extends State<_SaleCard> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.receipt_long,
-              color: Color(0xFF10B981),
+              color: AppColors.primary,
               size: 20,
             ),
           ),
           title: Text(
             s['receiptNo'] as String? ?? 'Sale',
-            style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
+            style: GoogleFonts.plusJakartaSans(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
           subtitle: Text(
             '${location['name'] ?? '-'} · ${soldBy['name'] ?? '-'}',
-            style: GoogleFonts.inter(color: Colors.grey.shade600, fontSize: 12),
+            style: GoogleFonts.plusJakartaSans(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
           trailing: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -222,24 +233,24 @@ class _SaleCardState extends State<_SaleCard> {
             children: [
               Text(
                 'Rs. ${total.toStringAsFixed(0)}',
-                style: GoogleFonts.outfit(
+                style: GoogleFonts.spaceGrotesk(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
-                  color: const Color(0xFF10B981),
+                  color: AppColors.primary,
                 ),
               ),
               if (date != null)
                 Text(
                   _fmtDate(date),
-                  style: GoogleFonts.inter(
-                    color: Colors.grey.shade500,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textTertiary,
                     fontSize: 10,
                   ),
                 ),
             ],
           ),
           children: [
-            Divider(height: 1, color: Colors.grey.shade100),
+            Divider(height: 1, color: AppColors.surfaceMuted),
             const SizedBox(height: 10),
             ...items.map((item) {
               final it = item as Map<String, dynamic>;
@@ -251,20 +262,20 @@ class _SaleCardState extends State<_SaleCard> {
                     Expanded(
                       child: Text(
                         product['name'] as String? ?? '-',
-                        style: GoogleFonts.inter(fontSize: 13),
+                        style: GoogleFonts.plusJakartaSans(fontSize: 13),
                       ),
                     ),
                     Text(
                       'x${it['quantity']}',
-                      style: GoogleFonts.inter(
-                        color: Colors.grey.shade600,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Text(
                       'Rs. ${(it['totalPrice'] as num?)?.toStringAsFixed(0) ?? '-'}',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.spaceGrotesk(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
                       ),
@@ -279,17 +290,17 @@ class _SaleCardState extends State<_SaleCard> {
               children: [
                 Text(
                   'Payment: ${s['paymentMethod'] ?? 'CASH'}',
-                  style: GoogleFonts.inter(
-                    color: Colors.grey.shade500,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: AppColors.textTertiary,
                     fontSize: 12,
                   ),
                 ),
                 Text(
                   'Grand Total: Rs. ${total.toStringAsFixed(0)}',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.spaceGrotesk(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: const Color(0xFF10B981),
+                    color: AppColors.primary,
                   ),
                 ),
               ],
