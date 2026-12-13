@@ -17,7 +17,7 @@ interface Return {
     receiptNo: string
   }
   items: Array<{
-    product: { name: string }
+    variant: { product: { name: string } }
     quantity: number
     refundAmount: number
     reason: string
@@ -179,7 +179,7 @@ export default function CustomerReturnsPage() {
                             className="flex justify-between text-sm"
                           >
                             <span className="text-[var(--text-secondary)]">
-                              {item.product.name} × {item.quantity}
+                              {item.variant.product.name} × {item.quantity}
                             </span>
                             <span className="text-[var(--text-muted)] text-xs">
                               {item.reason.replace(/_/g, ' ')}
@@ -285,7 +285,7 @@ export default function CustomerReturnsPage() {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <p className="font-medium text-[var(--text-primary)]">
-                            {item.product.name}
+                            {item.variant.product.name}
                           </p>
                           <p className="text-sm text-[var(--text-secondary)]">
                             Quantity: {item.quantity}
