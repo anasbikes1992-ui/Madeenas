@@ -112,12 +112,35 @@ export default function EnhancedGallery() {
     try {
       const response = await fetch('/api/gallery')
       const data = await response.json()
-      setProducts(data.products || [])
+      setProducts((data.products || []).map(flattenProduct))
       setCategories(data.categories || [])
     } catch {
       toast.error('Failed to load fabric catalog')
     } finally {
       setLoading(false)
+    }
+  }
+
+  // /api/gallery returns each product with its variants nested; this card
+  // shows one representative swatch per product, so surface the first
+  // variant's color/SKU/unit/stock up to the top level it expects.
+  function flattenProduct(raw: any): ProductItem {
+    const primaryVariant = raw.variants?.[0]
+    const stocks = (raw.variants ?? []).flatMap((v: any) => v.stocks ?? [])
+    return {
+      id: raw.id,
+      name: raw.name,
+      design: raw.category?.name ?? '',
+      color: primaryVariant?.colorName ?? '',
+      colorHex: primaryVariant?.colorHex ?? '#6366f1',
+      sku: primaryVariant?.sku ?? '',
+      unit: primaryVariant?.saleUnit ?? primaryVariant?.stockUnit ?? '',
+      description: raw.description,
+      images: raw.images,
+      lowStockAt: primaryVariant ? Number(primaryVariant.lowStockAt) : 0,
+      retailPrice: raw.retailPrice ?? null,
+      stocks,
+      category: raw.category,
     }
   }
 
@@ -563,14 +586,14 @@ export default function EnhancedGallery() {
                         </h3>
                         <p className="mt-2 line-clamp-3 text-xs leading-6 text-[#C4C4BC]">
                           {product.description ||
-                            `${product.design} weave in ${product.color}. Available for wholesale bolts and retail meter orders.`}
+                            `${product.color} fabric in ${product.design || 'our collection'}. Available for wholesale bolts and retail meter orders.`}
                         </p>
 
                         <dl className="mt-4 grid grid-cols-2 gap-2 font-mono text-xs">
                           <div className="rounded-lg bg-white/10 p-2.5">
-                            <dt className="text-[10px] opacity-70">DESIGN</dt>
+                            <dt className="text-[10px] opacity-70">CATEGORY</dt>
                             <dd className="mt-0.5 truncate font-semibold text-white">
-                              {product.design}
+                              {product.design || '—'}
                             </dd>
                           </div>
                           <div className="rounded-lg bg-white/10 p-2.5">
