@@ -44,6 +44,7 @@ export default function CustomerSignupPage() {
           name: formData.name,
           email: formData.email,
           password: formData.password,
+          confirmPassword: formData.confirmPassword,
           phone: formData.phone,
           role: 'CUSTOMER',
         }),
