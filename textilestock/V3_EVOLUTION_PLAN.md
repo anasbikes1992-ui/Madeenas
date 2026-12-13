@@ -9,7 +9,7 @@
 ## 📊 Current State Analysis (V2)
 
 ### ✅ Strengths
-- Modern stack: Next.js 16 + Prisma + PostgreSQL + Supabase
+- Modern stack: Next.js 16 + Prisma + PostgreSQL (Coolify-hosted)
 - Clean architecture with service layer separation
 - Comprehensive business logic (inventory, sales, orders, returns)
 - Security: 2FA, RBAC, rate limiting, audit logs

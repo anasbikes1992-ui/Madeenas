@@ -32,19 +32,16 @@ export async function POST(request: NextRequest) {
   const bytes = await file.arrayBuffer()
   const buffer = Buffer.from(bytes)
 
-  // Standalone local disk storage (works without Supabase Storage)
-  if (!process.env.VERCEL) {
-    try {
-      const ext = EXT_BY_MIME[file.type] ?? 'png'
-      const safeBase = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '')
-      const outName = `${Date.now()}-${safeBase.slice(0, 40)}.${ext}`
-      const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'products')
-      await fs.mkdir(uploadDir, { recursive: true })
-      await fs.writeFile(path.join(uploadDir, outName), buffer)
-      return ok({ url: `/uploads/products/${outName}` })
-    } catch (err) {
-      console.warn('[upload] Local disk write failed, falling back to base64:', err)
-    }
+  try {
+    const ext = EXT_BY_MIME[file.type] ?? 'png'
+    const safeBase = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.[^.]+$/, '')
+    const outName = `${Date.now()}-${safeBase.slice(0, 40)}.${ext}`
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'products')
+    await fs.mkdir(uploadDir, { recursive: true })
+    await fs.writeFile(path.join(uploadDir, outName), buffer)
+    return ok({ url: `/uploads/products/${outName}` })
+  } catch (err) {
+    console.warn('[upload] Local disk write failed, falling back to base64:', err)
   }
 
   const base64 = `data:${file.type};base64,${buffer.toString('base64')}`

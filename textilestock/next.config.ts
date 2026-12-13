@@ -58,11 +58,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '*.supabase.co',
-      },
-      {
-        protocol: 'https',
-        hostname: 'madeenas.vercel.app',
+        hostname: 'ldoswtsf07srqczx2nqn2ou2.109.123.246.84.sslip.io',
       },
     ],
   },

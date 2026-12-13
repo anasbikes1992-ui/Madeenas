@@ -152,7 +152,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a font family originally published by Vercel.
 
 ## Mobile App (Flutter)
 
@@ -163,7 +163,7 @@ cd ../textilestock_mobile
 d:/Flutter/bin/flutter.bat pub get
 d:/Flutter/bin/flutter.bat analyze
 d:/Flutter/bin/flutter.bat test
-d:/Flutter/bin/flutter.bat build apk --release --dart-define=ENV=production --dart-define=API_URL=https://madeenas.vercel.app/api
+d:/Flutter/bin/flutter.bat build apk --release --dart-define=ENV=production --dart-define=API_URL=https://ldoswtsf07srqczx2nqn2ou2.109.123.246.84.sslip.io/api
 ```
 
 APK output:
@@ -172,11 +172,11 @@ APK output:
 textilestock_mobile/build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## Hourly Database Backup Email (Vercel Cron)
+## Hourly Database Backup Email
 
-The app includes an internal cron endpoint at `/api/internal/backup/hourly`.
+The app includes an internal cron endpoint at `/api/internal/backup/hourly`, protected by `BACKUP_CRON_SECRET`.
 
-It is scheduled hourly via `vercel.json` and is protected by `BACKUP_CRON_SECRET`.
+On Coolify there is no built-in cron trigger for this endpoint (the previous Vercel Cron config in `vercel.json` has been removed along with the rest of the Vercel deployment). To keep hourly backups running, schedule a call to this endpoint yourself — e.g. a Coolify "Scheduled Task" resource, or an external cron service (cron-job.org, etc.) hitting it with the `Authorization: Bearer` header below.
 
 Required environment variables:
 
@@ -267,8 +267,6 @@ npm run typecheck
 
 ---
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Production runs on [Coolify](https://coolify.io) (self-hosted), deployed from the `main` branch. Coolify auto-deploys on push via its GitHub webhook — there is no separate deploy step in CI.

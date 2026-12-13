@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-const baseUrl = process.env.NEXTAUTH_URL || 'https://Nexuss.vercel.app'
+const baseUrl = process.env.NEXTAUTH_URL || 'https://ldoswtsf07srqczx2nqn2ou2.109.123.246.84.sslip.io'
 
 const openApiDocument = {
   openapi: '3.1.0',

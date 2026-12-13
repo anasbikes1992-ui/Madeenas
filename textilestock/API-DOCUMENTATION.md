@@ -1,7 +1,7 @@
 # Madeena Textile Stock API Documentation
 
 **Version:** 1.0.0  
-**Base URL:** `https://madeenas.vercel.app/api`  
+**Base URL:** `https://ldoswtsf07srqczx2nqn2ou2.109.123.246.84.sslip.io/api`  
 **Authentication:** NextAuth v5 JWT + NextAuth.js session
 
 Additional docs surfaces:
@@ -662,7 +662,7 @@ Planned webhook events:
 ### JavaScript/Node.js
 
 ```javascript
-const API_BASE = 'https://madeenas.vercel.app/api'
+const API_BASE = 'https://ldoswtsf07srqczx2nqn2ou2.109.123.246.84.sslip.io/api'
 const token = localStorage.getItem('authToken')
 
 // List products

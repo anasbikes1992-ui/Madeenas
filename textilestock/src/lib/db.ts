@@ -29,11 +29,9 @@ const rawRuntimeUrl =
     ? env.DIRECT_URL
     : env.DATABASE_URL || env.DIRECT_URL
 
-// Upgrade serverless connection_limit=1 to 10 on persistent local servers to prevent pool starvation
-const runtimeDatabaseUrl =
-  rawRuntimeUrl && !process.env.VERCEL
-    ? rawRuntimeUrl.replace(/connection_limit=1\b/i, 'connection_limit=10')
-    : rawRuntimeUrl
+// The app runs as a persistent server (Coolify), not serverless functions,
+// so raise any inherited connection_limit=1 to avoid pool starvation.
+const runtimeDatabaseUrl = rawRuntimeUrl?.replace(/connection_limit=1\b/i, 'connection_limit=10')
 
 if (!runtimeDatabaseUrl) {
   throw new Error('[db] Neither DATABASE_URL nor DIRECT_URL is configured')

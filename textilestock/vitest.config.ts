@@ -16,7 +16,7 @@ export default defineConfig({
     // Integration tests share database fixtures, so files must not run
     // concurrently with each other.
     fileParallelism: false,
-    // Integration tests hit a remote (Supabase) database; the 5s default is
+    // Integration tests hit a remote Postgres database; the 5s default is
     // not enough for multi-round-trip transactions over the network.
     testTimeout: 60_000,
     hookTimeout: 60_000,

@@ -28,11 +28,6 @@ const rawEnvSchema = z.object({
   MOBILE_JWT_SECRET: z.string().min(32, 'MOBILE_JWT_SECRET must be at least 32 characters'),
   NEXT_PUBLIC_APP_NAME: z.string().min(1).optional(),
   NEXT_PUBLIC_APP_URL: urlOrPlaceholder('NEXT_PUBLIC_APP_URL').optional(),
-  // Optional legacy Supabase Storage settings (not required on standalone PostgreSQL)
-  NEXT_PUBLIC_SUPABASE_URL: z.string().optional().default(''),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().optional().default(''),
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().optional(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
   SEED_SECRET: z.string().optional(),
   /** Optional: distributed rate limiting (recommended in production). */
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
@@ -96,16 +91,7 @@ if (data.NODE_ENV === 'production') {
   }
 }
 
-const publicSupabaseKey =
-  (data.NEXT_PUBLIC_SUPABASE_ANON_KEY || data.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ?? ''
-
 export const env = {
   ...data,
   NEXTAUTH_SECRET: data.NEXTAUTH_SECRET ?? data.AUTH_SECRET,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey,
-} as const
-
-export const publicEnv = {
-  NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 } as const

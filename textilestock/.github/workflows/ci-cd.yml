@@ -12,7 +12,6 @@ env:
   CI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/madeena_test
   CI_AUTH_SECRET: ci-only-auth-secret-minimum-32-characters-long
   CI_MOBILE_JWT_SECRET: ci-only-mobile-jwt-secret-minimum-32-characters
-  CI_SUPABASE_SERVICE_ROLE_KEY: ci-only-service-role-key
 
 jobs:
   lint:
@@ -117,7 +116,6 @@ jobs:
       AUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
       NEXTAUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
       MOBILE_JWT_SECRET: ${{ env.CI_MOBILE_JWT_SECRET }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ env.CI_SUPABASE_SERVICE_ROLE_KEY }}
 
     steps:
       - uses: actions/checkout@v4
@@ -174,10 +172,7 @@ jobs:
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
           MOBILE_JWT_SECRET: ${{ secrets.MOBILE_JWT_SECRET }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          NEXT_PUBLIC_APP_URL: https://madeenas.vercel.app
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -215,7 +210,6 @@ jobs:
       AUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
       NEXTAUTH_SECRET: ${{ env.CI_AUTH_SECRET }}
       MOBILE_JWT_SECRET: ${{ env.CI_MOBILE_JWT_SECRET }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ env.CI_SUPABASE_SERVICE_ROLE_KEY }}
       AUTH_URL: http://localhost:3000
       NEXTAUTH_URL: http://localhost:3000
       NEXT_PUBLIC_APP_URL: http://localhost:3000
@@ -259,39 +253,6 @@ jobs:
             playwright-report/
           retention-days: 7
 
-  deploy:
-    runs-on: ubuntu-latest
-    name: Deploy to Vercel
-    needs: [build, e2e]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Deploy to Vercel
-        uses: vercel/action@v4
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          production: true
-
-      - name: Notify Slack on Success
-        if: success() && env.SLACK_WEBHOOK != ''
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          text: '✅ Madeena Textile app deployed successfully!'
-          fields: repo,message,commit
-
-      - name: Notify Slack on Failure
-        if: failure() && env.SLACK_WEBHOOK != ''
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          text: '❌ Madeena Textile deployment failed!'
-          fields: repo,message,commit
+  # Deployment is handled by Coolify's own GitHub webhook (auto-deploys on
+  # push to main), not by this workflow. This job intentionally does not
+  # deploy anywhere — build/lint/test/e2e above are the CI gate only.
