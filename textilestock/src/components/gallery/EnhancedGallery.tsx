@@ -190,16 +190,16 @@ export default function EnhancedGallery() {
   function getStockInfo(product: ProductItem) {
     const total = (product.stocks || []).reduce((sum, item) => sum + item.quantity, 0)
     if (total <= 0) {
-      return { label: 'Out of Stock', badge: 'badge-danger', total, available: false }
+      return { label: copy.stockOut, badge: 'badge-danger', total, available: false }
     }
     if (total <= product.lowStockAt) {
-      return { label: `Low · ${total} ${product.unit}`, badge: 'badge-warning', total, available: true }
+      return { label: `${copy.stockLowPrefix} · ${total} ${product.unit}`, badge: 'badge-warning', total, available: true }
     }
-    return { label: `In Stock · ${total} ${product.unit}`, badge: 'badge-success', total, available: true }
+    return { label: `${copy.stockInStockPrefix} · ${total} ${product.unit}`, badge: 'badge-success', total, available: true }
   }
 
   function formatPrice(product: ProductItem) {
-    if (product.retailPrice == null) return 'Price on request'
+    if (product.retailPrice == null) return copy.priceOnRequest
     return formatCurrency(product.retailPrice)
   }
 
@@ -513,7 +513,7 @@ export default function EnhancedGallery() {
                             e.stopPropagation()
                             toggleFavorite(product.id)
                           }}
-                          aria-label={isFav ? 'Remove from favorites' : 'Save swatch'}
+                          aria-label={isFav ? copy.removeFavoriteLabel : copy.saveSwatchLabel}
                           className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-ink)] bg-[var(--surface)]/95 text-[var(--text-primary)] transition-transform hover:scale-105"
                         >
                           <Heart
@@ -527,10 +527,10 @@ export default function EnhancedGallery() {
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">
-                              {product.category?.name || 'Atelier'}
+                              {product.category?.name || copy.atelierFallback}
                             </span>
                             <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--text-muted)]">
-                              <RotateCw className="h-3 w-3" /> Flip
+                              <RotateCw className="h-3 w-3" /> {copy.flipLabel}
                             </span>
                           </div>
                           <h3 className="mt-1 line-clamp-1 font-display text-lg font-bold text-[var(--text-primary)]">
@@ -542,7 +542,7 @@ export default function EnhancedGallery() {
                               style={{ backgroundColor: product.colorHex || '#1E7B59' }}
                             />
                             <span className="truncate">
-                              {[product.color, product.design].filter(Boolean).join(' · ') || 'Standard Weave'}
+                              {[product.color, product.design].filter(Boolean).join(' · ') || copy.standardWeaveFallback}
                             </span>
                           </p>
                         </div>
@@ -551,11 +551,11 @@ export default function EnhancedGallery() {
                           <div>
                             {product.retailPrice != null && product.unit ? (
                               <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                                Per {product.unit}
+                                {copy.perLabel} {product.unit}
                               </p>
                             ) : (
                               <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                                Pricing
+                                {copy.pricingLabel}
                               </p>
                             )}
                             <p className="font-mono text-base font-bold tabular-nums text-[var(--text-primary)]">
@@ -577,7 +577,7 @@ export default function EnhancedGallery() {
                             {product.sku}
                           </span>
                           <span className="font-mono text-[11px] text-[var(--highlight)]">
-                            {stock.available ? 'AVAILABLE' : 'OUT'}
+                            {stock.available ? copy.badgeAvailable : copy.badgeOut}
                           </span>
                         </div>
 
@@ -586,18 +586,18 @@ export default function EnhancedGallery() {
                         </h3>
                         <p className="mt-2 line-clamp-3 text-xs leading-6 text-[#C4C4BC]">
                           {product.description ||
-                            `${product.color} fabric in ${product.design || 'our collection'}. Available for wholesale bolts and retail meter orders.`}
+                            copy.fabricDescriptionTemplate(product.color, product.design || copy.collectionFallback)}
                         </p>
 
                         <dl className="mt-4 grid grid-cols-2 gap-2 font-mono text-xs">
                           <div className="rounded-lg bg-white/10 p-2.5">
-                            <dt className="text-[10px] opacity-70">CATEGORY</dt>
+                            <dt className="text-[10px] opacity-70">{copy.tileCategory}</dt>
                             <dd className="mt-0.5 truncate font-semibold text-white">
                               {product.design || '—'}
                             </dd>
                           </div>
                           <div className="rounded-lg bg-white/10 p-2.5">
-                            <dt className="text-[10px] opacity-70">STOCK</dt>
+                            <dt className="text-[10px] opacity-70">{copy.tileStock}</dt>
                             <dd className="mt-0.5 font-semibold tabular-nums text-white">
                               {stock.total} {product.unit}
                             </dd>
@@ -773,7 +773,7 @@ export default function EnhancedGallery() {
                     <div className="space-y-4">
                       <div>
                         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
-                          {selectedProduct.category?.name || 'Atelier'} · {selectedProduct.sku}
+                          {selectedProduct.category?.name || copy.atelierFallback} · {selectedProduct.sku}
                         </span>
                         <h2 className="mt-1 font-display text-2xl font-bold">
                           {selectedProduct.name}
@@ -791,7 +791,7 @@ export default function EnhancedGallery() {
                           <PackageCheck className="h-3.5 w-3.5" />
                           {getStockInfo(selectedProduct).label}
                         </span>
-                        <span className="badge-gray">Design: {selectedProduct.design}</span>
+                        <span className="badge-gray">{copy.designLabel}: {selectedProduct.design}</span>
                       </div>
 
                       {selectedProduct.description && (

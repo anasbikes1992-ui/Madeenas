@@ -66,6 +66,24 @@ type StorefrontDictionary = {
   validationName: string
   validationEmail: string
   validationQuantity: string
+  stockOut: string
+  stockLowPrefix: string
+  stockInStockPrefix: string
+  badgeAvailable: string
+  badgeOut: string
+  tileCategory: string
+  tileStock: string
+  flipLabel: string
+  atelierFallback: string
+  standardWeaveFallback: string
+  collectionFallback: string
+  perLabel: string
+  pricingLabel: string
+  priceOnRequest: string
+  saveSwatchLabel: string
+  removeFavoriteLabel: string
+  designLabel: string
+  fabricDescriptionTemplate: (color: string, design: string) => string
 }
 
 export const storefrontDictionary: Record<StorefrontLanguage, StorefrontDictionary> = {
@@ -127,6 +145,25 @@ export const storefrontDictionary: Record<StorefrontLanguage, StorefrontDictiona
     validationName: 'Please enter your name.',
     validationEmail: 'Please enter a valid email address.',
     validationQuantity: 'Quantity must be greater than zero.',
+    stockOut: 'Out of Stock',
+    stockLowPrefix: 'Low',
+    stockInStockPrefix: 'In Stock',
+    badgeAvailable: 'AVAILABLE',
+    badgeOut: 'OUT',
+    tileCategory: 'CATEGORY',
+    tileStock: 'STOCK',
+    flipLabel: 'Flip',
+    atelierFallback: 'Atelier',
+    standardWeaveFallback: 'Standard Weave',
+    collectionFallback: 'our collection',
+    perLabel: 'Per',
+    pricingLabel: 'Pricing',
+    priceOnRequest: 'Price on request',
+    saveSwatchLabel: 'Save swatch',
+    removeFavoriteLabel: 'Remove from favorites',
+    designLabel: 'Design',
+    fabricDescriptionTemplate: (color, design) =>
+      `${color} fabric in ${design}. Available for wholesale bolts and retail meter orders.`,
   },
   si: {
     brandTag: 'රෙදිපිළි අමුද්‍රව්‍ය ඇණවුම් කිරීම සරලයි',
@@ -186,6 +223,25 @@ export const storefrontDictionary: Record<StorefrontLanguage, StorefrontDictiona
     validationName: 'කරුණාකර ඔබගේ නම ඇතුළත් කරන්න.',
     validationEmail: 'කරුණාකර වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.',
     validationQuantity: 'ප්‍රමාණය ශූන්‍යයට වඩා වැඩි විය යුතුය.',
+    stockOut: 'තොගයේ නැත',
+    stockLowPrefix: 'අඩුයි',
+    stockInStockPrefix: 'තොගයේ ඇත',
+    badgeAvailable: 'ලබාගත හැක',
+    badgeOut: 'තොගයේ නැත',
+    tileCategory: 'කාණ්ඩය',
+    tileStock: 'තොගය',
+    flipLabel: 'පෙරළන්න',
+    atelierFallback: 'ඇටලියර්',
+    standardWeaveFallback: 'සම්මත විලුම',
+    collectionFallback: 'අපගේ එකතුව',
+    perLabel: 'එක් එකකට',
+    pricingLabel: 'මිල ගණන්',
+    priceOnRequest: 'ඉල්ලීම මත මිල',
+    saveSwatchLabel: 'වර්ණ සාම්පලය සුරකින්න',
+    removeFavoriteLabel: 'ප්‍රියතමයන්ගෙන් ඉවත් කරන්න',
+    designLabel: 'මෝස්තරය',
+    fabricDescriptionTemplate: (color, design) =>
+      `${design} හි ${color} රෙදි. තොග හා සිල්ලර මීටර් ඇණවුම් සඳහා ලබාගත හැක.`,
   },
   ta: {
     brandTag: 'நூல் மற்றும் துணி மூலப்பொருள் ஆர்டர் செய்வது எளிது',
@@ -245,6 +301,25 @@ export const storefrontDictionary: Record<StorefrontLanguage, StorefrontDictiona
     validationName: 'தயவுசெய்து உங்கள் பெயரை உள்ளிடுங்கள்.',
     validationEmail: 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடுங்கள்.',
     validationQuantity: 'அளவு பூஜ்யத்தை விட அதிகமாக இருக்க வேண்டும்.',
+    stockOut: 'இருப்பு இல்லை',
+    stockLowPrefix: 'குறைவு',
+    stockInStockPrefix: 'இருப்பு உள்ளது',
+    badgeAvailable: 'கிடைக்கிறது',
+    badgeOut: 'இல்லை',
+    tileCategory: 'வகை',
+    tileStock: 'இருப்பு',
+    flipLabel: 'திருப்பு',
+    atelierFallback: 'அடேலியே',
+    standardWeaveFallback: 'சாதாரண நெசவு',
+    collectionFallback: 'எங்கள் தொகுப்பு',
+    perLabel: 'ஒவ்வொரு',
+    pricingLabel: 'விலை',
+    priceOnRequest: 'கோரிக்கையின் பேரில் விலை',
+    saveSwatchLabel: 'மாதிரியை சேமிக்கவும்',
+    removeFavoriteLabel: 'விருப்பங்களிலிருந்து அகற்று',
+    designLabel: 'வடிவமைப்பு',
+    fabricDescriptionTemplate: (color, design) =>
+      `${design} வடிவமைப்பில் ${color} துணி. மொத்த மற்றும் சில்லறை மீட்டர் ஆர்டர்களுக்குக் கிடைக்கும்.`,
   },
 }
 
