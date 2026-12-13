@@ -70,8 +70,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       toast.success('Product updated successfully!')
       router.push('/admin/products')
     } else {
-      const err = await res.json()
-      toast.error(err.error || 'Failed to update product')
+      const err = await res.json().catch(() => null)
+      toast.error(err?.error || `Failed to update product (${res.status})`)
     }
   }
 

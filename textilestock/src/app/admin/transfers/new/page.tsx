@@ -147,8 +147,8 @@ export default function NewTransferPage() {
       })
 
       if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.error || 'Failed to create transfer')
+        const err = await res.json().catch(() => null)
+        throw new Error(err?.error || `Failed to create transfer (${res.status})`)
       }
 
       showToast('Transfer request created successfully!', 'success')

@@ -151,8 +151,8 @@ export default function StockInPage() {
       load()
       showToast('Batch stock receipt recorded successfully!')
     } else {
-      const err = await res.json()
-      showToast('Error: ' + (err.error || 'Unknown error'))
+      const err = await res.json().catch(() => null)
+      showToast('Error: ' + (err?.error || `Request failed (${res.status})`))
     }
   }
 

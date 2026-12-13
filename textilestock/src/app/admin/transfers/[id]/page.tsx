@@ -114,8 +114,8 @@ export default function TransferDetailPage({ params }: { params: Promise<{ id: s
         body: JSON.stringify({ action, ...extra }),
       })
       if (!res.ok) {
-        const err = await res.json()
-        throw new Error(err.error || 'Action failed')
+        const err = await res.json().catch(() => null)
+        throw new Error(err?.error || `Action failed (${res.status})`)
       }
       showToast(`Transfer ${label} successfully!`, 'success')
       await load()

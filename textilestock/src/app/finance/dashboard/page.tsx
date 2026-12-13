@@ -19,6 +19,22 @@ type FinanceMetrics = {
   cashFlow: CashFlowData[]
 }
 
+type AnalyticsApiMetrics = {
+  revenue?: { total?: number }
+  profit?: { grossProfit?: number; netProfit?: number; costOfGoodsSold?: number }
+  cashFlow?: { dailyBreakdown?: { date: string; net: number }[] }
+}
+
+function mapAnalyticsMetrics(raw: AnalyticsApiMetrics): FinanceMetrics {
+  return {
+    revenue: raw.revenue?.total ?? 0,
+    profit: raw.profit?.grossProfit ?? 0,
+    netProfit: raw.profit?.netProfit ?? 0,
+    cogs: raw.profit?.costOfGoodsSold ?? 0,
+    cashFlow: (raw.cashFlow?.dailyBreakdown ?? []).map(d => ({ date: d.date, amount: d.net })),
+  }
+}
+
 export default function FinanceOverviewPage() {
   const [metrics, setMetrics] = useState<FinanceMetrics | null>(null)
   const [loading, setLoading] = useState(true)
@@ -29,7 +45,7 @@ export default function FinanceOverviewPage() {
         const res = await fetch('/api/analytics?days=30')
         if (!res.ok) throw new Error('Failed to fetch analytics')
         const data = await res.json()
-        setMetrics(data.metrics || null)
+        setMetrics(data.metrics ? mapAnalyticsMetrics(data.metrics) : null)
       } catch (err) {
         toast.error('Could not load finance data')
       } finally {

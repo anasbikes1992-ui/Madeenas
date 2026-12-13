@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
             conversionFactor: item.conversionFactor,
             quantityAddedToStock: item.quantityAddedToStock,
             batchNumber: 'batchNumber' in b ? b.batchNumber : undefined,
-            supplierId: 'supplierId' in b ? b.supplierId ?? null : null,
+            supplierId: 'supplierId' in b && b.supplierId ? b.supplierId : null,
             costPrice: item.costPrice,
             note: b.note,
             receivedBy: session.user.id as string,
