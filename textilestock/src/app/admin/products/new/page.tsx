@@ -170,7 +170,12 @@ export default function NewProductPage() {
                     <label className="label text-xs">Cost Price</label>
                     <input type="number" step="0.01" {...register(`variants.${index}.costPrice`)} className="input" placeholder="0.00" />
                   </div>
-                  
+                  <div>
+                    <label className="label text-xs">Sale Price (LKR)</label>
+                    <input type="number" step="0.01" {...register(`variants.${index}.salePrice`)} className="input" placeholder="0.00" />
+                    <p className="text-xs text-[var(--text-muted)] mt-1">Leave blank to block this variant from POS/checkout until priced.</p>
+                  </div>
+
                   <div>
                     <label className="label text-xs">Stock Unit *</label>
                     <input
