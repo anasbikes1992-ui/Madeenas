@@ -289,6 +289,8 @@ export default function POSPage() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [taxRate, setTaxRate] = useState(DEFAULT_TAX_RATE)
   const [userLocationId, setUserLocationId] = useState<string | null>(null)
+  const [locations, setLocations] = useState<{ id: string; name: string }[]>([])
+  const [selectedLocationId, setSelectedLocationId] = useState<string>('')
 
   // Variant selector modal state
   const [variantProduct, setVariantProduct] = useState<Product | null>(null)
@@ -326,10 +328,23 @@ export default function POSPage() {
     fetch('/api/auth/session')
       .then((r) => r.json())
       .then((s) => {
-        if (s?.user?.locationId) setUserLocationId(s.user.locationId)
+        if (s?.user?.locationId) {
+          setUserLocationId(s.user.locationId)
+          setSelectedLocationId(s.user.locationId)
+        }
       })
       .catch(() => {})
+
+    // Staff without a fixed location (e.g. Super Admin) must pick one to sell from
+    fetch('/api/locations')
+      .then((r) => r.json())
+      .then((d) => setLocations(Array.isArray(d) ? d : []))
+      .catch(() => {})
   }, [])
+
+  // Location stock is shown against: the user's fixed location, or whichever
+  // location they picked in the selector when they don't have one.
+  const activeLocationId = userLocationId || selectedLocationId || null
 
   // ---------------------------------------------------------------------------
   // Filtering
@@ -397,7 +412,7 @@ export default function POSPage() {
     // Single-variant products: check stock and add directly
     if (product.variants.length === 1) {
       const variant = product.variants[0]
-      const stock = getStockAtLocation(variant, userLocationId)
+      const stock = getStockAtLocation(variant, activeLocationId)
       if (stock <= 0) {
         toast.error(`${product.name} is out of stock`)
         return
@@ -408,7 +423,7 @@ export default function POSPage() {
 
     // Multi-variant: show selector
     setVariantProduct(product)
-  }, [userLocationId, addVariantToCart])
+  }, [activeLocationId, addVariantToCart])
 
   // ---------------------------------------------------------------------------
   // Cart operations
@@ -465,12 +480,12 @@ export default function POSPage() {
   const lowStockCount = useMemo(() => {
     return products.reduce((count, product) => {
       const hasLow = product.variants.some((v) => {
-        const stock = getStockAtLocation(v, userLocationId)
+        const stock = getStockAtLocation(v, activeLocationId)
         return stock > 0 && stock <= 10
       })
       return hasLow ? count + 1 : count
     }, 0)
-  }, [products, userLocationId])
+  }, [products, activeLocationId])
 
   // ---------------------------------------------------------------------------
   // Checkout
@@ -485,6 +500,10 @@ export default function POSPage() {
       toast.error('Customer phone is required for credit sales')
       return
     }
+    if (!userLocationId && !selectedLocationId) {
+      toast.error('Select a selling location before checkout')
+      return
+    }
 
     setIsProcessing(true)
     const cartSnapshot = cart.map((item) => ({ ...item }))
@@ -494,6 +513,7 @@ export default function POSPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          locationId: userLocationId || selectedLocationId,
           customerName: customerName.trim() || undefined,
           customerPhone: customerPhone.trim() || undefined,
           paymentMode,
@@ -569,7 +589,7 @@ export default function POSPage() {
       {variantProduct && (
         <VariantSelectorModal
           product={variantProduct}
-          userLocationId={userLocationId}
+          userLocationId={activeLocationId}
           onSelect={(variant) => addVariantToCart(variant, variantProduct.name)}
           onClose={() => setVariantProduct(null)}
         />
@@ -689,7 +709,7 @@ export default function POSPage() {
                   {filteredProducts.map((product) => {
                     // Aggregate stock across all variants
                     const totalStock = product.variants.reduce(
-                      (sum, v) => sum + getStockAtLocation(v, userLocationId),
+                      (sum, v) => sum + getStockAtLocation(v, activeLocationId),
                       0
                     )
                     const isOutOfStock = totalStock <= 0
@@ -800,6 +820,22 @@ export default function POSPage() {
               <p className="text-sm text-[var(--text-muted)]">
                 Build the cart and finish checkout from this panel.
               </p>
+              {!userLocationId && (
+                <div className="mt-3">
+                  <label className="label text-xs">Selling Location *</label>
+                  <select
+                    className="input h-10 text-sm"
+                    value={selectedLocationId}
+                    onChange={(e) => setSelectedLocationId(e.target.value)}
+                    aria-label="Selling location"
+                  >
+                    <option value="">Select location...</option>
+                    {locations.map((l) => (
+                      <option key={l.id} value={l.id}>{l.name}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
 
             {/* Cart items */}
