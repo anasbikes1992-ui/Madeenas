@@ -198,14 +198,63 @@ class _AdminShellState extends State<AdminShell> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.darkBg,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         foregroundColor: AppColors.textOnPrimary,
-        title: Text(
-          item.label,
-          style: GoogleFonts.spaceGrotesk(
-            fontWeight: FontWeight.w700,
-            color: AppColors.textOnPrimary,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.darkBg, Color(0xFF17241D)],
+            ),
           ),
+        ),
+        title: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.highlight, width: 1),
+              ),
+              child: Center(
+                child: Text(
+                  _userName.isNotEmpty ? _userName[0].toUpperCase() : '?',
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppColors.highlight,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.label,
+                    style: GoogleFonts.spaceGrotesk(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 17,
+                      color: AppColors.textOnPrimary,
+                    ),
+                  ),
+                  Text(
+                    _roleLabel(_role),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: AppColors.highlight.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(

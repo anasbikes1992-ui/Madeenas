@@ -36,6 +36,14 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   Map<String, dynamic>? _activeTransfer;
   Map<String, Map<String, dynamic>> _resolvedTags = {};
 
+  // Active GRN tag-generation batch: once set, every newly-detected
+  // unassigned EPC is auto-bound to this variant/batch (no per-tag dialog).
+  String? _activeBatchRef;
+  String? _activeBatchVariantId;
+  String? _activeBatchSku;
+  Map<String, dynamic>? _batchTally;
+  final Set<String> _autoBindingEpcs = {};
+
   final Map<String, _DetectedTag> _detected = {};
   StreamSubscription<RfidTagRead>? _sub;
 
@@ -61,6 +69,7 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     _readerInstance = next;
     _sub = next.tagStream.listen((read) {
       if (!mounted) return;
+      final isNew = !_detected.containsKey(read.epc);
       setState(() {
         final prev = _detected[read.epc];
         _detected[read.epc] = _DetectedTag(
@@ -70,6 +79,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           lastSeen: read.timestamp,
         );
       });
+      if (isNew && _activeBatchRef != null) {
+        unawaited(_autoBindToActiveBatch(read.epc));
+      }
     });
 
     _readerMode = mode;
@@ -182,10 +194,11 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   /// Bluetooth hardware integration is not yet implemented"); falls back to
   /// a generic message for anything else so a raw exception is never shown.
   String _readerErrorMessage(Object e) {
+    debugPrint('RFID reader error: $e');
     if (e is PlatformException) {
       return e.message ?? 'Reader error: ${e.code}';
     }
-    return 'Reader error — see logs for details';
+    return 'Reader error: $e';
   }
 
   Future<void> _resolveDetectedEpcs() async {
@@ -220,6 +233,196 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         if (match != null) _selectedLocationId = match['id'] as String?;
         _statusMsg = 'Active Location QR: $code';
       });
+    }
+  }
+
+  /// Auto-captures a freshly-scanned EPC as the token for the active GRN
+  /// batch's variant — no manual SKU picker, matching "just scan and it
+  /// auto captures the sticker as the token for that product/variant".
+  Future<void> _autoBindToActiveBatch(String epc) async {
+    final variantId = _activeBatchVariantId;
+    final batchRef = _activeBatchRef;
+    if (variantId == null || batchRef == null) return;
+    if (_resolvedTags.containsKey(epc) || _autoBindingEpcs.contains(epc)) {
+      return;
+    }
+    _autoBindingEpcs.add(epc);
+    try {
+      await _repo.assignTag(epc: epc, variantId: variantId, batchRef: batchRef);
+      await _resolveDetectedEpcs();
+      await _refreshBatchTally();
+      if (mounted) setState(() => _statusMsg = 'Captured $epc');
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Auto-capture failed: $e');
+    } finally {
+      _autoBindingEpcs.remove(epc);
+    }
+  }
+
+  Future<void> _refreshBatchTally() async {
+    final batchRef = _activeBatchRef;
+    if (batchRef == null) return;
+    try {
+      final tally = await _repo.getBatchTally(batchRef);
+      if (mounted) setState(() => _batchTally = tally);
+    } catch (_) {
+      // Keep last-known tally if offline
+    }
+  }
+
+  Future<void> _openGenerateBatchDialog() async {
+    List<Map<String, dynamic>> variants = [];
+    try {
+      variants = await _repo.listVariants();
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _statusMsg = 'Connect to network to load SKUs for tagging',
+        );
+      }
+      return;
+    }
+    if (!mounted || variants.isEmpty) return;
+
+    String selectedVariantId = variants.first['id'] as String;
+    final batchCtrl = TextEditingController(text: _activeBatchRef ?? '');
+    final qtyCtrl = TextEditingController(text: '1');
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Generate Tags for GRN Batch'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: batchCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Packing list / batch ref',
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: selectedVariantId,
+                isExpanded: true,
+                items: variants.map((v) {
+                  final prod = (v['product'] as Map?)?['name'] ?? '';
+                  return DropdownMenuItem(
+                    value: v['id'] as String,
+                    child: Text(
+                      '${v['sku']} · $prod (${v['colorName']})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) => setDialogState(
+                  () => selectedVariantId = val ?? selectedVariantId,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: qtyCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Quantity of stickers to generate',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Generate'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final qty = int.tryParse(qtyCtrl.text.trim()) ?? 0;
+    final batchRef = batchCtrl.text.trim();
+    if (confirmed != true || qty < 1 || batchRef.isEmpty) return;
+
+    final skuLabel =
+        variants.firstWhere((v) => v['id'] == selectedVariantId)['sku']
+            as String?;
+    try {
+      await _repo.generateTags(
+        variantId: selectedVariantId,
+        qty: qty,
+        batchRef: batchRef,
+      );
+      if (!mounted) return;
+      setState(() {
+        _activeBatchRef = batchRef;
+        _activeBatchVariantId = selectedVariantId;
+        _activeBatchSku = skuLabel;
+        _statusMsg = 'Generated $qty tag(s) for batch $batchRef — scan now';
+      });
+      await _refreshBatchTally();
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Generate failed: $e');
+    }
+  }
+
+  Future<void> _openCheckpointReceipt() async {
+    final batchRef = _activeBatchRef;
+    if (batchRef == null) return;
+    try {
+      final receipt = await _repo.getBatchCheckpoint(batchRef);
+      if (!mounted) return;
+      final variants = (receipt['variants'] as List<dynamic>? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('Checkpoint — Batch $batchRef'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  receipt['fullyTallied'] == true
+                      ? 'Tallied ✓ ${receipt['totalScanned']}/${receipt['totalGenerated']}'
+                      : 'NOT fully tallied: ${receipt['totalScanned']}/${receipt['totalGenerated']}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: receipt['fullyTallied'] == true
+                        ? Colors.green.shade700
+                        : Colors.red.shade700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...variants.map(
+                  (v) => Text('${v['sku']} (${v['productName']}): ${v['scanned']}/${v['generated']}'),
+                ),
+                const SizedBox(height: 8),
+                Text('Staff: ${(receipt['staff'] as List?)?.join(', ') ?? '-'}'),
+                const Text(
+                  '\nFor internal security/counter checkpoint only — not for customers.',
+                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Checkpoint load failed: $e');
     }
   }
 
@@ -717,9 +920,58 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
   }
 
   Widget _buildScanTab(List<_DetectedTag> tags) {
+    final tally = _batchTally;
+    final totalGenerated = tally?['totalGenerated'] as int? ?? 0;
+    final totalScanned = tally?['totalScanned'] as int? ?? 0;
+    final fullyTallied = tally?['fullyTallied'] == true;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Card(
+          color: _activeBatchRef == null
+              ? null
+              : (fullyTallied
+                    ? Colors.green.withValues(alpha: 0.08)
+                    : AppColors.highlight.withValues(alpha: 0.08)),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _activeBatchRef == null
+                            ? 'No active GRN batch'
+                            : 'Batch $_activeBatchRef · $_activeBatchSku · Scanned $totalScanned/$totalGenerated',
+                        style: GoogleFonts.spaceGrotesk(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _openGenerateBatchDialog,
+                      child: const Text('Generate Tags'),
+                    ),
+                  ],
+                ),
+                if (_activeBatchRef != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _openCheckpointReceipt,
+                      icon: const Icon(Icons.verified_outlined, size: 16),
+                      label: const Text('Checkpoint Receipt'),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,

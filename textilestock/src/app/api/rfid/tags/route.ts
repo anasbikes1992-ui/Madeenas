@@ -10,6 +10,11 @@ const assignTagSchema = z.object({
   epc: z.string().trim().min(4).max(128),
   variantId: z.string().min(1),
   note: z.string().max(300).optional(),
+  /// When set, binds this EPC to the oldest unfulfilled PENDING tag for the
+  /// same variant + batchRef (from POST /api/rfid/generate) instead of
+  /// creating a brand-new ACTIVE tag, so GRN qty stays tallied against
+  /// scans. Falls back to a plain create if no pending tag matches.
+  batchRef: z.string().trim().max(80).optional(),
 })
 
 export async function GET(request: NextRequest) {
@@ -22,6 +27,7 @@ export async function GET(request: NextRequest) {
   const epcsParam = searchParams.get('epcs')?.trim()
   const variantId = searchParams.get('variantId')?.trim()
   const status = searchParams.get('status')?.trim()
+  const batchRef = searchParams.get('batchRef')?.trim()
 
   const where: Record<string, unknown> = {}
   if (epc) {
@@ -32,6 +38,7 @@ export async function GET(request: NextRequest) {
   }
   if (variantId) where.variantId = variantId
   if (status) where.status = status
+  if (batchRef) where.batchRef = batchRef
 
   const tags = await prisma.rfidTag.findMany({
     where,
@@ -66,7 +73,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return fail('Validation error', 400, 'VALIDATION_ERROR', parsed.error.flatten())
 
   const epc = parsed.data.epc.toUpperCase()
-  const { variantId, note } = parsed.data
+  const { variantId, note, batchRef } = parsed.data
 
   const [existingTag, variant] = await Promise.all([
     prisma.rfidTag.findUnique({ where: { epc } }),
@@ -85,26 +92,48 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const tag = await prisma.rfidTag.create({
-    data: {
-      epc,
-      variantId,
-      status: 'ACTIVE',
-      assignedById: user.id,
-      note: note ?? null,
-    },
-    include: {
-      variant: { include: { product: true } },
-    },
-  })
+  const pendingTag = batchRef
+    ? await prisma.rfidTag.findFirst({
+        where: { batchRef, variantId, status: 'PENDING' },
+        orderBy: { assignedAt: 'asc' },
+      })
+    : null
+
+  const tag = pendingTag
+    ? await prisma.rfidTag.update({
+        where: { id: pendingTag.id },
+        data: {
+          epc,
+          status: 'ACTIVE',
+          assignedById: user.id,
+          assignedAt: new Date(),
+          note: note ?? pendingTag.note,
+        },
+        include: { variant: { include: { product: true } } },
+      })
+    : await prisma.rfidTag.create({
+        data: {
+          epc,
+          variantId,
+          status: 'ACTIVE',
+          batchRef: batchRef ?? null,
+          assignedById: user.id,
+          note: note ?? null,
+        },
+        include: {
+          variant: { include: { product: true } },
+        },
+      })
 
   await logActivity({
     userId: user.id,
     action: 'RFID_TAG_ASSIGN',
     entity: 'RfidTag',
     entityId: tag.id,
-    details: `Assigned EPC ${epc} to SKU ${variant.sku} (${variant.product.name})`,
+    details: pendingTag
+      ? `Bound EPC ${epc} to pending tag for SKU ${variant.sku} (${variant.product.name}), batch ${batchRef}`
+      : `Assigned EPC ${epc} to SKU ${variant.sku} (${variant.product.name})`,
   })
 
-  return ok({ tag }, 201)
+  return ok({ tag, fulfilledPending: Boolean(pendingTag) }, 201)
 }

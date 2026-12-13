@@ -238,30 +238,35 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppColors.borderInk, width: 1.5),
-        boxShadow: AppShadows.brutalSmall,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+        boxShadow: AppShadows.premium,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [color.withValues(alpha: 0.18), color.withValues(alpha: 0.08)],
+              ),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
           const Spacer(),
           Text(
             value,
-            style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 21),
           ),
+          const SizedBox(height: 2),
           Text(label, style: theme.textTheme.labelMedium),
         ],
       ),

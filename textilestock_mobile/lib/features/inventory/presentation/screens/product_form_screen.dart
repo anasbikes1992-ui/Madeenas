@@ -207,7 +207,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6F0),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A237E),
+        backgroundColor: AppColors.darkBg,
         foregroundColor: AppColors.textOnPrimary,
         title: Text(
           widget.isEditing ? 'Edit Product' : 'Add Product',

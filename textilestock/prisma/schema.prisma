@@ -841,6 +841,7 @@ enum ShiftStatus {
 }
 
 enum RfidTagStatus {
+  PENDING
   ACTIVE
   LOST
   RETIRED
@@ -886,6 +887,9 @@ model RfidTag {
   epc             String         @unique
   variantId       String
   status          RfidTagStatus  @default(ACTIVE)
+  /// Groups tags generated together for one GRN/packing-list so a batch can
+  /// be tallied (qty generated vs qty scanned) independent of EPC values.
+  batchRef        String?
   assignedById    String?
   assignedAt      DateTime       @default(now())
   retiredAt       DateTime?
@@ -897,6 +901,7 @@ model RfidTag {
 
   @@index([variantId, status])
   @@index([epc])
+  @@index([batchRef])
 }
 
 model RfidScanSession {

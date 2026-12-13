@@ -73,15 +73,57 @@ class RfidRepository {
     required String epc,
     required String variantId,
     String? note,
+    String? batchRef,
   }) async {
     final res = await apiClient.dio.post(
       '/rfid/tags',
-      data: {'epc': epc, 'variantId': variantId, 'note': ?note},
+      data: {
+        'epc': epc,
+        'variantId': variantId,
+        'note': ?note,
+        'batchRef': ?batchRef,
+      },
     );
     final data = Map<String, dynamic>.from(res.data['data'] as Map);
     return data['tag'] is Map
         ? Map<String, dynamic>.from(data['tag'] as Map)
         : data;
+  }
+
+  /// Pre-generates [qty] PENDING tag placeholders for [variantId] under
+  /// [batchRef] (the GRN/packing-list reference), before any sticker exists.
+  Future<Map<String, dynamic>> generateTags({
+    required String variantId,
+    required int qty,
+    required String batchRef,
+    String? note,
+  }) async {
+    final res = await apiClient.dio.post(
+      '/rfid/generate',
+      data: {
+        'variantId': variantId,
+        'qty': qty,
+        'batchRef': batchRef,
+        'note': ?note,
+      },
+    );
+    return Map<String, dynamic>.from(res.data['data'] as Map);
+  }
+
+  /// Generated-vs-scanned tally for a batch, grouped by variant.
+  Future<Map<String, dynamic>> getBatchTally(String batchRef) async {
+    final res = await apiClient.dio.get(
+      '/rfid/generate',
+      queryParameters: {'batchRef': batchRef},
+    );
+    return Map<String, dynamic>.from(res.data['data'] as Map);
+  }
+
+  /// Internal checkpoint/collection summary for security or the warehouse
+  /// counter — not customer-facing.
+  Future<Map<String, dynamic>> getBatchCheckpoint(String batchRef) async {
+    final res = await apiClient.dio.get('/rfid/batches/$batchRef/checkpoint');
+    return Map<String, dynamic>.from(res.data['data'] as Map);
   }
 
   Future<Map<String, dynamic>> retireTag({

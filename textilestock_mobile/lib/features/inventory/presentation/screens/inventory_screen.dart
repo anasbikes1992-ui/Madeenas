@@ -96,7 +96,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverAppBar(
-              backgroundColor: const Color(0xFF1A237E),
+              backgroundColor: AppColors.darkBg,
               elevation: 0,
               floating: true,
               snap: true,
