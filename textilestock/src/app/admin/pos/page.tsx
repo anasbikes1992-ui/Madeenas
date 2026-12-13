@@ -285,6 +285,10 @@ export default function POSPage() {
   const [customerName, setCustomerName] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
   const [paymentMode, setPaymentMode] = useState('CASH')
+  const [chequeNo, setChequeNo] = useState('')
+  const [chequeBank, setChequeBank] = useState('')
+  const [chequeOwnerType, setChequeOwnerType] = useState<'OWN' | 'THIRD_PARTY'>('OWN')
+  const [chequeDrawerName, setChequeDrawerName] = useState('')
   const [isCreditEligible, setIsCreditEligible] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [taxRate, setTaxRate] = useState(DEFAULT_TAX_RATE)
@@ -500,6 +504,10 @@ export default function POSPage() {
       toast.error('Customer phone is required for credit sales')
       return
     }
+    if (paymentMode === 'CHEQUE' && !chequeNo.trim()) {
+      toast.error('Cheque number is required for cheque payments')
+      return
+    }
     if (!userLocationId && !selectedLocationId) {
       toast.error('Select a selling location before checkout')
       return
@@ -517,6 +525,13 @@ export default function POSPage() {
           customerName: customerName.trim() || undefined,
           customerPhone: customerPhone.trim() || undefined,
           paymentMode,
+          chequeNo: paymentMode === 'CHEQUE' ? chequeNo.trim() : undefined,
+          chequeBank: paymentMode === 'CHEQUE' ? chequeBank.trim() || undefined : undefined,
+          chequeOwnerType: paymentMode === 'CHEQUE' ? chequeOwnerType : undefined,
+          chequeDrawerName:
+            paymentMode === 'CHEQUE' && chequeOwnerType === 'THIRD_PARTY'
+              ? chequeDrawerName.trim() || undefined
+              : undefined,
           grandTotal: taxBreakdown.grandTotal,
           expectedGrandTotal: taxBreakdown.grandTotal,
           isCreditEligible,
@@ -572,6 +587,10 @@ export default function POSPage() {
       setCustomerPhone('')
       setIsCreditEligible(false)
       setPaymentMode('CASH')
+      setChequeNo('')
+      setChequeBank('')
+      setChequeOwnerType('OWN')
+      setChequeDrawerName('')
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : String(err))
     } finally {
@@ -959,6 +978,58 @@ export default function POSPage() {
                     />
                     <span>Customer is eligible for credit</span>
                   </label>
+                ) : null}
+                {paymentMode === 'CHEQUE' ? (
+                  <div className="space-y-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input
+                        type="text"
+                        placeholder="Cheque number"
+                        aria-label="Cheque number"
+                        className="input h-10 text-sm"
+                        value={chequeNo}
+                        onChange={(e) => setChequeNo(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Bank name"
+                        aria-label="Cheque bank name"
+                        className="input h-10 text-sm"
+                        value={chequeBank}
+                        onChange={(e) => setChequeBank(e.target.value)}
+                      />
+                    </div>
+                    <div className="flex gap-3 text-sm text-[var(--text-secondary)]">
+                      <label className="flex items-center gap-1.5">
+                        <input
+                          type="radio"
+                          name="chequeOwnerType"
+                          checked={chequeOwnerType === 'OWN'}
+                          onChange={() => setChequeOwnerType('OWN')}
+                        />
+                        Customer&apos;s own cheque
+                      </label>
+                      <label className="flex items-center gap-1.5">
+                        <input
+                          type="radio"
+                          name="chequeOwnerType"
+                          checked={chequeOwnerType === 'THIRD_PARTY'}
+                          onChange={() => setChequeOwnerType('THIRD_PARTY')}
+                        />
+                        3rd-party cheque
+                      </label>
+                    </div>
+                    {chequeOwnerType === 'THIRD_PARTY' ? (
+                      <input
+                        type="text"
+                        placeholder="Drawer's name (who signed it, if not the customer)"
+                        aria-label="Cheque drawer name"
+                        className="input h-10 text-sm"
+                        value={chequeDrawerName}
+                        onChange={(e) => setChequeDrawerName(e.target.value)}
+                      />
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
 

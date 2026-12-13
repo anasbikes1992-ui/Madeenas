@@ -112,6 +112,23 @@ export const saleCheckoutSchema = z.object({
   chequeNo: z.string().max(64).optional().nullable(),
   chequeBank: z.string().max(128).optional().nullable(),
   chequeDate: z.coerce.date().optional().nullable(),
+  chequeOwnerType: z.enum(['OWN', 'THIRD_PARTY']).optional().nullable(),
+  chequeDrawerName: z.string().max(200).optional().nullable(),
+  /** Split-tender breakdown; omit for an ordinary single-tender sale. */
+  payments: z
+    .array(
+      z.object({
+        paymentMode: z.enum(['CASH', 'CARD', 'BANK_TRANSFER', 'CHEQUE', 'CREDIT']),
+        amount: z.coerce.number().positive(),
+        chequeNo: z.string().max(64).optional().nullable(),
+        chequeBank: z.string().max(128).optional().nullable(),
+        chequeDate: z.coerce.date().optional().nullable(),
+        chequeOwnerType: z.enum(['OWN', 'THIRD_PARTY']).optional().nullable(),
+        chequeDrawerName: z.string().max(200).optional().nullable(),
+        reference: z.string().max(200).optional().nullable(),
+      })
+    )
+    .optional(),
 })
 
 const stockInSingleSchema = z.object({

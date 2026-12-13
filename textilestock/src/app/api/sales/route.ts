@@ -133,6 +133,9 @@ export async function POST(request: NextRequest) {
       chequeNo: checkout.chequeNo,
       chequeBank: checkout.chequeBank,
       chequeDate: checkout.chequeDate,
+      chequeOwnerType: checkout.chequeOwnerType,
+      chequeDrawerName: checkout.chequeDrawerName,
+      payments: checkout.payments,
     })
 
     const invoiceUrlBase = process.env.NEXT_PUBLIC_APP_URL
