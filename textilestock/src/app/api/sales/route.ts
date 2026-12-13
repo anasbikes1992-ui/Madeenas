@@ -11,11 +11,21 @@ import { createSale, SaleError } from '@/services/sales.service'
 export async function GET(request: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!hasPermission(session.user.role as string, 'sales.read', session?.user)) {
+
+  const { searchParams } = new URL(request.url)
+  const myOrders = searchParams.get('myOrders') === 'true'
+  const role = session.user.role as string
+
+  // A customer may only list their own past purchases (for the returns flow);
+  // everything else requires the normal sales.read staff permission.
+  if (myOrders) {
+    if (role !== 'CUSTOMER') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  } else if (!hasPermission(role, 'sales.read', session?.user)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const { searchParams } = new URL(request.url)
   const locationId = searchParams.get('locationId')
   const receiptNo = searchParams.get('receiptNo')
   const search = searchParams.get('search')
@@ -24,9 +34,11 @@ export async function GET(request: NextRequest) {
   const dateTo = searchParams.get('dateTo')
   const page = parseInt(searchParams.get('page') || '1')
   const limit = parseInt(searchParams.get('limit') || '20')
-  const role = session.user.role as string
 
   const where: Prisma.SaleWhereInput = {}
+  if (myOrders) {
+    where.customer = { email: { equals: session.user.email ?? '', mode: 'insensitive' } }
+  }
   if (locationId) where.locationId = locationId
   if (receiptNo) where.receiptNo = receiptNo
   if (paymentMode) where.paymentMode = paymentMode as any
@@ -61,7 +73,7 @@ export async function GET(request: NextRequest) {
         location: true,
         soldBy: { select: { name: true } },
         items: {
-          include: { variant: { include: { product: { select: { name: true } } } } }
+          include: { variant: { include: { product: { select: { id: true, name: true } } } } }
         }
       },
       orderBy: { createdAt: 'desc' },
@@ -71,7 +83,7 @@ export async function GET(request: NextRequest) {
     prisma.sale.count({ where }),
   ])
 
-  return NextResponse.json({ sales, total })
+  return NextResponse.json({ success: true, sales, total })
 }
 
 export async function POST(request: NextRequest) {

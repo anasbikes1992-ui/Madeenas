@@ -13,8 +13,9 @@ interface Sale {
   grandTotal: number
   items: Array<{
     id: string
-    product: { id: string; name: string; unit: string }
-    quantity: number
+    variant: { product: { id: string; name: string } }
+    saleQty: number
+    saleUnit: string
     unitPrice: number
     total: number
   }>
@@ -73,7 +74,7 @@ export default function NewReturnPage() {
     setReturnItems(
       sale.items.map((item) => ({
         saleItemId: item.id,
-        productId: item.product.id,
+        productId: item.variant.product.id,
         quantity: 0,
         reason: '',
         note: '',
@@ -83,7 +84,7 @@ export default function NewReturnPage() {
   }
 
   const handleQuantityChange = (index: number, quantity: number) => {
-    const maxQty = selectedSale!.items[index].quantity
+    const maxQty = selectedSale!.items[index].saleQty
     const validQty = Math.max(0, Math.min(quantity, maxQty))
     setReturnItems((prev) => {
       const updated = [...prev]
@@ -248,10 +249,10 @@ export default function NewReturnPage() {
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex-1">
                       <h3 className="font-semibold text-[var(--text-primary)]">
-                        {item.product.name}
+                        {item.variant.product.name}
                       </h3>
                       <p className="text-sm text-[var(--text-secondary)]">
-                        Original quantity: {item.quantity} {item.product.unit} @{' '}
+                        Original quantity: {item.saleQty} {item.saleUnit} @{' '}
                         {formatCurrency(item.unitPrice)}
                       </p>
                     </div>
@@ -269,7 +270,7 @@ export default function NewReturnPage() {
                       <input
                         type="number"
                         min="0"
-                        max={item.quantity}
+                        max={item.saleQty}
                         value={returnItems[idx]?.quantity || 0}
                         onChange={(e) =>
                           handleQuantityChange(idx, parseInt(e.target.value) || 0)
