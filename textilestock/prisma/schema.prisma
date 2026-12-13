@@ -25,38 +25,43 @@ model AppSetting {
 /// serialize or deadlock on numbering.
 
 model User {
-  id                     String            @id @default(cuid())
+  id                     String               @id @default(cuid())
   name                   String
-  email                  String            @unique
+  email                  String               @unique
   password               String
   locationId             String?
-  isActive               Boolean           @default(true)
-  createdAt              DateTime          @default(now())
-  updatedAt              DateTime          @updatedAt
-  twoFactorBackupCodes   String[]          @default([])
-  twoFactorEnabled       Boolean           @default(false)
+  isActive               Boolean              @default(true)
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  twoFactorBackupCodes   String[]             @default([])
+  twoFactorEnabled       Boolean              @default(false)
   twoFactorSecret        String?
-  role                   UserRole          @default(STORE_KEEPER)
-  permissions            String[]          @default([])
-  useCustomPermissions   Boolean           @default(false)
+  role                   UserRole             @default(STORE_KEEPER)
+  permissions            String[]             @default([])
+  useCustomPermissions   Boolean              @default(false)
   auditLogs              AuditLog[]
   creditPaymentsRecorded CreditPayment[]
   customerOrders         CustomerOrder[]
   purchaseOrders         PurchaseOrder[]
-  returnsApproved        Return[]          @relation("ReturnApprovedBy")
+  returnsApproved        Return[]             @relation("ReturnApprovedBy")
   sales                  Sale[]
   shifts                 Shift[]
   stockAdjustments       StockAdjustment[]
   stockIns               StockIn[]
-  transfersApproved      StockTransfer[]   @relation("TransferApproved")
-  transfersDispatched    StockTransfer[]   @relation("TransferDispatched")
-  transfersReceived      StockTransfer[]   @relation("TransferReceived")
-  transfersRequested     StockTransfer[]   @relation("TransferRequested")
-  rfidTagsAssigned       RfidTag[]         @relation("RfidTagAssignedBy")
-  rfidSessionsStarted    RfidScanSession[] @relation("RfidSessionStartedBy")
-  stockAuditsCreated     StockAudit[]      @relation("StockAuditCreatedBy")
-  stockAuditsApproved    StockAudit[]      @relation("StockAuditApprovedBy")
-  location               Location?         @relation(fields: [locationId], references: [id])
+  transfersApproved      StockTransfer[]      @relation("TransferApproved")
+  transfersDispatched    StockTransfer[]      @relation("TransferDispatched")
+  transfersReceived      StockTransfer[]      @relation("TransferReceived")
+  transfersRequested     StockTransfer[]      @relation("TransferRequested")
+  rfidTagsAssigned       RfidTag[]            @relation("RfidTagAssignedBy")
+  rfidSessionsStarted    RfidScanSession[]    @relation("RfidSessionStartedBy")
+  stockAuditsCreated     StockAudit[]         @relation("StockAuditCreatedBy")
+  stockAuditsApproved    StockAudit[]         @relation("StockAuditApprovedBy")
+  rfidExceptionsResolved RfidExceptionAlert[] @relation("RfidExceptionResolvedBy")
+  location               Location?            @relation(fields: [locationId], references: [id])
+  /// Self-service portal account for this user when role = CUSTOMER. Links the
+  /// login identity to the business-entity Customer record (sales, credit,
+  /// returns) instead of relying on matching email strings at query time.
+  customerAccount        Customer?            @relation("CustomerPortalAccount")
 
   @@index([locationId])
 }
@@ -83,6 +88,7 @@ model Location {
   transfersTo      StockTransfer[]   @relation("TransferTo")
   rfidSessions     RfidScanSession[]
   rfidRawReads     RfidRawRead[]
+  rfidGates        RfidGate[]
   stockAudits      StockAudit[]
   users            User[]
 
@@ -305,27 +311,35 @@ model Supplier {
 }
 
 model PurchaseOrder {
-  id            String              @id @default(cuid())
-  poNumber      String              @unique
-  supplierId    String
-  locationId    String
-  status        PurchaseOrderStatus @default(DRAFT)
-  note          String?
-  orderedBy     String
-  orderedAt     DateTime            @default(now())
-  expectedAt    DateTime?
-  receivedAt    DateTime?
-  createdAt     DateTime            @default(now())
-  updatedAt     DateTime            @updatedAt
-  location      Location            @relation(fields: [locationId], references: [id])
-  orderedByUser User                @relation(fields: [orderedBy], references: [id])
-  supplier      Supplier            @relation(fields: [supplierId], references: [id])
-  items         PurchaseOrderItem[]
-  stockIns      StockIn[]
+  id             String              @id @default(cuid())
+  poNumber       String              @unique
+  supplierId     String
+  locationId     String
+  status         PurchaseOrderStatus @default(DRAFT)
+  note           String?
+  /// Shipping container number, when this PO arrives as one container load —
+  /// used to match the RFID main-bay-door intake scan to the right expected
+  /// line items.
+  containerRef   String?
+  /// Supplier's packing-list reference for this shipment.
+  packingListRef String?
+  orderedBy      String
+  orderedAt      DateTime            @default(now())
+  expectedAt     DateTime?
+  receivedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  location       Location            @relation(fields: [locationId], references: [id])
+  orderedByUser  User                @relation(fields: [orderedBy], references: [id])
+  supplier       Supplier            @relation(fields: [supplierId], references: [id])
+  items          PurchaseOrderItem[]
+  stockIns       StockIn[]
+  rfidSessions   RfidScanSession[]
 
   @@index([supplierId])
   @@index([locationId])
   @@index([orderedBy])
+  @@index([containerRef])
 }
 
 model PurchaseOrderItem {
@@ -351,11 +365,17 @@ model Customer {
   email            String?         @unique
   isCreditEligible Boolean         @default(false)
   creditLimit      Decimal?        @db.Decimal(12, 2)
+  creditTermDays   Int?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   whatsappPhone    String?
   notes            String?
   address          String?
+  /// Portal login identity for this customer (User with role CUSTOMER), when
+  /// one exists. Nullable: many wholesale customers are staff-managed only
+  /// and never create a self-service account.
+  userId           String?         @unique
+  user             User?           @relation("CustomerPortalAccount", fields: [userId], references: [id])
   creditLedger     CreditLedger?
   orders           CustomerOrder[]
   returns          Return[]
@@ -388,37 +408,46 @@ model Shift {
 }
 
 model Sale {
-  id              String       @id @default(cuid())
-  receiptNo       String       @unique
-  locationId      String
-  soldById        String
-  customerId      String?
-  customerName    String?
-  customerPhone   String?
-  note            String?
-  createdAt       DateTime     @default(now())
-  deletedAt       DateTime?
-  grandTotal      Decimal      @db.Decimal(12, 2)
-  subTotal        Decimal      @db.Decimal(12, 2)
-  taxAmount       Decimal      @db.Decimal(12, 2)
-  taxRate         Decimal      @default(0) @db.Decimal(5, 2)
-  paymentMode     PaymentMode  @default(CASH)
-  chequeNo        String?
-  chequeBank      String?
-  chequeDate      DateTime?
-  shiftId         String?
-  discountAmount  Decimal      @default(0) @db.Decimal(12, 2)
-  waInvoiceSent   Boolean      @default(false)
-  waInvoiceSentAt DateTime?
-  waInvoiceError  String?
-  auditLogs       AuditLog[]
-  creditEntry     CreditEntry?
-  returns         Return[]
-  customer        Customer?    @relation(fields: [customerId], references: [id])
-  location        Location     @relation(fields: [locationId], references: [id])
-  shift           Shift?       @relation(fields: [shiftId], references: [id])
-  soldBy          User         @relation(fields: [soldById], references: [id])
-  items           SaleItem[]
+  id               String           @id @default(cuid())
+  receiptNo        String           @unique
+  locationId       String
+  soldById         String
+  customerId       String?
+  customerName     String?
+  customerPhone    String?
+  note             String?
+  createdAt        DateTime         @default(now())
+  deletedAt        DateTime?
+  grandTotal       Decimal          @db.Decimal(12, 2)
+  subTotal         Decimal          @db.Decimal(12, 2)
+  taxAmount        Decimal          @db.Decimal(12, 2)
+  taxRate          Decimal          @default(0) @db.Decimal(5, 2)
+  paymentMode      PaymentMode      @default(CASH)
+  chequeNo         String?
+  chequeBank       String?
+  chequeDate       DateTime?
+  /// Whose cheque this is, when paymentMode = CHEQUE. OWN = the customer's own
+  /// chequebook; THIRD_PARTY = someone else's cheque endorsed to us (common in
+  /// wholesale) — chequeDrawerName records who actually signed it.
+  chequeOwnerType  ChequeOwnerType?
+  chequeDrawerName String?
+  shiftId          String?
+  discountAmount   Decimal          @default(0) @db.Decimal(12, 2)
+  waInvoiceSent    Boolean          @default(false)
+  waInvoiceSentAt  DateTime?
+  waInvoiceError   String?
+  auditLogs        AuditLog[]
+  creditEntry      CreditEntry?
+  returns          Return[]
+  customer         Customer?        @relation(fields: [customerId], references: [id])
+  location         Location         @relation(fields: [locationId], references: [id])
+  shift            Shift?           @relation(fields: [shiftId], references: [id])
+  soldBy           User             @relation(fields: [soldById], references: [id])
+  items            SaleItem[]
+  /// Per-tender breakdown for a split payment (e.g. part cash, part cheque).
+  /// Empty for ordinary single-tender sales, which still use paymentMode above
+  /// directly — this table is additive, not a replacement.
+  payments         SalePayment[]
 
   @@index([locationId, createdAt])
   @@index([customerId])
@@ -453,6 +482,23 @@ model SaleItem {
   @@index([variantId])
 }
 
+model SalePayment {
+  id               String           @id @default(cuid())
+  saleId           String
+  paymentMode      PaymentMode
+  amount           Decimal          @db.Decimal(12, 2)
+  chequeNo         String?
+  chequeBank       String?
+  chequeDate       DateTime?
+  chequeOwnerType  ChequeOwnerType?
+  chequeDrawerName String?
+  reference        String?
+  createdAt        DateTime         @default(now())
+  sale             Sale             @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId])
+}
+
 model CreditLedger {
   id           String          @id @default(cuid())
   customerId   String          @unique
@@ -465,18 +511,18 @@ model CreditLedger {
 }
 
 model CreditEntry {
-  id                  String       @id @default(cuid())
+  id                  String          @id @default(cuid())
   ledgerId            String
-  saleId              String?      @unique
+  saleId              String?         @unique
   type                CreditEntryType
-  amount              Decimal      @db.Decimal(12, 2)
-  balance             Decimal      @db.Decimal(12, 2)
+  amount              Decimal         @db.Decimal(12, 2)
+  balance             Decimal         @db.Decimal(12, 2)
   note                String?
   reminder7DaySentAt  DateTime?
   reminder30DaySentAt DateTime?
-  createdAt           DateTime     @default(now())
-  ledger              CreditLedger @relation(fields: [ledgerId], references: [id])
-  sale                Sale?        @relation(fields: [saleId], references: [id])
+  createdAt           DateTime        @default(now())
+  ledger              CreditLedger    @relation(fields: [ledgerId], references: [id])
+  sale                Sale?           @relation(fields: [saleId], references: [id])
 
   @@index([ledgerId])
 }
@@ -718,6 +764,24 @@ enum CreditEntryType {
   ADJUSTMENT
 }
 
+enum ChequeOwnerType {
+  OWN
+  THIRD_PARTY
+}
+
+enum RfidGateDoorType {
+  MAIN_BAY
+  SIDE
+  INTERNAL
+}
+
+enum RfidExceptionReason {
+  NO_OPEN_ORDER
+  UNKNOWN_TAG
+  WRONG_LOCATION
+  QTY_MISMATCH
+}
+
 enum OrderStatus {
   PENDING
   APPROVED
@@ -836,24 +900,36 @@ model RfidTag {
 }
 
 model RfidScanSession {
-  id             String             @id @default(cuid())
-  purpose        RfidSessionPurpose
-  locationId     String
-  transferId     String?
-  readerDeviceId String?
-  startedById    String
-  status         RfidSessionStatus  @default(OPEN)
-  note           String?
-  startedAt      DateTime           @default(now())
-  closedAt       DateTime?
-  location       Location           @relation(fields: [locationId], references: [id])
-  transfer       StockTransfer?     @relation(fields: [transferId], references: [id])
-  startedBy      User               @relation("RfidSessionStartedBy", fields: [startedById], references: [id])
-  reads          RfidRawRead[]
-  stockAudits    StockAudit[]
+  id              String               @id @default(cuid())
+  purpose         RfidSessionPurpose
+  locationId      String
+  transferId      String?
+  /// Set when purpose = RECEIVE and this session is the gate scan for an
+  /// inbound container, so reads get reconciled against the PO's expected
+  /// line items instead of just logged.
+  purchaseOrderId String?
+  /// Which physical door/gate this session's reads came through, when the
+  /// session was opened by a fixed RFID gate rather than a handheld scan.
+  gateId          String?
+  readerDeviceId  String?
+  startedById     String
+  status          RfidSessionStatus    @default(OPEN)
+  note            String?
+  startedAt       DateTime             @default(now())
+  closedAt        DateTime?
+  location        Location             @relation(fields: [locationId], references: [id])
+  transfer        StockTransfer?       @relation(fields: [transferId], references: [id])
+  purchaseOrder   PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id])
+  gate            RfidGate?            @relation(fields: [gateId], references: [id])
+  startedBy       User                 @relation("RfidSessionStartedBy", fields: [startedById], references: [id])
+  reads           RfidRawRead[]
+  stockAudits     StockAudit[]
+  exceptions      RfidExceptionAlert[]
 
   @@index([locationId, status])
   @@index([transferId])
+  @@index([purchaseOrderId])
+  @@index([gateId])
   @@index([startedById])
 }
 
@@ -913,4 +989,51 @@ model StockAuditItem {
   @@unique([auditId, variantId])
   @@index([auditId])
   @@index([variantId])
+}
+
+/// Config for one physical door/gate fitted with fixed RFID readers (e.g. the
+/// 6m main bay door). antennaZoneMap records which reader antenna ports are
+/// the "outer" vs "inner" zone, so the direction-inference service can tell
+/// IN from OUT by which zone an EPC is seen on first. A door with no fixed
+/// reader (handheld-only) doesn't need a row here — direction is entered
+/// manually by staff for those.
+model RfidGate {
+  id             String            @id @default(cuid())
+  locationId     String
+  name           String
+  doorType       RfidGateDoorType  @default(SIDE)
+  doorWidthM     Decimal?          @db.Decimal(4, 2)
+  readerDeviceId String?
+  /// { "outerAntennas": [1,2], "innerAntennas": [3,4] }
+  antennaZoneMap Json?
+  alarmEnabled   Boolean           @default(false)
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  location       Location          @relation(fields: [locationId], references: [id])
+  sessions       RfidScanSession[]
+
+  @@index([locationId])
+}
+
+/// Raised when a gate scan can't be reconciled automatically: an EPC left
+/// with no open order/transfer behind it, a tag nobody recognizes, or a
+/// quantity mismatch against the PO/transfer it was checked against. This is
+/// the record the physical buzzer alarm corresponds to in software — the
+/// buzzer itself should fire from a local rule on the reader/edge device so
+/// it isn't gated on a network round-trip, but every alarm still lands here
+/// as the system of record.
+model RfidExceptionAlert {
+  id           String              @id @default(cuid())
+  sessionId    String
+  epc          String
+  reason       RfidExceptionReason
+  note         String?
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime            @default(now())
+  session      RfidScanSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  resolvedBy   User?               @relation("RfidExceptionResolvedBy", fields: [resolvedById], references: [id])
+
+  @@index([sessionId])
+  @@index([resolvedById])
 }

@@ -61,6 +61,29 @@ interface VariantOption {
   productName: string
 }
 
+interface GateRow {
+  id: string
+  name: string
+  doorType: string
+  alarmEnabled: boolean
+  location: { code: string; name: string }
+}
+
+interface ExceptionRow {
+  id: string
+  epc: string
+  reason: string
+  createdAt: string
+  resolvedAt: string | null
+  session: {
+    purpose: string
+    location: { code: string; name: string }
+    gate: { name: string } | null
+    transfer: { transferNo: string } | null
+    purchaseOrder: { poNumber: string; containerRef: string | null } | null
+  }
+}
+
 export default function AdminRfidPage() {
   const [tags, setTags] = useState<RfidTagRow[]>([])
   const [audits, setAudits] = useState<StockAuditRow[]>([])
@@ -74,6 +97,16 @@ export default function AdminRfidPage() {
   const [resolveNotes, setResolveNotes] = useState<Record<string, string>>({})
   const [nfcScanning, setNfcScanning] = useState(false)
   const [nfcSupported, setNfcSupported] = useState(false)
+  const [gates, setGates] = useState<GateRow[]>([])
+  const [exceptions, setExceptions] = useState<ExceptionRow[]>([])
+  const [gateForm, setGateForm] = useState({
+    name: '',
+    locationId: '',
+    doorType: 'MAIN_BAY',
+    outerAntennas: '1,2',
+    innerAntennas: '3,4',
+    alarmEnabled: true,
+  })
 
   useEffect(() => {
     setNfcSupported(typeof window !== 'undefined' && 'NDEFReader' in window)
@@ -133,7 +166,7 @@ export default function AdminRfidPage() {
 
   async function loadAll() {
     setLoading(true)
-    const [tagsRes, auditsRes, transfersRes, locRes, productsRes] = await Promise.all([
+    const [tagsRes, auditsRes, transfersRes, locRes, productsRes, gatesRes, exceptionsRes] = await Promise.all([
       fetch('/api/rfid/tags').then((r) => r.json()).catch(() => ({})),
       fetch('/api/stock-audits').then((r) => r.json()).catch(() => ({})),
       fetch('/api/transfers?status=DISPUTED,PARTIAL_RECEIVED,IN_TRANSIT&limit=50')
@@ -141,6 +174,8 @@ export default function AdminRfidPage() {
         .catch(() => ({})),
       fetch('/api/locations').then((r) => r.json()).catch(() => []),
       fetch('/api/products?limit=500').then((r) => r.json()).catch(() => ({})),
+      fetch('/api/rfid/gates').then((r) => r.json()).catch(() => ({})),
+      fetch('/api/rfid/exceptions').then((r) => r.json()).catch(() => ({})),
     ])
     setVariantOptions(
       (productsRes?.products ?? []).flatMap((p: { name: string; variants?: Array<{ id: string; sku: string; colorName: string }> }) =>
@@ -151,7 +186,55 @@ export default function AdminRfidPage() {
     setAudits(auditsRes?.data?.audits ?? [])
     setDisputedTransfers(transfersRes?.requests ?? [])
     setLocations(Array.isArray(locRes) ? locRes : locRes?.locations ?? [])
+    setGates(gatesRes?.data?.gates ?? [])
+    setExceptions(exceptionsRes?.data?.exceptions ?? [])
     setLoading(false)
+  }
+
+  async function handleCreateGate(e: React.FormEvent) {
+    e.preventDefault()
+    setMessage(null)
+    if (!gateForm.locationId || !gateForm.name.trim()) {
+      setMessage('Gate name and location are required')
+      return
+    }
+    const outerAntennas = gateForm.outerAntennas.split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => !isNaN(n))
+    const innerAntennas = gateForm.innerAntennas.split(',').map((s) => parseInt(s.trim(), 10)).filter((n) => !isNaN(n))
+    const res = await fetch('/api/rfid/gates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: gateForm.name.trim(),
+        locationId: gateForm.locationId,
+        doorType: gateForm.doorType,
+        alarmEnabled: gateForm.alarmEnabled,
+        antennaZoneMap: outerAntennas.length && innerAntennas.length ? { outerAntennas, innerAntennas } : null,
+      }),
+    })
+    const json = await res.json()
+    if (!res.ok) {
+      setMessage(json?.error?.message || 'Failed to create gate')
+      return
+    }
+    setMessage(`Gate "${gateForm.name}" created`)
+    setGateForm({ name: '', locationId: '', doorType: 'MAIN_BAY', outerAntennas: '1,2', innerAntennas: '3,4', alarmEnabled: true })
+    await loadAll()
+  }
+
+  async function handleResolveException(id: string) {
+    setMessage(null)
+    const res = await fetch(`/api/rfid/exceptions/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note: 'Resolved via Admin Console' }),
+    })
+    const json = await res.json()
+    if (!res.ok) {
+      setMessage(json?.error?.message || 'Failed to resolve exception')
+      return
+    }
+    setMessage('Exception resolved')
+    await loadAll()
   }
 
   useEffect(() => {
@@ -348,6 +431,122 @@ export default function AdminRfidPage() {
                     </>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-xl border bg-[var(--surface)] p-4">
+        <h2 className="mb-3 text-lg font-semibold text-[var(--text-primary)]">
+          Open Exceptions ({exceptions.length})
+        </h2>
+        <p className="mb-3 text-xs text-[var(--text-muted)]">
+          Gate scans that could not reconcile automatically — an unknown tag, or stock leaving with no matching
+          order behind it. This is the software record behind the physical buzzer alarm.
+        </p>
+        {exceptions.length === 0 ? (
+          <p className="text-sm text-[var(--text-muted)]">No open exceptions.</p>
+        ) : (
+          <div className="divide-y">
+            {exceptions.map((ex) => (
+              <div key={ex.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div>
+                  <div className="font-mono font-medium text-[var(--text-primary)]">{ex.epc}</div>
+                  <div className="text-xs text-[var(--text-muted)]">
+                    {ex.session.purpose} @ {ex.session.location.code}
+                    {ex.session.gate ? ` · ${ex.session.gate.name}` : ''}
+                    {ex.session.transfer ? ` · ${ex.session.transfer.transferNo}` : ''}
+                    {ex.session.purchaseOrder ? ` · PO ${ex.session.purchaseOrder.poNumber}` : ''}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700">
+                    {ex.reason.replace(/_/g, ' ')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleResolveException(ex.id)}
+                    className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    Resolve
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-xl border bg-[var(--surface)] p-4">
+        <h2 className="mb-3 text-lg font-semibold text-[var(--text-primary)]">RFID Gates / Doors ({gates.length})</h2>
+        <form onSubmit={handleCreateGate} className="mb-4 grid grid-cols-1 gap-3 rounded-lg border bg-[var(--surface-muted)] p-3 md:grid-cols-6">
+          <input
+            value={gateForm.name}
+            onChange={(e) => setGateForm((f) => ({ ...f, name: e.target.value }))}
+            placeholder="Gate name (e.g. Main Bay Door)"
+            aria-label="Gate name"
+            className="rounded-lg border px-3 py-2 text-sm md:col-span-2"
+          />
+          <select
+            value={gateForm.locationId}
+            onChange={(e) => setGateForm((f) => ({ ...f, locationId: e.target.value }))}
+            aria-label="Gate location"
+            className="rounded-lg border px-3 py-2 text-sm"
+          >
+            <option value="">Location…</option>
+            {locations.map((l) => (
+              <option key={l.id} value={l.id}>{l.code} — {l.name}</option>
+            ))}
+          </select>
+          <select
+            value={gateForm.doorType}
+            onChange={(e) => setGateForm((f) => ({ ...f, doorType: e.target.value }))}
+            aria-label="Door type"
+            className="rounded-lg border px-3 py-2 text-sm"
+          >
+            <option value="MAIN_BAY">Main Bay</option>
+            <option value="SIDE">Side Door</option>
+            <option value="INTERNAL">Internal</option>
+          </select>
+          <input
+            value={gateForm.outerAntennas}
+            onChange={(e) => setGateForm((f) => ({ ...f, outerAntennas: e.target.value }))}
+            placeholder="Outer antennas (1,2)"
+            aria-label="Outer zone antenna ports"
+            className="rounded-lg border px-3 py-2 text-sm"
+          />
+          <input
+            value={gateForm.innerAntennas}
+            onChange={(e) => setGateForm((f) => ({ ...f, innerAntennas: e.target.value }))}
+            placeholder="Inner antennas (3,4)"
+            aria-label="Inner zone antenna ports"
+            className="rounded-lg border px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 md:col-span-6"
+          >
+            Add Gate
+          </button>
+        </form>
+        {gates.length === 0 ? (
+          <p className="text-sm text-[var(--text-muted)]">No gates configured yet.</p>
+        ) : (
+          <div className="divide-y">
+            {gates.map((g) => (
+              <div key={g.id} className="flex items-center justify-between py-2 text-sm">
+                <div>
+                  <span className="font-medium text-[var(--text-primary)]">{g.name}</span>
+                  <span className="ml-2 text-xs text-[var(--text-muted)]">
+                    {g.location.code} · {g.doorType.replace('_', ' ')}
+                  </span>
+                </div>
+                {g.alarmEnabled && (
+                  <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                    Alarm on
+                  </span>
+                )}
               </div>
             ))}
           </div>

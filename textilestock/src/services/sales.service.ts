@@ -19,7 +19,7 @@ import { prisma } from '@/lib/db';
 import { computeSaleTotals, money, round2, round3, mul, sub } from '@/lib/money';
 import { nextDocNumber } from '@/lib/doc-number';
 import { getVatRate } from '@/lib/settings';
-import { Prisma, PaymentMode, CreditEntryType } from '@prisma/client';
+import { Prisma, PaymentMode, CreditEntryType, ChequeOwnerType } from '@prisma/client';
 
 // =============================================================================
 // ERRORS (mapped to HTTP statuses by the routes)
@@ -81,6 +81,7 @@ const saleInclude = {
     },
   },
   customer: true,
+  payments: true,
 } satisfies Prisma.SaleInclude;
 
 export type SaleWithDetails = Prisma.SaleGetPayload<{
@@ -116,6 +117,29 @@ export interface CreateSaleInput {
   chequeNo?: string | null;
   chequeBank?: string | null;
   chequeDate?: Date | null;
+  /** Own chequebook vs. a third-party cheque endorsed to us. */
+  chequeOwnerType?: ChequeOwnerType | null;
+  /** Who actually signed the cheque, when different from the customer on file. */
+  chequeDrawerName?: string | null;
+  /**
+   * Split-tender breakdown (part cash, part cheque, etc). When provided, the
+   * amounts must sum to the sale's grand total; `paymentMode` above is still
+   * required and should reflect the primary/first tender for reporting that
+   * hasn't been split-aware yet. Omit entirely for an ordinary single-tender
+   * sale — nothing about existing callers needs to change.
+   */
+  payments?: SplitPaymentInput[];
+}
+
+export interface SplitPaymentInput {
+  paymentMode: PaymentMode;
+  amount: number;
+  chequeNo?: string | null;
+  chequeBank?: string | null;
+  chequeDate?: Date | null;
+  chequeOwnerType?: ChequeOwnerType | null;
+  chequeDrawerName?: string | null;
+  reference?: string | null;
 }
 
 // =============================================================================
@@ -141,6 +165,16 @@ export async function createSaleInTx(
   }
   if (input.paymentMode === 'CHEQUE' && !input.chequeNo) {
     throw new SaleValidationError('Cheque number is required for cheque payments');
+  }
+  if (input.payments && input.payments.length > 0) {
+    for (const p of input.payments) {
+      if (!(p.amount > 0)) {
+        throw new SaleValidationError('Each split payment amount must be greater than zero');
+      }
+      if (p.paymentMode === 'CHEQUE' && !p.chequeNo) {
+        throw new SaleValidationError('Cheque number is required for a cheque tender in a split payment');
+      }
+    }
   }
 
   const taxRate = await getVatRate();
@@ -209,6 +243,17 @@ export async function createSaleInTx(
       }
     }
 
+    if (input.payments && input.payments.length > 0) {
+      const splitTotal = round2(
+        input.payments.reduce((sum, p) => sum.plus(round2(p.amount)), money(0))
+      );
+      if (!splitTotal.equals(totals.grandTotal)) {
+        throw new SaleValidationError(
+          `Split payment total (${splitTotal.toFixed(2)}) does not match sale total (${totals.grandTotal.toFixed(2)})`
+        );
+      }
+    }
+
     // 4. Customer + credit eligibility.
     let customerId: string | null = null;
     let customer: { id: string; name: string; isCreditEligible: boolean; creditLimit: Prisma.Decimal | null } | null =
@@ -258,7 +303,23 @@ export async function createSaleInTx(
         chequeNo: input.paymentMode === 'CHEQUE' ? input.chequeNo : null,
         chequeBank: input.paymentMode === 'CHEQUE' ? (input.chequeBank ?? null) : null,
         chequeDate: input.paymentMode === 'CHEQUE' ? (input.chequeDate ?? null) : null,
+        chequeOwnerType: input.paymentMode === 'CHEQUE' ? (input.chequeOwnerType ?? null) : null,
+        chequeDrawerName: input.paymentMode === 'CHEQUE' ? (input.chequeDrawerName ?? null) : null,
         note: input.note ?? null,
+        payments: input.payments?.length
+          ? {
+              create: input.payments.map((p) => ({
+                paymentMode: p.paymentMode,
+                amount: round2(p.amount),
+                chequeNo: p.paymentMode === 'CHEQUE' ? (p.chequeNo ?? null) : null,
+                chequeBank: p.paymentMode === 'CHEQUE' ? (p.chequeBank ?? null) : null,
+                chequeDate: p.paymentMode === 'CHEQUE' ? (p.chequeDate ?? null) : null,
+                chequeOwnerType: p.paymentMode === 'CHEQUE' ? (p.chequeOwnerType ?? null) : null,
+                chequeDrawerName: p.paymentMode === 'CHEQUE' ? (p.chequeDrawerName ?? null) : null,
+                reference: p.reference ?? null,
+              })),
+            }
+          : undefined,
         items: {
           create: lines.map((line, index) => {
             const lineTotals = totals.items[index];

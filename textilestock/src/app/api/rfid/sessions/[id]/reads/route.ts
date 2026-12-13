@@ -37,6 +37,7 @@ export async function POST(
     where: { id },
     include: {
       transfer: { include: { items: { include: { variant: { include: { product: true } } } } } },
+      purchaseOrder: { include: { items: { include: { variant: { include: { product: true } } } } } },
     },
   })
   if (!scanSession) return fail('Scan session not found', 404, 'NOT_FOUND')
@@ -157,20 +158,39 @@ export async function POST(
     unexpectedQty: number
   }> | null = null
 
-  if (scanSession.transfer) {
-    const expectedIds = new Set(scanSession.transfer.items.map((i) => i.variantId))
-    reconciliation = scanSession.transfer.items.map((item) => {
-      const expected = num(item.dispatchedQty ?? item.requestedQty)
+  // PurchaseOrder lines use orderedQty as "expected"; StockTransfer lines
+  // use dispatchedQty when set (actual dispatch), falling back to requestedQty.
+  const expectedLines = scanSession.transfer
+    ? scanSession.transfer.items.map((i) => ({
+        itemId: i.id,
+        variantId: i.variantId,
+        sku: i.variant.sku,
+        productName: i.variant.product.name,
+        expectedQty: num(i.dispatchedQty ?? i.requestedQty),
+      }))
+    : scanSession.purchaseOrder
+      ? scanSession.purchaseOrder.items.map((i) => ({
+          itemId: i.id,
+          variantId: i.variantId,
+          sku: i.variant.sku,
+          productName: i.variant.product.name,
+          expectedQty: num(i.orderedQty),
+        }))
+      : null
+
+  if (expectedLines) {
+    const expectedIds = new Set(expectedLines.map((i) => i.variantId))
+    reconciliation = expectedLines.map((item) => {
       const got = detectedByVariant.get(item.variantId) ?? 0
       return {
-        itemId: item.id,
+        itemId: item.itemId,
         variantId: item.variantId,
-        sku: item.variant.sku,
-        productName: item.variant.product.name,
-        expectedQty: expected,
+        sku: item.sku,
+        productName: item.productName,
+        expectedQty: item.expectedQty,
         detectedQty: got,
-        missingQty: Math.max(0, expected - got),
-        unexpectedQty: Math.max(0, got - expected),
+        missingQty: Math.max(0, item.expectedQty - got),
+        unexpectedQty: Math.max(0, got - item.expectedQty),
       }
     })
     for (const [variantId, got] of detectedByVariant.entries()) {
@@ -187,6 +207,37 @@ export async function POST(
           unexpectedQty: got,
         })
       }
+    }
+  }
+
+  // Exceptions: unknown tags always flag; on a DISPATCH session, stock
+  // leaving with no matching open order/transfer line (or more than
+  // expected) flags too — this is what should drive the gate buzzer.
+  const exceptionRows: { epc: string; reason: 'UNKNOWN_TAG' | 'NO_OPEN_ORDER' | 'QTY_MISMATCH' }[] = []
+  for (const epc of unknownEpcs) {
+    exceptionRows.push({ epc, reason: 'UNKNOWN_TAG' })
+  }
+  if (scanSession.purpose === 'DISPATCH') {
+    for (const d of detected) {
+      const line = reconciliation?.find((r) => r.variantId === d.variantId)
+      const hasMismatch = expectedLines ? (line?.unexpectedQty ?? 0) > 0 : true
+      if (hasMismatch) {
+        exceptionRows.push({ epc: d.epc, reason: expectedLines ? 'QTY_MISMATCH' : 'NO_OPEN_ORDER' })
+      }
+    }
+  }
+
+  if (exceptionRows.length > 0) {
+    const existing = await prisma.rfidExceptionAlert.findMany({
+      where: { sessionId: id, epc: { in: exceptionRows.map((e) => e.epc) } },
+      select: { epc: true, reason: true },
+    })
+    const existingKeys = new Set(existing.map((e) => `${e.epc}:${e.reason}`))
+    const toCreate = exceptionRows.filter((e) => !existingKeys.has(`${e.epc}:${e.reason}`))
+    if (toCreate.length > 0) {
+      await prisma.rfidExceptionAlert.createMany({
+        data: toCreate.map((e) => ({ sessionId: id, epc: e.epc, reason: e.reason })),
+      })
     }
   }
 

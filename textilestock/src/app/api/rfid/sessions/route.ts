@@ -10,6 +10,8 @@ const createSessionSchema = z.object({
   purpose: z.enum(['TAGGING', 'DISPATCH', 'RECEIVE', 'AUDIT']),
   locationId: z.string().min(1),
   transferId: z.string().min(1).optional().nullable(),
+  purchaseOrderId: z.string().min(1).optional().nullable(),
+  gateId: z.string().min(1).optional().nullable(),
   readerDeviceId: z.string().max(120).optional().nullable(),
   note: z.string().max(300).optional().nullable(),
 })
@@ -25,8 +27,10 @@ export async function GET(request: NextRequest) {
     include: {
       location: { select: { id: true, code: true, name: true, type: true } },
       transfer: { select: { id: true, transferNo: true, status: true } },
+      purchaseOrder: { select: { id: true, poNumber: true, status: true, containerRef: true } },
+      gate: { select: { id: true, name: true, doorType: true } },
       startedBy: { select: { id: true, name: true } },
-      _count: { select: { reads: true } },
+      _count: { select: { reads: true, exceptions: true } },
     },
   })
 
@@ -63,6 +67,8 @@ export async function POST(request: NextRequest) {
       purpose: parsed.data.purpose,
       locationId: parsed.data.locationId,
       transferId: parsed.data.transferId ?? null,
+      purchaseOrderId: parsed.data.purchaseOrderId ?? null,
+      gateId: parsed.data.gateId ?? null,
       readerDeviceId: parsed.data.readerDeviceId ?? null,
       startedById: user.id,
       note: parsed.data.note ?? null,
@@ -70,6 +76,8 @@ export async function POST(request: NextRequest) {
     include: {
       location: { select: { id: true, code: true, name: true, type: true } },
       transfer: { select: { id: true, transferNo: true, status: true } },
+      purchaseOrder: { select: { id: true, poNumber: true, status: true, containerRef: true } },
+      gate: { select: { id: true, name: true, doorType: true } },
     },
   })
 
