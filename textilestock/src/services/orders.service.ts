@@ -4,7 +4,6 @@
  */
 
 import { prisma } from '@/lib/db';
-import { createSaleInTx, SALE_TX_OPTIONS } from '@/services/sales.service';
 import { computeSaleTotals, num } from '@/lib/money';
 import { nextDocNumber } from '@/lib/doc-number';
 import { getVatRate } from '@/lib/settings';
@@ -416,79 +415,6 @@ export async function approveOrder(orderId: string, approvedBy: string, note?: s
 
     return order;
   });
-}
-
-export async function fulfillOrder(
-  orderId: string,
-  fulfilledBy: string,
-  locationId: string
-) {
-  const order = await prisma.customerOrder.findUnique({
-    where: { id: orderId },
-    include: {
-      items: true,
-    },
-  });
-
-  if (!order) {
-    throw new Error('Order not found');
-  }
-
-  if (order.status !== 'APPROVED' && order.status !== 'PROCESSING') {
-    throw new Error('Order must be approved before fulfillment');
-  }
-
-  return prisma.$transaction(async (tx) => {
-    const claimed = await tx.customerOrder.updateMany({
-      where: { id: orderId, status: { in: ['APPROVED', 'PROCESSING'] } },
-      data: {
-        status: 'SHIPPED',
-        fulfilledBy,
-        fulfilledAt: new Date(),
-      },
-    });
-    if (claimed.count === 0) {
-      throw new Error('Order must be approved before fulfillment');
-    }
-
-    const sale = await createSaleInTx(tx, {
-      locationId,
-      soldById: fulfilledBy,
-      items: order.items.map((item) => ({
-        variantId: item.variantId,
-        saleQty: num(item.quantity),
-        saleUnit: item.saleUnit || undefined,
-        unitPriceOverride: num(item.unitPrice),
-      })),
-      paymentMode: 'CREDIT',
-      customerName: order.customerName,
-      customerPhone: order.customerPhone,
-      note: `Fulfilled from order ${order.orderNumber}`,
-    });
-
-    const updatedOrder = await tx.customerOrder.findUniqueOrThrow({
-      where: { id: orderId },
-      include: orderInclude,
-    });
-
-    await tx.auditLog.create({
-      data: {
-        userId: fulfilledBy,
-        action: 'FULFILL_ORDER',
-        entity: 'CustomerOrder',
-        entityId: orderId,
-        details: JSON.stringify({
-          orderNumber: order.orderNumber,
-          receiptNo: sale.receiptNo,
-        }),
-      },
-    });
-
-    return {
-      order: updatedOrder,
-      sale,
-    };
-  }, SALE_TX_OPTIONS);
 }
 
 export async function cancelOrder(orderId: string, cancelledBy: string, reason: string) {

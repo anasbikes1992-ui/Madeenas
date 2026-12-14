@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { logActivity } from '@/lib/audit'
 import { createSaleInTx, SaleError, SALE_TX_OPTIONS } from '@/services/sales.service'
+import { dispatchOrderNotification } from '@/services/notification-dispatcher.service'
 import { z } from 'zod'
 
 const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER']
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         select: {
           name: true,
           email: true,
+          phone: true,
         },
       },
     },
@@ -146,6 +148,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       entity: 'CustomerOrder',
       entityId: id,
       details: `Fulfilled as sale ${result.sale.receiptNo}`,
+    })
+
+    // result.order comes from a plain update() with no includes — reuse the
+    // customer/items already loaded on `order` (unchanged by fulfillment).
+    await dispatchOrderNotification('ORDER_FULFILLED', {
+      ...order,
+      ...result.order,
+    } as any).catch((err) => {
+      console.error('[Notification Error]:', err)
     })
 
     return NextResponse.json(result)

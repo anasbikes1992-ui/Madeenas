@@ -99,6 +99,22 @@ export async function POST(request: NextRequest) {
       })
     : null
 
+  // A batchRef with no PENDING tag left for this variant means either every
+  // pre-generated tag for it is already scanned, or this scan is for ad-hoc
+  // (non-GRN) tagging. Only the former should be rejected — silently
+  // creating an extra ACTIVE tag there would inflate the GRN tally beyond
+  // what was actually generated.
+  if (batchRef && !pendingTag) {
+    const batchHasTags = await prisma.rfidTag.count({ where: { batchRef, variantId } })
+    if (batchHasTags > 0) {
+      return fail(
+        `Batch ${batchRef} has no unfulfilled tags left for this variant — generate more tags before scanning another unit.`,
+        409,
+        'BATCH_QUOTA_EXCEEDED'
+      )
+    }
+  }
+
   const tag = pendingTag
     ? await prisma.rfidTag.update({
         where: { id: pendingTag.id },
