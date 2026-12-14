@@ -126,6 +126,19 @@ class RfidRepository {
     return Map<String, dynamic>.from(res.data['data'] as Map);
   }
 
+  /// Posts the scanned quantity of a GRN batch into warehouse stock at
+  /// [locationId]. Idempotent server-side per batchRef.
+  Future<Map<String, dynamic>> receiveBatch({
+    required String batchRef,
+    required String locationId,
+  }) async {
+    final res = await apiClient.dio.post(
+      '/rfid/batches/$batchRef/receive',
+      data: {'locationId': locationId},
+    );
+    return Map<String, dynamic>.from(res.data['data'] as Map);
+  }
+
   Future<Map<String, dynamic>> retireTag({
     required String tagId,
     String status = 'RETIRED',

@@ -2,10 +2,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/di/app_scope.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../inventory/presentation/screens/scanner_screen.dart';
 import '../../data/nfc_reader_service.dart';
 import '../../data/rfid_reader_service.dart';
@@ -49,6 +52,12 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
 
   RfidReaderService get _reader => _readerInstance!;
   RfidRepository get _repo => RfidRepository(AppScope.of(context));
+
+  String? get _myLocationId {
+    final auth = context.read<AuthBloc>().state;
+    if (auth is! AuthAuthenticated) return null;
+    return auth.user['locationId'] as String?;
+  }
 
   @override
   void initState() {
@@ -111,8 +120,13 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
         _locations = results[0];
         _transfers = results[1];
         if (_locations.isNotEmpty && _selectedLocationId == null) {
-          _selectedLocationId = _locations.first['id'] as String?;
-          _locationCode = _locations.first['code'] as String?;
+          final myLocationId = _myLocationId;
+          final mine = myLocationId == null
+              ? null
+              : _locations.where((l) => l['id'] == myLocationId).firstOrNull;
+          final defaultLocation = mine ?? _locations.first;
+          _selectedLocationId = defaultLocation['id'] as String?;
+          _locationCode = defaultLocation['code'] as String?;
         }
         if (_activeTransfer != null) {
           final updated = _transfers
@@ -477,6 +491,55 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       );
     } catch (e) {
       if (mounted) setState(() => _statusMsg = 'Checkpoint load failed: $e');
+    }
+  }
+
+  /// Posts the scanned (ACTIVE) count of the active GRN batch into warehouse
+  /// stock at the selected location. RFID generate/scan only tags assets —
+  /// this is the step that actually adds quantity, mirroring a Stock In.
+  Future<void> _receiveBatchToStock() async {
+    final batchRef = _activeBatchRef;
+    final locationId = _selectedLocationId;
+    if (batchRef == null) return;
+    if (locationId == null) {
+      setState(() => _statusMsg = 'Select a location before receiving stock');
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Receive into Stock'),
+        content: Text(
+          'Add the scanned quantity of batch $batchRef to ${_locationCode ?? 'this location'}? '
+          'This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Receive'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await _repo.receiveBatch(batchRef: batchRef, locationId: locationId);
+      if (!mounted) return;
+      setState(() {
+        _statusMsg = 'Batch $batchRef received into stock at ${_locationCode ?? locationId}';
+        _activeBatchRef = null;
+        _activeBatchVariantId = null;
+        _activeBatchSku = null;
+        _batchTally = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Receive failed: $e');
     }
   }
 
@@ -1020,10 +1083,21 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                 if (_activeBatchRef != null)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: _openCheckpointReceipt,
-                      icon: const Icon(Icons.verified_outlined, size: 16),
-                      label: const Text('Checkpoint Receipt'),
+                    child: Wrap(
+                      spacing: 4,
+                      children: [
+                        TextButton.icon(
+                          onPressed: _openCheckpointReceipt,
+                          icon: const Icon(Icons.verified_outlined, size: 16),
+                          label: const Text('Checkpoint Receipt'),
+                        ),
+                        if (fullyTallied)
+                          FilledButton.icon(
+                            onPressed: _receiveBatchToStock,
+                            icon: const Icon(Icons.inventory_2_outlined, size: 16),
+                            label: const Text('Receive to Stock'),
+                          ),
+                      ],
                     ),
                   ),
               ],
