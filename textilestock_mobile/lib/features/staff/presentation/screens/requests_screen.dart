@@ -1272,6 +1272,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                             initialValue: line.productId.isEmpty
                                 ? null
                                 : line.productId,
+                            isExpanded: true,
                             decoration: const InputDecoration(
                               labelText: 'Product',
                             ),
