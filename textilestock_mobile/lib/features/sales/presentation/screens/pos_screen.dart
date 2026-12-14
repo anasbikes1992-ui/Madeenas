@@ -192,6 +192,20 @@ class _POSScreenState extends State<POSScreen> {
   }
 
   void _showCheckout() {
+    // Checked here, not only in _submitSale, because that guard's SnackBar
+    // shows on this screen's Scaffold — invisible once the modal sheet
+    // below covers it. Without this, "Complete Sale" looks like it does
+    // nothing instead of explaining why it can't proceed.
+    if (_locationId == null || _locationId!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No shop location on your account — POS requires a location.',
+          ),
+        ),
+      );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -199,309 +213,365 @@ class _POSScreenState extends State<POSScreen> {
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setModalState) {
           return Container(
-            height: MediaQuery.of(context).size.height * 0.8,
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
             decoration: const BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
             ),
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Checkout',
-                  style: GoogleFonts.spaceGrotesk(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: _cart.lineCount,
-                    itemBuilder: (context, index) {
-                      final item = _cart.lines[index];
-                      final qty = item.quantity;
-                      final price = item.unitPrice;
-                      final line = item.lineTotal;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7F6F0),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFDCD8CC)),
-                        ),
-                        child: Row(
+            // SafeArea keeps the submit button above the system nav bar —
+            // without it, a long cart/fields section could push the button
+            // past the viewport's bottom edge where it paints but can't be
+            // tapped.
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Checkout',
+                      style: GoogleFonts.spaceGrotesk(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.name,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: _cart.lineCount,
+                              itemBuilder: (context, index) {
+                                final item = _cart.lines[index];
+                                final qty = item.quantity;
+                                final price = item.unitPrice;
+                                final line = item.lineTotal;
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
                                   ),
-                                  Text(
-                                    'Rs. ${price.toStringAsFixed(0)} each',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      color: AppColors.textTertiary,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Row(
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    setModalState(
-                                      () => _cart.decrement(item.variantId),
-                                    );
-                                    setState(() {});
-                                  },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.border,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Icon(Icons.remove, size: 16),
-                                  ),
-                                ),
-                                Container(
-                                  width: 36,
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    qty.toStringAsFixed(0),
-                                    style: GoogleFonts.spaceGrotesk(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF7F6F0),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: const Color(0xFFDCD8CC),
                                     ),
                                   ),
-                                ),
-                                InkWell(
-                                  onTap: () {
-                                    // Refuses to exceed stock on hand rather
-                                    // than letting the server reject the sale.
-                                    final result = _cart.increment(
-                                      item.variantId,
-                                    );
-                                    setModalState(() {});
-                                    setState(() {});
-                                    if (result ==
-                                        CartResult.stockLimitReached) {
-                                      ScaffoldMessenger.of(context)
-                                        ..hideCurrentSnackBar()
-                                        ..showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'Only ${item.availableStock.toStringAsFixed(0)} ${item.unit} of ${item.sku} in stock.',
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              item.name,
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 13,
+                                                  ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            Text(
+                                              'Rs. ${price.toStringAsFixed(0)} each',
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    color:
+                                                        AppColors.textTertiary,
+                                                    fontSize: 11,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Row(
+                                        children: [
+                                          InkWell(
+                                            onTap: () {
+                                              setModalState(
+                                                () => _cart.decrement(
+                                                  item.variantId,
+                                                ),
+                                              );
+                                              setState(() {});
+                                            },
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            child: Container(
+                                              width: 30,
+                                              height: 30,
+                                              decoration: BoxDecoration(
+                                                color: AppColors.border,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: const Icon(
+                                                Icons.remove,
+                                                size: 16,
+                                              ),
                                             ),
                                           ),
-                                        );
-                                    }
-                                  },
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      color: const Color(
-                                        0xFF0052FF,
-                                      ).withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: const Icon(
-                                      Icons.add,
-                                      size: 16,
-                                      color: Color(0xFF1E7B59),
-                                    ),
+                                          Container(
+                                            width: 36,
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              qty.toStringAsFixed(0),
+                                              style: GoogleFonts.spaceGrotesk(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                          ),
+                                          InkWell(
+                                            onTap: () {
+                                              // Refuses to exceed stock on hand rather
+                                              // than letting the server reject the sale.
+                                              final result = _cart.increment(
+                                                item.variantId,
+                                              );
+                                              setModalState(() {});
+                                              setState(() {});
+                                              if (result ==
+                                                  CartResult
+                                                      .stockLimitReached) {
+                                                ScaffoldMessenger.of(context)
+                                                  ..hideCurrentSnackBar()
+                                                  ..showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Only ${item.availableStock.toStringAsFixed(0)} ${item.unit} of ${item.sku} in stock.',
+                                                      ),
+                                                    ),
+                                                  );
+                                              }
+                                            },
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            child: Container(
+                                              width: 30,
+                                              height: 30,
+                                              decoration: BoxDecoration(
+                                                color: const Color(
+                                                  0xFF0052FF,
+                                                ).withValues(alpha: 0.1),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: const Icon(
+                                                Icons.add,
+                                                size: 16,
+                                                color: Color(0xFF1E7B59),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(width: 10),
+                                      SizedBox(
+                                        width: 72,
+                                        child: Text(
+                                          'Rs. ${line.toStringAsFixed(0)}',
+                                          style: GoogleFonts.spaceGrotesk(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          ),
+                                          textAlign: TextAlign.right,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                            const Divider(),
+                            // VAT Breakdown
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Subtotal',
+                                  style: GoogleFonts.spaceGrotesk(fontSize: 14),
+                                ),
+                                Text(
+                                  'Rs. ${_subTotal.toStringAsFixed(0)}',
+                                  style: GoogleFonts.spaceGrotesk(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(width: 10),
-                            SizedBox(
-                              width: 72,
-                              child: Text(
-                                'Rs. ${line.toStringAsFixed(0)}',
-                                style: GoogleFonts.spaceGrotesk(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // The VAT rate is set centrally and applied by the server.
+                                // It was previously an editable field, which only changed
+                                // the displayed total — never what the customer was charged.
+                                Text(
+                                  'VAT (${_taxRate.toStringAsFixed(_taxRate % 1 == 0 ? 0 : 1)}%)',
+                                  style: GoogleFonts.spaceGrotesk(fontSize: 14),
                                 ),
-                                textAlign: TextAlign.right,
-                              ),
+                                Text(
+                                  'Rs. ${_taxAmount.toStringAsFixed(0)}',
+                                  style: GoogleFonts.spaceGrotesk(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Grand Total',
+                                  style: GoogleFonts.spaceGrotesk(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  'Rs. ${_grandTotal.toStringAsFixed(0)}',
+                                  style: GoogleFonts.spaceGrotesk(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF1E7B59),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: _customerNameController,
+                              decoration: InputDecoration(
+                                labelText: 'Customer name (optional)',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onChanged: (_) => setModalState(() {}),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _phoneController,
+                              decoration: InputDecoration(
+                                labelText: 'Customer Phone',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                prefixIcon: const Icon(Icons.phone),
+                              ),
+                              onChanged: (_) => setModalState(() {}),
+                            ),
+                            const SizedBox(height: 16),
+                            DropdownButtonFormField<String>(
+                              initialValue: _paymentMode,
+                              decoration: InputDecoration(
+                                labelText: 'Payment Mode',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'CASH',
+                                  child: Text('Cash'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'CARD',
+                                  child: Text('Card'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'BANK_TRANSFER',
+                                  child: Text('Bank Transfer'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'CHEQUE',
+                                  child: Text('Cheque'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'CREDIT',
+                                  child: Text('Credit'),
+                                ),
+                              ],
+                              onChanged: (v) =>
+                                  setModalState(() => _paymentMode = v!),
+                            ),
+                            const SizedBox(height: 16),
+                            if (_phoneController.text.isNotEmpty)
+                              CheckboxListTile(
+                                title: const Text(
+                                  'Customer is eligible for Credit',
+                                ),
+                                value: _isCreditEligible,
+                                onChanged: (v) => setModalState(
+                                  () => _isCreditEligible = v ?? false,
+                                ),
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                contentPadding: EdgeInsets.zero,
+                                activeColor: const Color(0xFF1E7B59),
+                              ),
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-                const Divider(),
-                // VAT Breakdown
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Subtotal',
-                      style: GoogleFonts.spaceGrotesk(fontSize: 14),
-                    ),
-                    Text(
-                      'Rs. ${_subTotal.toStringAsFixed(0)}',
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // The VAT rate is set centrally and applied by the server.
-                    // It was previously an editable field, which only changed
-                    // the displayed total — never what the customer was charged.
-                    Text(
-                      'VAT (${_taxRate.toStringAsFixed(_taxRate % 1 == 0 ? 0 : 1)}%)',
-                      style: GoogleFonts.spaceGrotesk(fontSize: 14),
-                    ),
-                    Text(
-                      'Rs. ${_taxAmount.toStringAsFixed(0)}',
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Grand Total',
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'Rs. ${_grandTotal.toStringAsFixed(0)}',
-                      style: GoogleFonts.spaceGrotesk(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1E7B59),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _customerNameController,
-                  decoration: InputDecoration(
-                    labelText: 'Customer name (optional)',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onChanged: (_) => setModalState(() {}),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _phoneController,
-                  decoration: InputDecoration(
-                    labelText: 'Customer Phone',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    prefixIcon: const Icon(Icons.phone),
-                  ),
-                  onChanged: (_) => setModalState(() {}),
-                ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<String>(
-                  initialValue: _paymentMode,
-                  decoration: InputDecoration(
-                    labelText: 'Payment Mode',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'CASH', child: Text('Cash')),
-                    DropdownMenuItem(value: 'CARD', child: Text('Card')),
-                    DropdownMenuItem(
-                      value: 'BANK_TRANSFER',
-                      child: Text('Bank Transfer'),
-                    ),
-                    DropdownMenuItem(value: 'CHEQUE', child: Text('Cheque')),
-                    DropdownMenuItem(value: 'CREDIT', child: Text('Credit')),
-                  ],
-                  onChanged: (v) => setModalState(() => _paymentMode = v!),
-                ),
-                const SizedBox(height: 16),
-                if (_phoneController.text.isNotEmpty)
-                  CheckboxListTile(
-                    title: const Text('Customer is eligible for Credit'),
-                    value: _isCreditEligible,
-                    onChanged: (v) =>
-                        setModalState(() => _isCreditEligible = v ?? false),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: const Color(0xFF1E7B59),
-                  ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: _cart.isEmpty || _submitting
-                        ? null
-                        : () async {
-                            final ok = await _submitSale();
-                            if (ok && sheetContext.mounted) {
-                              Navigator.of(sheetContext).pop();
-                            }
-                          },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E7B59),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: _submitting
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.textOnPrimary,
-                            ),
-                          )
-                        : Text(
-                            'Complete Sale',
-                            style: GoogleFonts.spaceGrotesk(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textOnPrimary,
-                            ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        onPressed: _cart.isEmpty || _submitting
+                            ? null
+                            : () async {
+                                final ok = await _submitSale();
+                                if (ok && sheetContext.mounted) {
+                                  Navigator.of(sheetContext).pop();
+                                }
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1E7B59),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                  ),
+                        ),
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.textOnPrimary,
+                                ),
+                              )
+                            : Text(
+                                'Complete Sale',
+                                style: GoogleFonts.spaceGrotesk(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textOnPrimary,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           );
         },
@@ -665,7 +735,10 @@ class _POSScreenState extends State<POSScreen> {
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
-                              childAspectRatio: 0.85,
+                              // 0.85 overflowed by ~2px once a 2-line
+                              // product name pushed the price text past
+                              // the cell bottom; 0.78 gives enough slack.
+                              childAspectRatio: 0.78,
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
                             ),

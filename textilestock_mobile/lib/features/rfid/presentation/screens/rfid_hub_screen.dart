@@ -371,6 +371,60 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     }
   }
 
+  /// Re-attaches to a GRN batch that was already generated in a previous
+  /// session (e.g. after navigating away and back) without creating
+  /// duplicate PENDING tags the way re-running Generate would.
+  Future<void> _openResumeBatchDialog() async {
+    final batchCtrl = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Resume GRN Batch'),
+        content: TextField(
+          controller: batchCtrl,
+          decoration: const InputDecoration(
+            labelText: 'Packing list / batch ref',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Resume'),
+          ),
+        ],
+      ),
+    );
+
+    final batchRef = batchCtrl.text.trim();
+    if (confirmed != true || batchRef.isEmpty) return;
+
+    try {
+      final tally = await _repo.getBatchTally(batchRef);
+      final variants = (tally['variants'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      if (variants.isEmpty) {
+        if (mounted) {
+          setState(() => _statusMsg = 'No tags found for batch $batchRef');
+        }
+        return;
+      }
+      final first = variants.first;
+      if (!mounted) return;
+      setState(() {
+        _activeBatchRef = batchRef;
+        _activeBatchVariantId = first['variantId'] as String?;
+        _activeBatchSku = first['sku'] as String?;
+        _batchTally = tally;
+        _statusMsg = 'Resumed batch $batchRef';
+      });
+    } catch (e) {
+      if (mounted) setState(() => _statusMsg = 'Resume failed: $e');
+    }
+  }
+
   Future<void> _openCheckpointReceipt() async {
     final batchRef = _activeBatchRef;
     if (batchRef == null) return;
@@ -952,6 +1006,11 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                         ),
                       ),
                     ),
+                    if (_activeBatchRef == null)
+                      TextButton(
+                        onPressed: _openResumeBatchDialog,
+                        child: const Text('Resume'),
+                      ),
                     TextButton(
                       onPressed: _openGenerateBatchDialog,
                       child: const Text('Generate Tags'),
