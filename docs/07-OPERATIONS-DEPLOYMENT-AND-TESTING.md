@@ -6,10 +6,10 @@
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL / Supabase pooled connection string |
+| `DATABASE_URL` | Yes | Coolify PostgreSQL internal connection string |
 | `DIRECT_URL` | Yes (migrations) | Direct PostgreSQL connection string for Prisma migrations |
 | `NEXTAUTH_SECRET` / `AUTH_SECRET` | Yes | NextAuth v5 JWT signing secret |
-| `NEXTAUTH_URL` | Yes | Canonical web app URL (e.g., `http://localhost:3000` or production domain) |
+| `NEXTAUTH_URL` | Yes | Canonical web app URL (`https://madeenas.grabberpoz.com`) |
 | `MOBILE_JWT_SECRET` | Yes (mobile) | Signing secret for `/api/mobile/*` JWT tokens |
 | `UPSTASH_REDIS_REST_URL` & `TOKEN` | Recommended (prod) | Distributed rate limiting |
 | `RESEND_API_KEY` | Optional | Transactional email notifications & backup reports |

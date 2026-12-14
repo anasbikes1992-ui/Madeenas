@@ -321,7 +321,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               validator: (value) => value == null ? 'Required' : null,
@@ -379,7 +379,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 hintText: 'e.g. BATCH-2024-001',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
             ),
@@ -401,7 +401,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               hint: const Text('No supplier'),
@@ -438,7 +438,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                 hintText: 'Optional notes...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               maxLines: 3,
@@ -451,7 +451,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
               decoration: BoxDecoration(
                 color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border!),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,7 +514,7 @@ class _BatchStockInFormState extends State<BatchStockInForm> {
                         border: Border.all(
                           color: isDuplicate
                               ? Colors.orange[300]!
-                              : AppColors.border!,
+                              : AppColors.border,
                           width: isDuplicate ? 2 : 1,
                         ),
                       ),

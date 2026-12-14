@@ -138,7 +138,6 @@ export default function ProductDetailsPage({ params }: { params: Promise<{ id: s
       <div className="flex flex-col md:flex-row gap-6 items-start">
         <div className="w-full md:w-48 h-48 rounded-2xl overflow-hidden bg-[var(--surface-muted)] border border-[var(--border)] flex items-center justify-center">
           {images[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={images[0]} alt={product.name} className="w-full h-full object-cover" />
           ) : (
             <Package className="h-16 w-16 text-[var(--text-muted)] opacity-40" aria-hidden />

@@ -78,7 +78,6 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
     _readerInstance = next;
     _sub = next.tagStream.listen((read) {
       if (!mounted) return;
-      final isNew = !_detected.containsKey(read.epc);
       setState(() {
         final prev = _detected[read.epc];
         _detected[read.epc] = _DetectedTag(
@@ -88,8 +87,15 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
           lastSeen: read.timestamp,
         );
       });
-      if (isNew && _activeBatchRef != null) {
+      // Always attempt auto-bind while a GRN batch is active and this EPC
+      // hasn't been resolved yet — even if the sticker was tapped earlier.
+      if (_activeBatchRef != null &&
+          !_resolvedTags.containsKey(read.epc) &&
+          !_autoBindingEpcs.contains(read.epc)) {
         unawaited(_autoBindToActiveBatch(read.epc));
+      } else if (_activeBatchRef == null &&
+          !_resolvedTags.containsKey(read.epc)) {
+        unawaited(_resolveDetectedEpcs());
       }
     });
 
@@ -265,7 +271,17 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       await _repo.assignTag(epc: epc, variantId: variantId, batchRef: batchRef);
       await _resolveDetectedEpcs();
       await _refreshBatchTally();
-      if (mounted) setState(() => _statusMsg = 'Captured $epc');
+      if (mounted) {
+        final skuLabel = _activeBatchSku ?? 'variant';
+        setState(() => _statusMsg = 'Bound $epc → $skuLabel ($batchRef)');
+      }
+    } on DioException catch (e) {
+      final serverMsg =
+          (e.response?.data is Map ? e.response?.data['error'] : null);
+      final readable = serverMsg is Map
+          ? (serverMsg['message']?.toString() ?? e.message ?? 'Bind failed')
+          : (serverMsg?.toString() ?? e.message ?? 'Bind failed');
+      if (mounted) setState(() => _statusMsg = 'Auto-capture: $readable');
     } catch (e) {
       if (mounted) setState(() => _statusMsg = 'Auto-capture failed: $e');
     } finally {
@@ -418,7 +434,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
 
     try {
       final tally = await _repo.getBatchTally(batchRef);
-      final variants = (tally['variants'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      final variants =
+          (tally['variants'] as List?)?.cast<Map<String, dynamic>>() ?? [];
       if (variants.isEmpty) {
         if (mounted) {
           setState(() => _statusMsg = 'No tags found for batch $batchRef');
@@ -470,10 +487,14 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                 ),
                 const SizedBox(height: 8),
                 ...variants.map(
-                  (v) => Text('${v['sku']} (${v['productName']}): ${v['scanned']}/${v['generated']}'),
+                  (v) => Text(
+                    '${v['sku']} (${v['productName']}): ${v['scanned']}/${v['generated']}',
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text('Staff: ${(receipt['staff'] as List?)?.join(', ') ?? '-'}'),
+                Text(
+                  'Staff: ${(receipt['staff'] as List?)?.join(', ') ?? '-'}',
+                ),
                 const Text(
                   '\nFor internal security/counter checkpoint only — not for customers.',
                   style: TextStyle(fontSize: 11, color: Colors.grey),
@@ -532,7 +553,8 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       await _repo.receiveBatch(batchRef: batchRef, locationId: locationId);
       if (!mounted) return;
       setState(() {
-        _statusMsg = 'Batch $batchRef received into stock at ${_locationCode ?? locationId}';
+        _statusMsg =
+            'Batch $batchRef received into stock at ${_locationCode ?? locationId}';
         _activeBatchRef = null;
         _activeBatchVariantId = null;
         _activeBatchSku = null;
@@ -820,8 +842,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
       final tag = _resolvedTags[epc];
       if (tag != null && tag['status'] == 'ACTIVE') {
         final vId = tag['variantId'] as String?;
-        if (vId != null)
+        if (vId != null) {
           detectedByVariant[vId] = (detectedByVariant[vId] ?? 0) + 1;
+        }
       }
     }
 
@@ -1094,7 +1117,10 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
                         if (fullyTallied)
                           FilledButton.icon(
                             onPressed: _receiveBatchToStock,
-                            icon: const Icon(Icons.inventory_2_outlined, size: 16),
+                            icon: const Icon(
+                              Icons.inventory_2_outlined,
+                              size: 16,
+                            ),
                             label: const Text('Receive to Stock'),
                           ),
                       ],
@@ -1406,8 +1432,9 @@ class _RfidHubScreenState extends State<RfidHubScreen> {
               try {
                 await _reader.setPower(dbm);
               } catch (e) {
-                if (mounted)
+                if (mounted) {
                   setState(() => _statusMsg = _readerErrorMessage(e));
+                }
               }
             },
           ),

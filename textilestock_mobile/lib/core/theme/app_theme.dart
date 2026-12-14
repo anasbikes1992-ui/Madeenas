@@ -272,8 +272,9 @@ class AppTheme {
           return AppColors.borderStrong;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected))
+          if (states.contains(WidgetState.selected)) {
             return AppColors.primaryMuted;
+          }
           return AppColors.surfaceMuted;
         }),
       ),

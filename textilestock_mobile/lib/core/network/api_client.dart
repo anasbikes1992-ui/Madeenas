@@ -8,7 +8,7 @@ typedef OnUnauthorized = Future<void> Function();
 
 class ApiClient {
   late Dio dio;
-  static const String _defaultApiUrl = 'https://madeenas.vercel.app/api';
+  static const String _defaultApiUrl = 'https://madeenas.grabberpoz.com/api';
   static const String _envApiUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: _defaultApiUrl,

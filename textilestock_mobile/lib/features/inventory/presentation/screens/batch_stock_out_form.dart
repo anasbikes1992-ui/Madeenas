@@ -303,7 +303,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               validator: (value) => value == null ? 'Required' : null,
@@ -360,7 +360,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               validator: (value) => value == null ? 'Required' : null,
@@ -395,7 +395,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 hintText: 'e.g. INV-2024-00123',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               validator: (value) =>
@@ -429,7 +429,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border!),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -468,7 +468,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                 hintText: 'Optional notes...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.border!),
+                  borderSide: BorderSide(color: AppColors.border),
                 ),
               ),
               maxLines: 3,
@@ -481,7 +481,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
               decoration: BoxDecoration(
                 color: AppColors.surfaceMuted,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border!),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -544,7 +544,7 @@ class _BatchStockOutFormState extends State<BatchStockOutForm> {
                         border: Border.all(
                           color: isDuplicate
                               ? Colors.orange[300]!
-                              : AppColors.border!,
+                              : AppColors.border,
                           width: isDuplicate ? 2 : 1,
                         ),
                       ),
