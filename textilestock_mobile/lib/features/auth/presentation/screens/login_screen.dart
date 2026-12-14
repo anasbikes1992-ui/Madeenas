@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 300,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.blue.withValues(alpha: 0.1),
+                      color: const Color(0xFF1E7B59).withValues(alpha: 0.14),
                     ),
                   ).animate().fadeIn(duration: 1.seconds).scale(),
                 ),
@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           const SizedBox(height: 60),
                           Text(
-                                'Nexus Inventory',
+                                'Madeena Textiles',
                                 style: GoogleFonts.spaceGrotesk(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
@@ -270,7 +270,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             // test — the screen used to claim v1.0.0 while
                             // v3.0.0 was the shipped build.
                             child: Text(
-                              'v${AppConfigService.currentVersion()} — Proudly developed for Nexus',
+                              'v${AppConfigService.currentVersion()} — Madeena Kinetic Atelier',
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 color: Colors.blueGrey.shade600,

@@ -136,6 +136,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             return;
           }
         }
+        final status = e.response?.statusCode;
+        final reason = status != null
+            ? 'HTTP $status (${e.response?.statusMessage ?? e.type.name})'
+            : '${e.type.name}: ${e.message ?? "network error"}';
+        emit(AuthError('Login failed ($reason)'));
+        return;
       }
       emit(
         AuthError('Login failed. Please check your credentials and network.'),

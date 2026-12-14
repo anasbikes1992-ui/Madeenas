@@ -24,7 +24,7 @@ void main() {
 
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
-    expect(find.text('Nexus Inventory'), findsOneWidget);
+    expect(find.text('Madeena Textiles'), findsOneWidget);
     expect(find.text('Sign In'), findsOneWidget);
     // Email and password inputs.
     expect(find.byType(TextField), findsNWidgets(2));
