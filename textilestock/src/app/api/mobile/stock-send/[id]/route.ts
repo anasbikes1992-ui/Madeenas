@@ -61,11 +61,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return fail('Only dispatched sends can be acknowledged', 400, 'VALIDATION_ERROR')
   }
 
+  // A single quantityReceived value only makes sense for a single-line transfer —
+  // applying it to every item of a multi-SKU transfer would overwrite each item's
+  // own dispatched quantity with one shared number.
+  const useSinglePayloadQty = parsed.success && transfer.items.length === 1
+
   const updated = await prisma.$transaction(async (tx) => {
     for (const item of transfer.items) {
-      // If payload specified quantityReceived (legacy single item mode), use it, otherwise use dispatchedQty
-      const receivedQty = parsed.success ? parsed.data.quantityReceived : (item.dispatchedQty || item.approvedQty || item.requestedQty)
-      
+      const receivedQty = useSinglePayloadQty
+        ? parsed.data.quantityReceived
+        : (item.dispatchedQty || item.approvedQty || item.requestedQty)
+
       if (transfer.toLocationId) {
         await tx.stock.upsert({
           where: {
@@ -84,7 +90,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       }
       await tx.stockTransferItem.update({
         where: { id: item.id },
-        data: { receivedQty: receivedQty, discrepancyNote: parsed.success ? parsed.data.discrepancyReason : undefined },
+        data: {
+          receivedQty: receivedQty,
+          discrepancyNote: useSinglePayloadQty ? parsed.data.discrepancyReason : undefined,
+        },
       })
     }
 

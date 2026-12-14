@@ -130,145 +130,156 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
 
                 SafeArea(
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 60),
-                        Text(
-                              'Nexus Inventory',
-                              style: GoogleFonts.spaceGrotesk(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            )
-                            .animate()
-                            .fadeIn(duration: 600.ms)
-                            .slideX(begin: -0.2),
-
-                        const SizedBox(height: 8),
-                        Text(
-                          'Precision Management for Modern Textiles',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            color: Colors.blueGrey.shade400,
-                          ),
-                        ).animate().fadeIn(delay: 200.ms).slideX(begin: -0.1),
-
-                        const SizedBox(height: 60),
-
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _ModeChip(
-                                  label: AuthMode.staff.label,
-                                  selected: _selectedMode == AuthMode.staff,
-                                  onTap: () => setState(
-                                    () => _selectedMode = AuthMode.staff,
-                                  ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight:
+                            MediaQuery.of(context).size.height -
+                            MediaQuery.of(context).padding.top -
+                            MediaQuery.of(context).padding.bottom,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 60),
+                          Text(
+                                'Nexus Inventory',
+                                style: GoogleFonts.spaceGrotesk(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
                                 ),
-                              ),
-                              Expanded(
-                                child: _ModeChip(
-                                  label: AuthMode.customer.label,
-                                  selected: _selectedMode == AuthMode.customer,
-                                  onTap: () => setState(
-                                    () => _selectedMode = AuthMode.customer,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ).animate().fadeIn(delay: 250.ms),
+                              )
+                              .animate()
+                              .fadeIn(duration: 600.ms)
+                              .slideX(begin: -0.2),
 
-                        const SizedBox(height: 20),
-
-                        Text(
-                          _selectedMode == AuthMode.staff
-                              ? 'Staff can access Inventory and POS workflows.'
-                              : 'Customers can browse catalog and submit order requests.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            color: Colors.blueGrey.shade400,
-                          ),
-                        ).animate().fadeIn(delay: 300.ms),
-
-                        const SizedBox(height: 20),
-
-                        _buildTextField(
-                          label: 'Email Address',
-                          controller: _emailController,
-                          icon: Icons.email_outlined,
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        _buildTextField(
-                          label: 'Password',
-                          controller: _passwordController,
-                          icon: Icons.lock_outline,
-                          isPassword: true,
-                        ),
-
-                        const SizedBox(height: 40),
-
-                        SizedBox(
-                          width: double.infinity,
-                          height: 56,
-                          child: ElevatedButton(
-                            onPressed: isLoading ? null : () => _handleLogin(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF1E7B59),
-                              foregroundColor: AppColors.textOnPrimary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              elevation: 0,
+                          const SizedBox(height: 8),
+                          Text(
+                            'Precision Management for Modern Textiles',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 16,
+                              color: Colors.blueGrey.shade400,
                             ),
-                            child: isLoading
-                                ? const SizedBox(
-                                    height: 24,
-                                    width: 24,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(
-                                    'Sign In',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                          ).animate().fadeIn(delay: 200.ms).slideX(begin: -0.1),
+
+                          const SizedBox(height: 60),
+
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.15),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _ModeChip(
+                                    label: AuthMode.staff.label,
+                                    selected: _selectedMode == AuthMode.staff,
+                                    onTap: () => setState(
+                                      () => _selectedMode = AuthMode.staff,
                                     ),
                                   ),
-                          ),
-                        ).animate().fadeIn(delay: 400.ms).scale(),
+                                ),
+                                Expanded(
+                                  child: _ModeChip(
+                                    label: AuthMode.customer.label,
+                                    selected:
+                                        _selectedMode == AuthMode.customer,
+                                    onTap: () => setState(
+                                      () => _selectedMode = AuthMode.customer,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ).animate().fadeIn(delay: 250.ms),
 
-                        const Spacer(),
-                        Center(
-                          // From kAppVersion, kept in step with pubspec by a
-                          // test — the screen used to claim v1.0.0 while
-                          // v3.0.0 was the shipped build.
-                          child: Text(
-                            'v${AppConfigService.currentVersion()} — Proudly developed for Nexus',
+                          const SizedBox(height: 20),
+
+                          Text(
+                            _selectedMode == AuthMode.staff
+                                ? 'Staff can access Inventory and POS workflows.'
+                                : 'Customers can browse catalog and submit order requests.',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
-                              color: Colors.blueGrey.shade600,
+                              color: Colors.blueGrey.shade400,
+                            ),
+                          ).animate().fadeIn(delay: 300.ms),
+
+                          const SizedBox(height: 20),
+
+                          _buildTextField(
+                            label: 'Email Address',
+                            controller: _emailController,
+                            icon: Icons.email_outlined,
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          _buildTextField(
+                            label: 'Password',
+                            controller: _passwordController,
+                            icon: Icons.lock_outline,
+                            isPassword: true,
+                          ),
+
+                          const SizedBox(height: 40),
+
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56,
+                            child: ElevatedButton(
+                              onPressed: isLoading
+                                  ? null
+                                  : () => _handleLogin(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF1E7B59),
+                                foregroundColor: AppColors.textOnPrimary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: isLoading
+                                  ? const SizedBox(
+                                      height: 24,
+                                      width: 24,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Sign In',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                            ),
+                          ).animate().fadeIn(delay: 400.ms).scale(),
+
+                          const SizedBox(height: 40),
+                          Center(
+                            // From kAppVersion, kept in step with pubspec by a
+                            // test — the screen used to claim v1.0.0 while
+                            // v3.0.0 was the shipped build.
+                            child: Text(
+                              'v${AppConfigService.currentVersion()} — Proudly developed for Nexus',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                color: Colors.blueGrey.shade600,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
+                          const SizedBox(height: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ),

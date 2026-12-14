@@ -201,7 +201,24 @@ class _RequestList extends StatelessWidget {
         itemCount: requests.length,
         itemBuilder: (context, i) {
           final r = requests[i] as Map<String, dynamic>;
-          final product = r['product'] as Map<String, dynamic>? ?? {};
+          // Each request is a StockTransfer with one or more line items —
+          // there is no top-level product/sku/quantity, only items[].variant.
+          final items = r['items'] as List<dynamic>? ?? [];
+          final firstVariant =
+              (items.isNotEmpty
+                      ? items.first as Map<String, dynamic>
+                      : const {})['variant']
+                  as Map<String, dynamic>? ??
+              {};
+          final product =
+              firstVariant['product'] as Map<String, dynamic>? ?? {};
+          final extraItems = items.length - 1;
+          final totalQty = items.fold<num>(
+            0,
+            (sum, item) =>
+                sum +
+                (((item as Map<String, dynamic>)['requestedQty'] as num?) ?? 0),
+          );
           final fromLocation = r['fromLocation'] as Map<String, dynamic>? ?? {};
           final reqBy = r['requestedByUser'] as Map<String, dynamic>? ?? {};
           final status = r['status'] as String? ?? 'PENDING';
@@ -227,7 +244,9 @@ class _RequestList extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        product['name'] as String? ?? '-',
+                        extraItems > 0
+                            ? '${product['name'] ?? '-'} +$extraItems more'
+                            : product['name'] as String? ?? '-',
                         style: GoogleFonts.spaceGrotesk(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -251,7 +270,7 @@ class _RequestList extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${product['sku'] ?? '-'}',
+                      '${firstVariant['sku'] ?? '-'}',
                       style: GoogleFonts.firaCode(
                         color: const Color(0xFF475569),
                         fontSize: 12,
@@ -301,7 +320,7 @@ class _RequestList extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Qty: ${r['quantityRequested']}',
+                        'Qty: $totalQty',
                         style: GoogleFonts.firaCode(
                           color: const Color(0xFF1E7B59),
                           fontWeight: FontWeight.w700,
@@ -1336,15 +1355,28 @@ class _SendStockTabState extends State<_SendStockTab> {
           else
             ...widget.requests.map((item) {
               final row = item as Map<String, dynamic>;
-              final product = row['product'] as Map<String, dynamic>? ?? {};
+              // A StockTransfer carries its product/sku/qty inside items[],
+              // not as top-level fields — same shape as the "All" tab.
+              final items = row['items'] as List<dynamic>? ?? [];
+              final firstVariant =
+                  (items.isNotEmpty
+                          ? items.first as Map<String, dynamic>
+                          : const {})['variant']
+                      as Map<String, dynamic>? ??
+                  {};
+              final product =
+                  firstVariant['product'] as Map<String, dynamic>? ?? {};
+              final extraItems = items.length - 1;
               final from = row['fromLocation'] as Map<String, dynamic>? ?? {};
               final to = row['toLocation'] as Map<String, dynamic>? ?? {};
               final status = row['status'] as String? ?? 'IN_TRANSIT';
-              final qty =
-                  row['quantityDispatched'] ??
-                  row['quantityApproved'] ??
-                  row['quantityRequested'] ??
-                  0;
+              final qty = items.fold<num>(
+                0,
+                (sum, i) =>
+                    sum +
+                    (((i as Map<String, dynamic>)['requestedQty'] as num?) ??
+                        0),
+              );
               final toLocationId = row['toLocationId'] as String?;
               final isElevated =
                   _myRole == 'SUPER_ADMIN' ||
@@ -1371,7 +1403,9 @@ class _SendStockTabState extends State<_SendStockTab> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${product['name'] ?? '-'} (${product['sku'] ?? '-'})',
+                            extraItems > 0
+                                ? '${product['name'] ?? '-'} (${firstVariant['sku'] ?? '-'}) +$extraItems more'
+                                : '${product['name'] ?? '-'} (${firstVariant['sku'] ?? '-'})',
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w600,
                             ),
@@ -1397,7 +1431,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                       ),
                     ),
                     Text(
-                      'Dispatched: $qty ${product['unit'] ?? ''}',
+                      'Dispatched: $qty ${firstVariant['stockUnit'] ?? ''}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -1405,7 +1439,7 @@ class _SendStockTabState extends State<_SendStockTab> {
                     ),
                     if (row['quantityReceived'] != null)
                       Text(
-                        'Received: ${row['quantityReceived']} ${product['unit'] ?? ''}',
+                        'Received: ${row['quantityReceived']} ${firstVariant['stockUnit'] ?? ''}',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
                           color: AppColors.textSecondary,
